@@ -17,6 +17,7 @@
     try {
       const r = await fetch(SB_URL + '/rest/v1/content?select=key,data', { headers: { apikey: SB_KEY } });
       if (r.ok) (await r.json()).forEach(row => { if (!row || !row.key || row.data == null) return; const b = base[row.key], d = row.data;
+        if (Array.isArray(b) && Array.isArray(d)) { const byId = {}; b.forEach(x => { if (x && x.id) byId[x.id] = x; }); base[row.key] = d.map(x => (x && x.id && byId[x.id]) ? Object.assign({}, byId[x.id], x) : x); return; }
         base[row.key] = (b && d && typeof b === 'object' && typeof d === 'object' && !Array.isArray(b) && !Array.isArray(d)) ? Object.assign({}, b, d) : d; });
     } catch (e) { /* offline or blocked: the starting content stays */ }
     return base;
@@ -27,7 +28,7 @@
   /* ---------- teachers ---------- */
   function teacherCard(t, i) {
     const lang = t.lang || {};
-    return '<button class="tcard t' + i + '" type="button" aria-pressed="false"><span class="swing"><span class="flip"><span class="front"><span class="pc">'
+    return '<button class="tcard t' + i + '" type="button" aria-pressed="false" data-id="' + esc(t.id) + '"><span class="swing"><span class="flip"><span class="front"><span class="pc">'
       + '<img class="pc-ph" src="' + esc(img(t.img)) + '" alt="' + esc((t.name || {}).ru) + ', преподаватель" loading="lazy"><img class="pc-fr" src="img/kit/frame.png" alt="" aria-hidden="true" loading="lazy">'
       + '<span class="pc-nm">' + L(t.name) + '</span></span></span><span class="back"><span><b>' + L(t.name) + '</b><i>' + L(lang) + '</i>' + L(t.short) + '</span></span></span></span></button>';
   }
@@ -130,7 +131,7 @@
   function renderResults(c) {
     const R = visible(c.results), line = $('#rline'), box = $('.stories'); if (!R.length || !line || !box) return;
     $$('.rcard', line).forEach(n => line.removeChild(n));
-    line.insertAdjacentHTML('beforeend', R.map((r, i) => '<div class="rcard r' + i + '" role="button" tabindex="0"><span class="swing"><span class="pc"><img class="pc-ph" src="' + esc(img(r.img)) + '" alt="' + esc((r.name || {}).ru) + ', ученица Green Languages" loading="lazy"><img class="pc-fr" src="img/kit/frame.png" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">' + L(r.name) + '</span></span></span></div>').join(''));
+    line.insertAdjacentHTML('beforeend', R.map((r, i) => '<div class="rcard r' + i + '" role="button" tabindex="0" data-id="' + esc(r.id) + '"><span class="swing"><span class="pc"><img class="pc-ph" src="' + esc(img(r.img)) + '" alt="' + esc((r.name || {}).ru) + ', ученица Green Languages" loading="lazy"><img class="pc-fr" src="img/kit/frame.png" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">' + L(r.name) + '</span></span></span></div>').join(''));
     box.innerHTML = R.map((r, i) => '<div class="story s' + i + '"><h3>' + L(r.title) + '</h3><span class="who">' + L(r.who) + '</span><p><b>' + L({ ru: 'Было:', uk: 'Було:' }) + '</b> ' + L(r.before) + '</p><p><b>' + L({ ru: 'Стало:', uk: 'Стало:' }) + '</b> ' + L(r.after) + '</p>'
       + (r.video ? '<p><a href="' + esc(img(r.video)) + '" target="_blank" rel="noopener">' + L({ ru: '▶ Видео-история', uk: '▶ Відеоісторія' }) + '</a></p>' : '') + '</div>').join('');
     window.GL_decorate && window.GL_decorate(); window.GL_storiesShown && window.GL_storiesShown();

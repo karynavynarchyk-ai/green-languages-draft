@@ -947,6 +947,42 @@ html[data-edit="1"] .ep .em.on{background:#302D29;color:#fff;border-color:#302D2
 html #hero .sub{color:#9E7C45}
 /* gold, pressed into the paper: one flat colour so it reads clearly, a light lip below and a thin shade above */
 html #hero .sub{color:#A07A3A;text-shadow:0 1px 0 rgba(255,255,255,.75),0 -1px 0 rgba(90,64,24,.22)}
+/* ---- the note beside an opened teacher or student card: folded, opens to the full text (handwriting, Marck Script) ---- */
+.zoom-note{--zw:min(400px,78vw,calc((100svh - 160px) / 1.22));position:absolute;z-index:3;left:calc(50% + var(--zw) / 2 - 146px);top:calc(50% - var(--zw) * .62 + 24px);width:300px;opacity:0;transform:translateY(10px) rotate(2.5deg);transition:opacity .45s var(--ease) .35s,transform .45s var(--ease) .35s;pointer-events:none}
+.zoom.on .zoom-note{opacity:1;transform:rotate(2.5deg);pointer-events:auto}
+.zoom-note[hidden]{display:none}
+.zn-tab{position:relative;display:block;width:100%;border:0;cursor:pointer;padding:22px 22px 18px;text-align:left;font-family:var(--script);font-size:24px;line-height:1.2;color:var(--olive-dark);
+  background:#FBF8F1 repeating-linear-gradient(to bottom,transparent 0 26px,rgba(112,125,108,.18) 26px 27px,transparent 27px 32px);border-radius:4px;box-shadow:0 1px 1px rgba(59,40,40,.12),0 14px 26px rgba(48,45,41,.28)}
+.zn-tab::before,.zn-paper::before{content:"";position:absolute;left:50%;top:-14px;width:84px;height:28px;transform:translateX(-50%) rotate(-4deg);background:url(img/kit/tape-1.png) center/contain no-repeat}
+.zn-tab small{display:block;margin-top:6px;font-family:Manrope,system-ui,sans-serif;font-size:13px;letter-spacing:.06em;color:var(--ink-2)}
+.zn-paper{position:relative;display:none;max-height:min(68vh,calc(var(--zw) * 1.13));overflow:auto;padding:32px 24px 24px;border-radius:4px;
+  background:#FBF8F1 repeating-linear-gradient(to bottom,transparent 0 26px,rgba(112,125,108,.18) 26px 27px,transparent 27px 32px);background-attachment:local;box-shadow:0 1px 1px rgba(59,40,40,.12),0 18px 34px rgba(48,45,41,.32)}
+.zoom-note.open .zn-tab{display:none}.zoom-note.open .zn-paper{display:block}
+.zn-paper h4{margin:0 32px 32px 0;font-family:var(--script);font-weight:400;font-size:30px;line-height:32px;color:var(--olive-dark)}
+.zn-text{font-family:var(--script);font-size:21px;line-height:32px;color:#3A3630}
+.zn-text p{margin:0}.zn-text p+p{margin-top:32px}.zn-text b{display:block;font-weight:400;color:var(--olive-dark)}
+.zn-x{position:absolute;right:10px;top:10px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(48,45,41,.08);color:var(--ink);font-size:18px;line-height:32px;cursor:pointer}
+@media (min-width:900px){.zoom.has-note .zoom-card{margin-right:340px}}
+@media (max-width:899px){
+  .zoom-note{left:50%;top:auto;bottom:calc(20px + env(safe-area-inset-bottom));width:min(300px,86vw);transform:translate(-50%,10px) rotate(-1.5deg)}
+  .zoom.on .zoom-note{transform:translate(-50%,0) rotate(-1.5deg)}
+  .zoom.has-note .zoom-card{margin-top:-90px}
+  .zoom-note.open{position:fixed;left:12px;right:12px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));width:auto;transform:none!important}
+  .zoom-note.open .zn-paper{max-height:72vh}
+  .zn-tab{padding:16px 18px 14px;font-size:21px}
+}
+/* ---- level-test tags: two paper tags (the kit tag turned on its side, eyelet left) under the hero button and again under the final one ---- */
+.ttests{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:var(--s4)}
+.tt-l{flex-basis:100%;font-size:14px;line-height:20px;color:var(--ink-2)}
+.ttag{position:relative;display:block;width:160px;height:84px;color:var(--ink);text-decoration:none;transform:rotate(-3deg);transition:transform .35s var(--ease)}
+.ttag+.ttag{transform:rotate(2.5deg)}
+.ttag img{position:absolute;left:38px;top:-38px;width:84px;height:160px;max-width:none;transform:rotate(-90deg);filter:drop-shadow(0 2px 2px rgba(59,40,40,.22)) drop-shadow(0 8px 12px rgba(59,40,40,.12));pointer-events:none}
+html[data-theme=warm] .ttag img{filter:saturate(.22) brightness(1.03) drop-shadow(0 2px 2px rgba(40,40,38,.2)) drop-shadow(0 8px 12px rgba(40,40,38,.1))}
+.ttag>span{position:absolute;left:40px;right:12px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;font-family:var(--script);font-size:26px;line-height:28px;color:var(--olive-dark)}
+.ttag small{font-family:Manrope,system-ui,sans-serif;font-size:11px;line-height:16px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.ttag:hover,.ttag:focus-visible{transform:rotate(0) translateY(-4px)}
+.final .ttests{margin-top:var(--s5)}
+@media (max-width:1023px){.ttests{justify-content:center}.tt-l{text-align:center}.final .ttests{margin-top:var(--s7)}}
 /* thread and level tags switched off while the structure and pages are worked out (29.11); delete this rule to bring them back. The editor (?edit) still shows them. */
 html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!important}
 /* ---- stage 1 (ТЗ 28.11): menu dropdown, mobile «Направления», price buttons, consent, review filter ---- */
@@ -1041,7 +1077,7 @@ html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!impo
 @media (min-width:768px){.pg{padding:80px 0}.pg h2{font-size:44px}.pg-hero h1{font-size:56px}.grid.g3{grid-template-columns:repeat(3,1fr)}.grid.g2{grid-template-columns:repeat(2,1fr)}.quotes{grid-template-columns:repeat(3,1fr)}.lv-list{grid-template-columns:1fr 1fr}}
 @media (min-width:1024px){.pg-hero{padding:40px 0 64px}.pg-hero .wrap{grid-template-columns:1.2fr .8fr;gap:64px}.pg-hero h1{font-size:64px}.pg-ph{width:380px}.grid.g4{grid-template-columns:repeat(4,1fr)}.grid.g5{grid-template-columns:repeat(5,1fr)}}
 </style>
-<script src="js/gl-content.js?v=2" defer></script>
+<script src="js/gl-content.js?v=3" defer></script>
 
 <style>
 .flt{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--s5)}

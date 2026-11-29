@@ -105,9 +105,9 @@ const pair=(k,label,area)=>({k,label,type:area?'pairarea':'pair'});
 const SECTIONS={
   teachers:{title:'Преподаватели',one:'преподавателя',list:true,img:'img',name:t=>(t.name||{}).ru,sub:t=>((t.lang||{}).ru||'')+(t.lv?' · '+t.lv:''),
     fields:[pair('name','Имя'),{k:'langs',label:'Языки',type:'langs'},pair('lang','Подпись языка (на карточке)'),{k:'lv',label:'Уровни (например A1–C1)',type:'text'},
-      pair('exp','Опыт'),pair('spec','Специализация'),pair('short','Коротко (оборот карточки)',true),pair('bio','Описание (профиль)',true),
+      pair('exp','Опыт'),pair('spec','Специализация'),pair('short','Коротко (оборот карточки)',true),pair('note','Записка: полный текст о преподавателе (абзацы — пустой строкой)',true),pair('bio','Описание (страница профиля)',true),
       {k:'img',label:'Фото',type:'image'},{k:'video',label:'Видео (ссылка или загрузка)',type:'video'},{k:'certs',label:'Сертификаты',type:'images'}],
-    blank:()=>({id:'t'+Date.now(),name:{ru:'',uk:''},langs:['en'],lang:{ru:'Английский',uk:'Англійська'},lv:'',exp:{ru:'',uk:''},spec:{ru:'',uk:''},short:{ru:'',uk:''},bio:{ru:'',uk:''},img:'',video:'',certs:[],hidden:false})},
+    blank:()=>({id:'t'+Date.now(),name:{ru:'',uk:''},langs:['en'],lang:{ru:'Английский',uk:'Англійська'},lv:'',exp:{ru:'',uk:''},spec:{ru:'',uk:''},short:{ru:'',uk:''},note:{ru:'',uk:''},bio:{ru:'',uk:''},img:'',video:'',certs:[],hidden:false})},
   reviews:{title:'Отзывы',one:'отзыв',list:true,img:'shot',name:r=>r.q||r.alt||'Скриншот отзыва',sub:r=>(r.star?'★ на главной · ':'')+({en:'английский',de:'немецкий'}[r.lang]||'без языка'),
     fields:[{k:'shot',label:'Скриншот переписки',type:'image'},{k:'q',label:'Цитата (для карточки на главной)',type:'area'},pair('by','Подпись (кто и курс)'),
       {k:'lang',label:'Язык',type:'select',opts:[['','—'],['en','Английский'],['de','Немецкий']]},{k:'star',label:'Показывать на главной ★',type:'check'},{k:'alt',label:'Описание картинки (для поиска)',type:'text'}],
@@ -119,8 +119,8 @@ const SECTIONS={
     blank:()=>({id:'i'+Date.now(),title:{ru:'',uk:''},desc:{ru:'',uk:''},lang:'de',price:'',status:'active',url:'',img:'',hidden:false})},
   results:{title:'Результаты',one:'историю',list:true,img:'img',name:r=>(r.name||{}).ru,sub:r=>(r.title||{}).ru,
     fields:[pair('name','Имя'),{k:'img',label:'Фото',type:'image'},{k:'lang',label:'Язык',type:'select',opts:[['en','Английский'],['de','Немецкий']]},
-      pair('title','Заголовок (например «С нуля до A2 за полгода»)'),pair('who','Подпись (имя · язык)'),pair('before','Было',true),pair('after','Стало',true),{k:'video',label:'Видео-история (ссылка или загрузка)',type:'video'}],
-    blank:()=>({id:'s'+Date.now(),name:{ru:'',uk:''},img:'',lang:'en',title:{ru:'',uk:''},who:{ru:'',uk:''},before:{ru:'',uk:''},after:{ru:'',uk:''},video:'',hidden:false})},
+      pair('title','Заголовок (например «С нуля до A2 за полгода»)'),pair('who','Подпись (имя · язык)'),pair('before','Было',true),pair('after','Стало',true),pair('note','Записка: вся история (абзацы — пустой строкой)',true),{k:'video',label:'Видео-история (ссылка или загрузка)',type:'video'}],
+    blank:()=>({id:'s'+Date.now(),name:{ru:'',uk:''},img:'',lang:'en',title:{ru:'',uk:''},who:{ru:'',uk:''},before:{ru:'',uk:''},after:{ru:'',uk:''},note:{ru:'',uk:''},video:'',hidden:false})},
   groups:{title:'Набор групп',one:'группу',list:true,name:g=>({en:'Английский',de:'Немецкий'}[g.lang]||'')+' · '+(g.level||''),sub:g=>(g.times||[]).map(t=>({morning:'утро',day:'день',evening:'вечер'}[t])).join(', '),
     fields:[{k:'lang',label:'Язык',type:'select',opts:[['en','Английский'],['de','Немецкий']]},{k:'level',label:'Уровень (например A2)',type:'text'},{k:'times',label:'Время',type:'times'},pair('note','Примечание (необязательно)')],
     blank:()=>({id:'g'+Date.now(),lang:'en',level:'',times:['evening'],note:{ru:'',uk:''},hidden:false})},
@@ -139,6 +139,7 @@ async function loadAll(){
   const {data,error}=await sb.from('content').select('key,data');if(error)throw error;
   DB={};(data||[]).forEach(r=>DB[r.key]=r.data);
   C={};Object.keys(SECTIONS).forEach(k=>{if(SECTIONS[k].local)return;const b=BASE[k],d=DB[k];
+    if(Array.isArray(b)&&Array.isArray(d)){const byId={};b.forEach(x=>{if(x&&x.id)byId[x.id]=x});C[k]=clone(d.map(x=>x&&x.id&&byId[x.id]?Object.assign({},byId[x.id],x):x));return}
     C[k]=clone(d!==undefined?(b&&typeof b==='object'&&!Array.isArray(b)&&d&&typeof d==='object'&&!Array.isArray(d)?Object.assign({},b,d):d):(b!==undefined?b:(SECTIONS[k].list?[]:{})))});
 }
 async function saveKey(k){const {error}=await sb.from('content').upsert({key:k,data:C[k]});if(error)throw error;DB[k]=clone(C[k])}
