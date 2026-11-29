@@ -1577,8 +1577,9 @@ gal&&gal.querySelector('.gallery-x').addEventListener('click',galClose);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&gal&&!gal.hidden&&zoom.hidden)galClose()});
 document.querySelector('#gallery .gallery-grid').addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.rv-print');if(c)openZoom(c)});
 document.querySelector('#gallery .gallery-grid').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.rv-print');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openZoom(c)}});
-document.querySelectorAll('#rline .rcard').forEach(c=>{c.setAttribute('role','button');c.setAttribute('tabindex','0');
-  c.addEventListener('click',e=>openZoom(c,!!(e.target.closest&&e.target.closest('.rnote'))));c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openZoom(c)}})});
+document.querySelectorAll('#rline .rcard').forEach(c=>{c.setAttribute('role','button');c.setAttribute('tabindex','0')});
+document.getElementById('rline').addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.rcard');if(c)openZoom(c,!!e.target.closest('.rnote'))});
+document.getElementById('rline').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.rcard');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openZoom(c)}});
 
 /* ---- ?edit: move everything, then copy the numbers and send them over ---- */
 if(EDITING()){
@@ -1749,6 +1750,8 @@ if('IntersectionObserver' in window){const pio=new IntersectionObserver(es=>es.f
 /* results: stories fade in as their card arrives, cards swing on hover */
 const rcards=[...document.querySelectorAll('.rcard')],stories=[...document.querySelectorAll('.story')];
 rcards.forEach(c=>{c.querySelector('.swing').addEventListener('animationend',()=>c.classList.remove('on','in'));c.addEventListener('mouseenter',()=>{c.classList.remove('on');void c.offsetWidth;c.classList.add('on')})});
+/* stories laid in later from the app show straight away */
+window.GL_storiesShown=()=>document.querySelectorAll('.story').forEach(st=>st.classList.add('seen'));
 if('IntersectionObserver' in window){const sio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const i=stories.indexOf(e.target);e.target.classList.add('seen');if(rcards[i])rcards[i].classList.add('in');sio.unobserve(e.target)}}),{threshold:.4});stories.forEach(st=>sio.observe(st))}else stories.forEach(st=>st.classList.add('seen'));
 
 heroImg.addEventListener('animationend',()=>requestAnimationFrame(joinCord));setTimeout(()=>requestAnimationFrame(joinCord),1600);
@@ -1807,6 +1810,6 @@ const RMQ2=matchMedia('(prefers-reduced-motion: reduce)').matches;document.query
 (()=>{const ss=document.querySelectorAll('main section');if(!('IntersectionObserver' in window)){ss.forEach(x=>x.classList.add('cord-on'));return}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('cord-on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -15% 0px'});ss.forEach(x=>io.observe(x))})();
 </script>
-<script src="js/gl-content.js" defer></script>
+<script src="js/gl-content.js?v=2" defer></script>
 </body>
 </html>

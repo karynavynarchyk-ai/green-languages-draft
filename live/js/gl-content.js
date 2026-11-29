@@ -16,7 +16,8 @@
     try { base = await (await fetch('data/content.json', { cache: 'no-cache' })).json(); } catch (e) {}
     try {
       const r = await fetch(SB_URL + '/rest/v1/content?select=key,data', { headers: { apikey: SB_KEY } });
-      if (r.ok) (await r.json()).forEach(row => { if (row && row.key && row.data != null) base[row.key] = row.data; });
+      if (r.ok) (await r.json()).forEach(row => { if (!row || !row.key || row.data == null) return; const b = base[row.key], d = row.data;
+        base[row.key] = (b && d && typeof b === 'object' && typeof d === 'object' && !Array.isArray(b) && !Array.isArray(d)) ? Object.assign({}, b, d) : d; });
     } catch (e) { /* offline or blocked: the starting content stays */ }
     return base;
   }
@@ -112,15 +113,52 @@
       + '<span class="sum">' + eur(i.price) + '</span>' + (i.url ? '<a class="btn btn-lg" href="' + esc(i.url) + '">' + L({ ru: 'Подробнее', uk: 'Докладніше' }) + '</a>' : '') + '</div></div>').join('');
   }
 
-  /* ---------- the number of students in the first screen ---------- */
+  /* ---------- first screen: line above, title, text, number of students, photo and video of Dayana ---------- */
+  const br = o => { o = o || {}; const f = x => esc(x).replace(/\n/g, '<br>'); return '<span data-l="ru">' + f(o.ru) + '</span><span data-l="uk">' + f(o.uk || o.ru) + '</span>'; };
   function renderAbout(c) {
-    const n = c.about && c.about.students; if (!n) return;
-    $$('.note [data-l]').forEach(s => { s.innerHTML = s.innerHTML.replace(/\d+\+ (учеников|учнів)/, n + ' $1'); });
+    const A = c.about; if (!A) return;
+    if (A.students) $$('.note [data-l]').forEach(s => { s.innerHTML = s.innerHTML.replace(/\d+\+ (учеников|учнів)/, A.students + ' $1'); });
+    const hero = $('#hero'); if (!hero) return;
+    if (A.eyebrow && A.eyebrow.ru) { const e = $('.copy .eyebrow', hero); if (e) e.innerHTML = L(A.eyebrow); }
+    if (A.title && A.title.ru) { const h = $('#hero-h'); if (h) h.innerHTML = br(A.title); }
+    if (A.sub && A.sub.ru) { const s = $('.copy .sub', hero); if (s) s.innerHTML = L(A.sub); }
+    if (A.photo) { const ph = $('.dphoto', hero); if (ph && ph.getAttribute('src') !== A.photo) ph.src = img(A.photo); }
+    if (A.video) { const v = $('#video'); if (v && v.getAttribute('src') !== A.video) v.src = img(A.video); }
+  }
+
+  /* ---------- results of students (main page: cards and «Было / Стало») ---------- */
+  function renderResults(c) {
+    const R = visible(c.results), line = $('#rline'), box = $('.stories'); if (!R.length || !line || !box) return;
+    $$('.rcard', line).forEach(n => line.removeChild(n));
+    line.insertAdjacentHTML('beforeend', R.map((r, i) => '<div class="rcard r' + i + '" role="button" tabindex="0"><span class="swing"><span class="pc"><img class="pc-ph" src="' + esc(img(r.img)) + '" alt="' + esc((r.name || {}).ru) + ', ученица Green Languages" loading="lazy"><img class="pc-fr" src="img/kit/frame.png" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">' + L(r.name) + '</span></span></span></div>').join(''));
+    box.innerHTML = R.map((r, i) => '<div class="story s' + i + '"><h3>' + L(r.title) + '</h3><span class="who">' + L(r.who) + '</span><p><b>' + L({ ru: 'Было:', uk: 'Було:' }) + '</b> ' + L(r.before) + '</p><p><b>' + L({ ru: 'Стало:', uk: 'Стало:' }) + '</b> ' + L(r.after) + '</p>'
+      + (r.video ? '<p><a href="' + esc(img(r.video)) + '" target="_blank" rel="noopener">' + L({ ru: '▶ Видео-история', uk: '▶ Відеоісторія' }) + '</a></p>' : '') + '</div>').join('');
+    window.GL_decorate && window.GL_decorate(); window.GL_storiesShown && window.GL_storiesShown();
+  }
+
+  /* ---------- course texts on the language pages ---------- */
+  function renderCourses(c) {
+    const K = c.courses; if (!K) return;
+    $$('[data-course]').forEach(el => { const [lg, k] = el.dataset.course.split('.'), v = K[lg] && K[lg][k]; if (v && v.ru) el.innerHTML = L(v); });
+  }
+
+  /* ---------- groups being formed (language pages) ---------- */
+  const TIMES = { morning: { ru: 'утро', uk: 'ранок' }, day: { ru: 'день', uk: 'день' }, evening: { ru: 'вечер', uk: 'вечір' } };
+  function renderGroups(c) {
+    const G = visible(c.groups);
+    $$('[data-groups]').forEach(box => { const list = G.filter(g => g.lang === box.dataset.groups); if (!list.length) return;
+      box.innerHTML = list.map(g => '<span class="chip">' + esc(g.level || '') + ' · ' + (g.times || []).map(t => L(TIMES[t] || { ru: t, uk: t })).join(', ') + (g.note && g.note.ru ? ' · ' + L(g.note) : '') + '</span>').join(''); });
+  }
+
+  /* ---------- level tests: questions edited in the app ---------- */
+  function renderTests(c) {
+    const T = c.tests; if (!T || !window.GL_testData) return;
+    const lg = /test-de/.test(location.pathname) ? 'de' : 'en'; if (Array.isArray(T[lg]) && T[lg].length) window.GL_testData(T[lg]);
   }
 
   load().then(c => {
     window.GL_CONTENT = c;
-    [renderTeachers, renderPrices, renderReviews, renderFaq, renderContacts, renderIntensives, renderAbout].forEach(f => { try { f(c); } catch (e) { console.warn('content', f.name, e); } });
+    [renderTeachers, renderPrices, renderReviews, renderFaq, renderContacts, renderIntensives, renderAbout, renderResults, renderCourses, renderGroups, renderTests].forEach(f => { try { f(c); } catch (e) { console.warn('content', f.name, e); } });
     document.dispatchEvent(new CustomEvent('gl-content', { detail: c }));
   });
 })();
