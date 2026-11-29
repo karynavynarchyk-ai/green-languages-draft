@@ -1179,6 +1179,8 @@ html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!impo
 @media (min-width:1024px){.team-row{flex-wrap:wrap;justify-content:center;overflow:visible;margin-inline:0;padding-inline:0;row-gap:40px}.team-row>figure{flex:0 0 220px;margin:0!important}
   .pg:has(.legal)>.wrap{max-width:calc(820px + 2 * var(--pad))}}
 @media (min-width:768px) and (max-width:1023px){.grid.g4{--gw:calc((100% - 24px) / 2)}.grid.g5{--gw:calc((100% - 48px) / 3)}}
+/* desktop header is fixed (96 px): the first block of every page starts below it, so a photo or label never slides under the menu */
+@media (min-width:1024px){main>section:first-child{padding-top:136px!important}}
 /* the photo beside a page heading always says who it is */
 .pg-ph .pc-nm{top:88%}
 .pc-nm small{display:block;margin-top:.45em;font-family:var(--sans,Manrope),system-ui,sans-serif;font-size:max(3.4cqw,9px);line-height:1.2;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
