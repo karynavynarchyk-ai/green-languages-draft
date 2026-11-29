@@ -972,25 +972,22 @@ html #hero .sub{color:#A07A3A;text-shadow:0 1px 0 rgba(255,255,255,.75),0 -1px 0
   .zn-tab{padding:16px 18px 14px;font-size:21px}
 }
 /* ---- level-test tags: two paper tags (the kit tag turned on its side, eyelet left) under the hero button and again under the final one ---- */
-.ttests{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 28px;margin-top:var(--s4)}
-.tt-l{flex-basis:100%;font-size:14px;line-height:20px;color:var(--ink-2)}
-/* an upright kit tag (gold eyelet) tied with the small olive bow, swaying a little from the knot */
-.ttag{--tw:112px;position:relative;display:block;width:var(--tw);aspect-ratio:866/1625;color:var(--ink);text-decoration:none;transform-origin:50% 1.5%;rotate:-4deg;animation:breeze 6s ease-in-out infinite alternate;transition:translate .35s var(--ease)}
-.ttag+.ttag,.ltest.de{rotate:3.5deg;animation-delay:-3s}
-.ttag .tt-p{position:absolute;inset:0;width:100%;height:100%;max-width:none;filter:drop-shadow(0 2px 2px rgba(59,40,40,.22)) drop-shadow(0 10px 14px rgba(59,40,40,.14));pointer-events:none}
-.ttag .tt-b{position:absolute;left:50%;top:1.5%;width:60%;max-width:none;height:auto;transform:translate(-50.8%,-54.4%);filter:drop-shadow(0 1px 1px rgba(59,40,40,.25));pointer-events:none;z-index:1}
-.ttag>span{position:absolute;left:8%;right:8%;top:30%;bottom:6%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-family:var(--script);font-size:calc(var(--tw) * .25);line-height:1;color:var(--olive-dark)}
-.ttag small{font-family:Manrope,system-ui,sans-serif;font-size:calc(var(--tw) * .1);line-height:1.3;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
-.ttag:hover,.ttag:focus-visible{translate:0 6px}
-.final .ttests{margin-top:var(--s5)}
-.ttests .ttag{margin-top:20px}
-.ttests .tt-b{clip-path:inset(36% 0 0 0)}
-/* under the two language polaroids: the bow sits on the lower edge of the «от 15 €» strip (card centres 36.38% and 64.04% of the line) */
-.ltest{position:absolute;z-index:6;top:calc(73.6% - 4px);left:calc(36.38% - var(--tw) / 2)}
-.ltest.de{left:calc(64.04% - var(--tw) / 2)}
-@media (max-width:699px){.ltest{--tw:88px}.line{margin-bottom:56px}}
-@media (prefers-reduced-motion:reduce){.ttag{animation:none}}
-@media (max-width:1023px){.ttests{justify-content:center}.tt-l{text-align:center}.final .ttests{margin-top:var(--s7)}}
+/* level test: one handwritten line with the two languages as underlined links (under the language cards and under the final form) */
+.ltests{margin:0;font-family:var(--script);font-size:24px;line-height:32px;color:var(--ink-2)}
+.ltests a{color:var(--olive-dark);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;transition:color .2s}
+.ltests a:hover,.ltests a:focus-visible{color:var(--ink);text-decoration-thickness:2px}
+#line .ltests{position:absolute;z-index:6;left:50%;top:calc(74% + 28px);transform:translateX(-50%);white-space:nowrap}
+.final .ltests{margin-top:var(--s6)}
+@media (max-width:699px){
+  .ltests{font-size:20px;line-height:28px}
+  .ltests>span>span:first-child{display:block}
+  #line .ltests{top:calc(74% + 16px);text-align:center}
+  .line{margin-bottom:56px}
+}
+@media (max-width:1023px){.final .ltests{text-align:center}}
+/* the language card back: a quiet link to the test under the two buttons */
+@media (max-width:599px){.zoom-text.lzt{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;gap:8px 12px}.zoom-text.lzt>*{flex-basis:100%}.zoom-text.lzt .lb-go,.zoom-text.lzt .lb-pr{flex-basis:auto;margin-top:4px;font-size:14px;padding:12px 16px;min-height:44px}.zoom-text.lzt p{font-size:14px;line-height:20px}.zoom-text.lzt h3{font-size:22px;margin:0}.zoom-text.lzt .who{margin:0}.zoom-text.lzt .lb-test{font-size:19px;margin-top:0}.zoom-back:has(.lzt){padding:20px 14px}}
+.lb-test{margin-top:4px;font-family:var(--script);font-size:22px;line-height:28px;color:var(--olive-dark);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 /* thread and level tags switched off while the structure and pages are worked out (29.11); delete this rule to bring them back. The editor (?edit) still shows them. */
 html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!important}
 /* ---- stage 1 (ТЗ 28.11): menu dropdown, mobile «Направления», price buttons, consent, review filter ---- */
@@ -1127,7 +1124,7 @@ html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!impo
       <img class="cordimg" src="img/line2-cord.webp" alt="" width="1920" height="1072" loading="lazy">
       <a class="hang en" href="#english" data-pick="en" data-back="lb-en" aria-label="Английский"><span class="swing"><span class="pc"><img class="pc-ph" src="img/city-london.jpg" alt="Лондон, Биг-Бен" loading="lazy"><img class="pc-fr" src="img/kit/frame.png" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">English</span></span></span></a>
       <a class="hang de" href="#german" data-pick="de" data-back="lb-de" aria-label="Немецкий"><span class="swing"><span class="pc"><img class="pc-ph" src="img/city-berlin.jpg" alt="Берлин, Бранденбургские ворота" loading="lazy"><img class="pc-fr" src="img/kit/frame.png" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">Deutsch</span></span></span></a>
-      <a class="ttag ltest en" href="test-en.html"><img class="tt-p" src="img/kit/tag.png" alt="" aria-hidden="true"><img class="tt-b" src="img/bow.webp" alt="" aria-hidden="true"><span><small><span data-l="ru">Пройти тест</span><span data-l="uk">Пройти тест</span></small>English</span></a><a class="ttag ltest de" href="test-de.html"><img class="tt-p" src="img/kit/tag.png" alt="" aria-hidden="true"><img class="tt-b" src="img/bow.webp" alt="" aria-hidden="true"><span><small><span data-l="ru">Пройти тест</span><span data-l="uk">Пройти тест</span></small>Deutsch</span></a>
+      <p class="ltests"><span data-l="ru"><span>Не знаете уровень?</span> Пройдите тест: </span><span data-l="uk"><span>Не знаєте рівень?</span> Пройдіть тест: </span><a href="test-en.html">English</a> · <a href="test-de.html">Deutsch</a></p>
       <div class="picks">
         <a class="pick" href="#english" data-for="en"><b><span data-l="ru">Английский</span><span data-l="uk">Англійська</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span data-l="ru">С нуля до C2, IELTS · от 15&nbsp;€ за урок</span><span data-l="uk">З нуля до C2, IELTS · від 15&nbsp;€ за урок</span></a>
         <a class="pick" href="#german" data-for="de"><b><span data-l="ru">Немецкий</span><span data-l="uk">Німецька</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span data-l="ru">С нуля до C2, Goethe, DTZ · от 15&nbsp;€ за урок</span><span data-l="uk">З нуля до C2, Goethe, DTZ · від 15&nbsp;€ за урок</span></a>
@@ -1135,11 +1132,11 @@ html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!impo
       <div class="lback" id="lb-en" hidden><h3><span data-l="ru">Английский</span><span data-l="uk">Англійська</span></h3><span class="who"><span data-l="ru">С нуля до C2 · дети и взрослые</span><span data-l="uk">З нуля до C2 · діти й дорослі</span></span>
         <p><span data-l="ru">Группа, пара, индивидуально или разговорный клуб. Подготовка к IELTS и Cambridge.</span><span data-l="uk">Група, пара, індивідуально або розмовний клуб. Підготовка до IELTS і Cambridge.</span></p>
         <p><b><span data-l="ru">от 15 € за урок</span><span data-l="uk">від 15 € за урок</span></b> · <span data-l="ru">первое занятие бесплатно</span><span data-l="uk">перше заняття безкоштовне</span></p>
-        <button type="button" class="btn btn-lg lb-go" data-pick-lang="en"><span data-l="ru">Выбрать английский</span><span data-l="uk">Обрати англійську</span></button><button type="button" class="btn btn-ghost lb-pr" data-price-lang="en"><span data-l="ru">Цены</span><span data-l="uk">Ціни</span></button></div>
+        <button type="button" class="btn btn-lg lb-go" data-pick-lang="en"><span data-l="ru">Выбрать английский</span><span data-l="uk">Обрати англійську</span></button><button type="button" class="btn btn-ghost lb-pr" data-price-lang="en"><span data-l="ru">Цены</span><span data-l="uk">Ціни</span></button><a class="lb-test" href="test-en.html"><span data-l="ru">Тест уровня английского →</span><span data-l="uk">Тест рівня англійської →</span></a></div>
       <div class="lback" id="lb-de" hidden><h3><span data-l="ru">Немецкий</span><span data-l="uk">Німецька</span></h3><span class="who"><span data-l="ru">С нуля до C2 · для жизни и работы в Германии</span><span data-l="uk">З нуля до C2 · для життя й роботи в Німеччині</span></span>
         <p><span data-l="ru">Группа, пара, индивидуально или разговорный клуб. Goethe, TestDaF, DTZ и B2 Beruf.</span><span data-l="uk">Група, пара, індивідуально або розмовний клуб. Goethe, TestDaF, DTZ і B2 Beruf.</span></p>
         <p><b><span data-l="ru">от 15 € за урок</span><span data-l="uk">від 15 € за урок</span></b> · <span data-l="ru">первое занятие бесплатно</span><span data-l="uk">перше заняття безкоштовне</span></p>
-        <button type="button" class="btn btn-lg lb-go" data-pick-lang="de"><span data-l="ru">Выбрать немецкий</span><span data-l="uk">Обрати німецьку</span></button><button type="button" class="btn btn-ghost lb-pr" data-price-lang="de"><span data-l="ru">Цены</span><span data-l="uk">Ціни</span></button></div>
+        <button type="button" class="btn btn-lg lb-go" data-pick-lang="de"><span data-l="ru">Выбрать немецкий</span><span data-l="uk">Обрати німецьку</span></button><button type="button" class="btn btn-ghost lb-pr" data-price-lang="de"><span data-l="ru">Цены</span><span data-l="uk">Ціни</span></button><a class="lb-test" href="test-de.html"><span data-l="ru">Тест уровня немецкого →</span><span data-l="uk">Тест рівня німецької →</span></a></div>
     </div>
   </section>
 
@@ -1263,7 +1260,7 @@ html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!impo
         <img class="bow bow-top" id="bow" src="img/bow.webp" alt="" aria-hidden="true"><img class="bow bow-tails" src="img/bow.webp" alt="" aria-hidden="true">
         <button class="btn btn-lg" type="submit" form="aform" data-via="tg"><span data-l="ru">Записаться на пробное занятие</span><span data-l="uk">Записатися на пробне заняття</span></button>
       </div>
-      <div class="ttests"><span class="tt-l"><span data-l="ru">Не знаете уровень? Пройдите бесплатный тест</span><span data-l="uk">Не знаєте рівень? Пройдіть безкоштовний тест</span></span><a class="ttag" href="test-en.html"><img class="tt-p" src="img/kit/tag.png" alt="" aria-hidden="true"><img class="tt-b" src="img/bow.webp" alt="" aria-hidden="true"><span><small><span data-l="ru">Пройти тест</span><span data-l="uk">Пройти тест</span></small>English</span></a><a class="ttag" href="test-de.html"><img class="tt-p" src="img/kit/tag.png" alt="" aria-hidden="true"><img class="tt-b" src="img/bow.webp" alt="" aria-hidden="true"><span><small><span data-l="ru">Пройти тест</span><span data-l="uk">Пройти тест</span></small>Deutsch</span></a></div>
+      <p class="ltests"><span data-l="ru"><span>Не знаете уровень?</span> Пройдите тест: </span><span data-l="uk"><span>Не знаєте рівень?</span> Пройдіть тест: </span><a href="test-en.html">English</a> · <a href="test-de.html">Deutsch</a></p>
       <div class="contacts">
         <a href="https://t.me/Green_Languages" target="_blank" rel="noopener">Telegram</a>
         <a href="https://wa.me/4915161730335" target="_blank" rel="noopener">WhatsApp</a>
