@@ -988,6 +988,30 @@ html #hero .sub{color:#A07A3A;text-shadow:0 1px 0 rgba(255,255,255,.75),0 -1px 0
 /* the language card back: a quiet link to the test under the two buttons */
 @media (max-width:599px){.zoom-text.lzt{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;gap:8px 12px}.zoom-text.lzt>*{flex-basis:100%}.zoom-text.lzt .lb-go,.zoom-text.lzt .lb-pr{flex-basis:auto;margin-top:4px;font-size:14px;padding:12px 16px;min-height:44px}.zoom-text.lzt p{font-size:14px;line-height:20px}.zoom-text.lzt h3{font-size:22px;margin:0}.zoom-text.lzt .who{margin:0}.zoom-text.lzt .lb-test{font-size:19px;margin-top:0}.zoom-back:has(.lzt){padding:20px 14px}}
 .lb-test{margin-top:4px;font-family:var(--script);font-size:22px;line-height:28px;color:var(--olive-dark);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+/* final block: text left, the form right with its button inside and the bow tied on the corner (29.11) */
+.final .wrap{display:block}
+.final .aform{position:relative;max-width:880px}
+.final .knot{grid-column:1/-1!important;grid-row:auto!important;justify-self:center;display:block;margin:var(--s2) 0 0!important}
+.final .knot .btn{min-width:min(100%,360px)}
+.fbow{position:absolute;z-index:3;width:150px;max-width:none;height:auto;right:-62px;top:-128px;clip-path:inset(33% 0 0 0);transform-origin:49.2% 54.4%;transform:rotate(-32deg);pointer-events:none;filter:drop-shadow(0 4px 6px rgba(59,40,40,.18))}
+.af-via .seg label>span{display:flex;align-items:center;gap:8px}
+.af-via svg,.contacts a svg{width:18px;height:18px;flex:0 0 18px}
+.via-note{display:block;margin-top:8px;font-size:13px;line-height:18px;color:var(--ink-2)}
+.via-note[hidden],.knot .btn [hidden]{display:none}
+.contacts a{padding:12px 18px 12px 16px;font-weight:600}
+.contacts a .go{width:14px;height:14px;flex:0 0 14px;opacity:.55;transition:transform .25s var(--ease),opacity .25s}
+.contacts a:hover .go,.contacts a:focus-visible .go{transform:translate(2px,-2px);opacity:1}
+.ltests .nw{white-space:nowrap}
+/* the layout editor's saved offsets were made for the old two-piece layout: in the new block everything sits in its place */
+.final .wrap>*,.final #knot{translate:none!important}
+@media (min-width:1024px){
+  .final .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:var(--s9);align-items:start}
+  .final .wrap>*{grid-column:1}
+  .final .wrap>.aform{grid-column:2;grid-row:1/span 6;margin-top:0}
+  .final .ltests{margin-top:var(--s5)}
+}
+@media (max-width:1023px){.final .aform{margin-top:112px}.final .ltests{margin-top:var(--s6)}}
+@media (max-width:767px){.fbow{width:116px;right:-30px;top:-100px}.final .knot .btn{width:100%}}
 /* thread and level tags switched off while the structure and pages are worked out (29.11); delete this rule to bring them back. The editor (?edit) still shows them. */
 html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!important}
 /* ---- stage 1 (ТЗ 28.11): menu dropdown, mobile «Направления», price buttons, consent, review filter ---- */
@@ -1169,8 +1193,8 @@ html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!impo
         <label class="af af-wide"><span class="af-l"><span data-l="ru">Комментарий или вопрос</span><span data-l="uk">Коментар або питання</span></span><textarea name="note" rows="4"></textarea></label>
         <label class="af-ok af-wide"><input type="checkbox" name="consent" required><span><span data-l="ru">Согласен(на) на обработку данных (<a href="datenschutz.html">Datenschutz</a>)</span><span data-l="uk">Погоджуюся на обробку даних (<a href="datenschutz.html">Datenschutz</a>)</span></span></label>
         <p class="af-msg" id="afmsg" role="status" aria-live="polite"></p>
-        <p class="af-alt af-wide"><span data-l="ru">Заявка уйдёт в Telegram Даяны: текст скопируется, останется вставить его в чат. Удобнее WhatsApp?</span><span data-l="uk">Заявка піде в Telegram Даяни: текст скопіюється, залишиться вставити його в чат. Зручніше WhatsApp?</span> <button type="submit" class="af-tg" data-via="wa"><span data-l="ru">Отправить в WhatsApp</span><span data-l="uk">Надіслати у WhatsApp</span></button></p>
-      <div class="af-send af-wide"><button class="btn btn-lg" type="submit" data-via="tg"><span data-l="ru">Отправить в Telegram</span><span data-l="uk">Надіслати в Telegram</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        <div class="af af-wide af-via"><span class="af-l"><span data-l="ru">Куда отправить заявку</span><span data-l="uk">Куди надіслати заявку</span></span><div class="seg" role="radiogroup"><label><input type="radio" name="via" value="tg" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z M9 13l9-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Telegram</span></label><label><input type="radio" name="via" value="wa"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>WhatsApp</span></label></div><small class="via-note" data-for="tg"><span data-l="ru">Откроется чат с Даяной, текст заявки уже будет скопирован: останется вставить и отправить.</span><span data-l="uk">Відкриється чат із Даяною, текст заявки вже буде скопійовано: залишиться вставити й надіслати.</span></small><small class="via-note" data-for="wa" hidden><span data-l="ru">Откроется WhatsApp с готовым текстом заявки: останется нажать «Отправить».</span><span data-l="uk">Відкриється WhatsApp із готовим текстом заявки: залишиться натиснути «Надіслати».</span></small></div>
+        <div class="af-send af-wide"><button class="btn btn-lg" type="submit" data-via="tg"><span data-for="tg"><span data-l="ru">Отправить заявку в Telegram</span><span data-l="uk">Надіслати заявку в Telegram</span></span><span data-for="wa" hidden><span data-l="ru">Отправить заявку в WhatsApp</span><span data-l="uk">Надіслати заявку у WhatsApp</span></span></button></div>
       </form></div></section>
   </main>
 </div>
@@ -1225,6 +1249,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
     let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(_){}
     window.open('https://t.me/Green_Languages','_blank','noopener');
     say(ok?'Текст заявки скопирован: вставьте его в чат Telegram.':'Откройте чат Telegram и напишите нам, текст ниже можно скопировать.',ok?'Текст заявки скопійовано: вставте його в чат Telegram.':'Відкрийте чат Telegram і напишіть нам.')})})();
+
+/* where the request goes: the choice above the button sets its text and what happens */
+(()=>{const f=document.getElementById('aform'),b=f&&f.querySelector('.btn[type=submit]');if(!b)return;f.addEventListener('change',e=>{if(e.target.name!=='via')return;const w=e.target.value;b.dataset.via=w;f.querySelectorAll('[data-for]').forEach(x=>x.hidden=x.dataset.for!==w)})})();
 
 /* ---- course page: the form starts with this page's language and format; «Выбрать» buttons set them ---- */
 (()=>{const f=document.getElementById('aform'),b=document.getElementById('book');if(!f||!b)return;

@@ -1863,7 +1863,8 @@ addEventListener('resize',rejoin);addEventListener('load',rejoin);heroImg.addEve
     say(ok?'Текст заявки скопирован: вставьте его в чат Telegram.':'Откройте чат Telegram и напишите нам, текст ниже можно скопировать.',ok?'Текст заявки скопійовано: вставте його в чат Telegram.':'Відкрийте чат Telegram і напишіть нам.')})})();
 
 /* where the request goes: the choice above the button sets its text and what happens */
-(()=>{const f=document.getElementById('aform'),b=f&&f.querySelector('#knot .btn');if(!b)return;f.addEventListener('change',e=>{if(e.target.name!=='via')return;const w=e.target.value;b.dataset.via=w;f.querySelectorAll('[data-for]').forEach(x=>x.hidden=x.dataset.for!==w)})})();
+(()=>{const f=document.getElementById('aform'),b=f&&f.querySelector('.btn[type=submit]');if(!b)return;f.addEventListener('change',e=>{if(e.target.name!=='via')return;const w=e.target.value;b.dataset.via=w;f.querySelectorAll('[data-for]').forEach(x=>x.hidden=x.dataset.for!==w)})})();
+
 /* language polaroids and their notes open the card and turn it straight to the course; «Выбрать» goes to the form with that language set */
 document.querySelectorAll('.hang[data-back],.pick[data-for]').forEach(el=>el.addEventListener('click',e=>{if(EDITING())return;e.preventDefault();
   const h=el.classList.contains('hang')?el:document.querySelector('.hang[data-pick='+el.dataset.for+']');if(h)openZoom(h,true)}));
