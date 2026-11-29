@@ -1041,6 +1041,7 @@ html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!impo
 @media (min-width:768px){.pg{padding:80px 0}.pg h2{font-size:44px}.pg-hero h1{font-size:56px}.grid.g3{grid-template-columns:repeat(3,1fr)}.grid.g2{grid-template-columns:repeat(2,1fr)}.quotes{grid-template-columns:repeat(3,1fr)}.lv-list{grid-template-columns:1fr 1fr}}
 @media (min-width:1024px){.pg-hero{padding:40px 0 64px}.pg-hero .wrap{grid-template-columns:1.2fr .8fr;gap:64px}.pg-hero h1{font-size:64px}.pg-ph{width:380px}.grid.g4{grid-template-columns:repeat(4,1fr)}.grid.g5{grid-template-columns:repeat(5,1fr)}}
 </style>
+<script src="js/gl-content.js" defer></script>
 
 <style>
 .flt{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--s5)}
@@ -1223,14 +1224,17 @@ addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 
 
 /* ---- teacher profile: one template, the teacher comes from ?id= ---- */
-(()=>{const D=JSON.parse(document.getElementById('pf-data').textContent),id=new URLSearchParams(location.search).get('id'),t=D[id]||D.daiana,$=x=>document.getElementById(x);
+(()=>{const id=new URLSearchParams(location.search).get('id'),$=x=>document.getElementById(x);
+ /* drawn once from the page data, then again when the app's content arrives (gl-content.js calls GL_profile) */
+ const draw=D=>{const t=D[id]||D.daiana||Object.values(D)[0];if(!t)return;
   const two=(el,v)=>{el.innerHTML='';['ru','uk'].forEach((l,i)=>{const s=document.createElement('span');s.dataset.l=l;s.textContent=v[i];el.appendChild(s)})};
-  $('pf-img').src='img/'+t.img;$('pf-img').alt=t.name[0];two($('pf-nm'),t.name);two($('pf-name'),t.name);two($('pf-lang'),[t.lang[0]+' · '+t.lv,t.lang[1]+' · '+t.lv]);
+  $('pf-img').src=t.abs||('img/'+t.img);$('pf-img').alt=t.name[0];two($('pf-nm'),t.name);two($('pf-name'),t.name);two($('pf-lang'),[t.lang[0]+' · '+t.lv,t.lang[1]+' · '+t.lv]);
   two($('pf-exp'),t.exp);two($('pf-spec'),t.spec);two($('pf-bio'),t.bio);document.title=t.name[0]+' | Green Languages';
   $('pf-video').innerHTML=t.video?'<video src="'+t.video+'" controls playsinline preload="none"></video>':'';if(!t.video)two($('pf-video'),['Видео-знакомство появится позже.','Відео-знайомство з’явиться пізніше.']);
-  const z=$('pf-zoom');$('pf-nocert').hidden=t.certs.length>0;t.certs.forEach(src=>{const b=document.createElement('button');b.type='button';b.innerHTML='<img src="'+src+'" alt="Сертификат" loading="lazy">';
-    b.addEventListener('click',()=>{z.querySelector('img').src=src;z.showModal()});$('pf-certs').appendChild(b)});z.addEventListener('click',()=>z.close());
-  const b=$('book');if(b){b.dataset.lang=t.langs[0];const r=document.querySelector('#aform input[name=lang][value='+t.langs[0]+']');if(r)r.checked=true}})();
+  const z=$('pf-zoom');$('pf-certs').innerHTML='';$('pf-nocert').hidden=t.certs.length>0;t.certs.forEach(src=>{const b=document.createElement('button');b.type='button';b.innerHTML='<img src="'+src+'" alt="Сертификат" loading="lazy">';
+    b.addEventListener('click',()=>{z.querySelector('img').src=src;z.showModal()});$('pf-certs').appendChild(b)});
+  const b=$('book');if(b){b.dataset.lang=t.langs[0];const r=document.querySelector('#aform input[name=lang][value='+t.langs[0]+']');if(r)r.checked=true}};
+ draw(JSON.parse($('pf-data').textContent));window.GL_profile=draw;$('pf-zoom').addEventListener('click',()=>$('pf-zoom').close())})();
 
 }
 </script>

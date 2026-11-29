@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Приложение · Green Languages</title>
+<link rel="icon" href="img/wordmark.svg">
+<style>
+@font-face{font-family:'Noto Serif Display';font-weight:400;font-display:swap;src:url(fonts/noto-serif-display-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Noto Serif Display';font-weight:400;font-display:swap;src:url(fonts/noto-serif-display-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:'Manrope';font-weight:400;font-display:swap;src:url(fonts/manrope-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+:root{--bg:#ECEAE5;--sf:#E8E6E1;--hi:#F6F5F2;--ink:#302D29;--ink2:#6B655E;--olive:#707D6C;--od:#5A6656;--line:rgba(40,40,38,.14);--bad:#A85A46;
+  --raise:-6px -6px 14px rgba(255,255,255,.8),8px 10px 20px rgba(40,40,38,.16);--press:inset 3px 3px 7px rgba(40,40,38,.18),inset -3px -3px 7px rgba(255,255,255,.85)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
+h1,h2,h3{font-family:'Noto Serif Display',Georgia,serif;font-weight:400;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--od)}
+[hidden]{display:none!important}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(236,234,229,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:12px;height:64px}
+header.top img{height:36px}
+header.top .who{margin-left:auto;font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 20px;border:0;border-radius:9999px;background:var(--od);color:#FBF9F6;font-weight:600;font-size:15px;cursor:pointer;box-shadow:var(--raise);text-decoration:none}
+.btn.ghost{background:var(--sf);color:var(--ink)}
+.btn.bad{background:var(--sf);color:var(--bad)}
+.btn.sm{min-height:36px;padding:6px 14px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--sf);border-radius:24px;box-shadow:var(--raise);padding:24px}
+.login{max-width:420px;margin:12vh auto 0}
+.login h1{font-size:32px;margin-bottom:8px}
+.f{display:flex;flex-direction:column;gap:6px;margin-top:16px}
+.f>span{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=url],select,textarea{width:100%;border:0;border-radius:14px;padding:12px 14px;min-height:48px;background:var(--hi);box-shadow:var(--press);outline:none}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{box-shadow:var(--press),0 0 0 2px rgba(112,125,108,.5)}
+.msg{min-height:22px;margin-top:12px;font-size:14px;color:var(--od)}
+.msg.err{color:var(--bad)}
+.link{background:none;border:0;padding:0;color:var(--od);text-decoration:underline;cursor:pointer;font-size:14px}
+main{padding:24px 0 120px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:20px}
+.tile{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:20px;border:0;border-radius:20px;background:var(--sf);box-shadow:var(--raise);cursor:pointer;min-height:112px}
+.tile b{font-family:'Noto Serif Display',Georgia,serif;font-weight:400;font-size:22px}
+.tile small{color:var(--ink2);font-size:13px}
+.tile.soon{opacity:.55;cursor:default}
+.tile .n{font-size:28px;color:var(--od)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:8px 0 20px}
+.bar h2{font-size:30px;margin-right:auto}
+.list{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;padding:12px;border-radius:18px;background:var(--sf);box-shadow:var(--raise)}
+.row.off{opacity:.55}
+.row img{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--hi)}
+.row .t{min-width:0}
+.row .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .t small{display:block;color:var(--ink2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.badge{display:inline-block;padding:2px 10px;border-radius:9999px;font-size:12px;font-weight:600;background:var(--hi);color:var(--od);margin-left:6px}
+.pair{display:grid;gap:8px}
+.pair label{display:flex;flex-direction:column;gap:4px}
+.pair label i{font-style:normal;font-size:12px;color:var(--ink2)}
+.chk{display:flex;flex-wrap:wrap;gap:16px;margin-top:4px}
+.chk label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--od)}
+.imgs{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.imgs figure{position:relative;margin:0}
+.imgs img{width:88px;height:88px;object-fit:cover;border-radius:12px;box-shadow:var(--raise)}
+.imgs button{position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--ink);color:#fff;cursor:pointer;line-height:26px}
+.save{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(236,234,229,.96);border-top:1px solid var(--line);display:flex;justify-content:center;gap:12px;align-items:center}
+.save .st{font-size:14px;color:var(--ink2)}
+.grid2{display:grid;gap:16px}
+.banner{margin-top:16px;padding:16px 20px;border-radius:18px;background:var(--hi);box-shadow:var(--press)}
+dialog{border:0;border-radius:24px;padding:24px;width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--ink)}
+dialog::backdrop{background:rgba(48,45,41,.45)}
+dialog h3{font-size:26px}
+dialog .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margin-top:20px;position:sticky;bottom:-24px;background:var(--bg);padding:12px 0}
+.ptab{width:100%;border-collapse:collapse;margin-top:8px}
+.ptab td,.ptab th{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
+.ptab input{min-height:40px;padding:8px 10px}
+@media (min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}.row{grid-template-columns:56px 1fr auto}.row .acts{grid-column:auto}.pair{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="img/wordmark.svg" alt="Green Languages"><span class="who" id="who"></span><button class="btn ghost sm" id="out" hidden>Выйти</button></div></header>
+<div class="wrap" id="app"><p class="msg">Загрузка…</p></div>
+<div class="save" id="savebar" hidden><span class="st" id="st"></span><button class="btn ghost" id="undo">Отменить</button><button class="btn" id="save">Сохранить</button></div>
+<dialog id="dlg"></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* Green Languages · приложение Даяны: вход по почте, правка содержимого сайта на РУС и УКР.
+   Данные: таблица content (одна строка на раздел) + хранилище media для фото. Права проверяет сама база (RLS): писать могут только адреса из admins. */
+(() => {
+const SB_URL='https://oogwxvcbjpyspoiuxkyd.supabase.co', SB_KEY='sb_publishable_ROraU3g_C8onjVmDRIplSA_1uhGPH7X';
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true}});
+const app=document.getElementById('app'),$=s=>app.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+let BASE={},DB={},C={},dirty=null,user=null;
+
+/* ---------------- sections: what each one holds and how its form looks ---------------- */
+const pair=(k,label,area)=>({k,label,type:area?'pairarea':'pair'});
+const SECTIONS={
+  teachers:{title:'Преподаватели',one:'преподавателя',list:true,img:'img',name:t=>(t.name||{}).ru,sub:t=>((t.lang||{}).ru||'')+(t.lv?' · '+t.lv:''),
+    fields:[pair('name','Имя'),{k:'langs',label:'Языки',type:'langs'},pair('lang','Подпись языка (на карточке)'),{k:'lv',label:'Уровни (например A1–C1)',type:'text'},
+      pair('exp','Опыт'),pair('spec','Специализация'),pair('short','Коротко (оборот карточки)',true),pair('bio','Описание (профиль)',true),
+      {k:'img',label:'Фото',type:'image'},{k:'video',label:'Видео (ссылка или загрузка)',type:'video'},{k:'certs',label:'Сертификаты',type:'images'}],
+    blank:()=>({id:'t'+Date.now(),name:{ru:'',uk:''},langs:['en'],lang:{ru:'Английский',uk:'Англійська'},lv:'',exp:{ru:'',uk:''},spec:{ru:'',uk:''},short:{ru:'',uk:''},bio:{ru:'',uk:''},img:'',video:'',certs:[],hidden:false})},
+  reviews:{title:'Отзывы',one:'отзыв',list:true,img:'shot',name:r=>r.q||r.alt||'Скриншот отзыва',sub:r=>(r.star?'★ на главной · ':'')+({en:'английский',de:'немецкий'}[r.lang]||'без языка'),
+    fields:[{k:'shot',label:'Скриншот переписки',type:'image'},{k:'q',label:'Цитата (для карточки на главной)',type:'area'},pair('by','Подпись (кто и курс)'),
+      {k:'lang',label:'Язык',type:'select',opts:[['','—'],['en','Английский'],['de','Немецкий']]},{k:'star',label:'Показывать на главной ★',type:'check'},{k:'alt',label:'Описание картинки (для поиска)',type:'text'}],
+    blank:()=>({id:'r'+Date.now(),shot:'',alt:'Отзыв',lang:'',star:false,q:'',by:{ru:'',uk:''},hidden:false})},
+  faq:{title:'Вопросы',one:'вопрос',list:true,name:f=>(f.q||{}).ru,sub:f=>(f.a||{}).ru,fields:[pair('q','Вопрос'),pair('a','Ответ',true)],blank:()=>({q:{ru:'',uk:''},a:{ru:'',uk:''},hidden:false})},
+  intensives:{title:'Интенсивы',one:'интенсив',list:true,img:'img',name:i=>(i.title||{}).ru,sub:i=>({active:'идёт набор',record:'продаём запись',finished:'завершён — скрыт с сайта'}[i.status]||'')+' · '+(i.price||'')+' €',
+    fields:[pair('title','Название'),pair('desc','Описание',true),{k:'lang',label:'Язык',type:'select',opts:[['de','Немецкий'],['en','Английский']]},{k:'price',label:'Цена, €',type:'number'},
+      {k:'status',label:'Статус',type:'select',opts:[['active','Идёт набор'],['record','Продаём запись'],['finished','Завершён (исчезает с сайта)']]},{k:'url',label:'Страница интенсива (адрес)',type:'text'},{k:'img',label:'Картинка',type:'image'}],
+    blank:()=>({id:'i'+Date.now(),title:{ru:'',uk:''},desc:{ru:'',uk:''},lang:'de',price:'',status:'active',url:'',img:'',hidden:false})},
+  prices:{title:'Цены',custom:true},
+  contacts:{title:'Контакты',custom:true},
+  about:{title:'О школе',custom:true}
+};
+const SOON=['Курсы','Результаты','Тесты','Набор групп','Настройки'];
+
+/* ---------------- data ---------------- */
+async function loadAll(){
+  try{BASE=await (await fetch('data/content.json',{cache:'no-cache'})).json()}catch(e){BASE={}}
+  const {data,error}=await sb.from('content').select('key,data');if(error)throw error;
+  DB={};(data||[]).forEach(r=>DB[r.key]=r.data);
+  C={};Object.keys(SECTIONS).forEach(k=>C[k]=clone(DB[k]!==undefined?DB[k]:(BASE[k]!==undefined?BASE[k]:(SECTIONS[k].list?[]:{}))));
+}
+async function saveKey(k){const {error}=await sb.from('content').upsert({key:k,data:C[k]});if(error)throw error;DB[k]=clone(C[k])}
+async function upload(file,folder){
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path=folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;
+  const {error}=await sb.storage.from('media').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type||undefined});if(error)throw error;
+  return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+}
+const src=s=>s?(/^https?:/.test(s)?s:s):'';
+
+/* ---------------- save bar ---------------- */
+const bar=document.getElementById('savebar'),st=document.getElementById('st');
+function markDirty(k){dirty=k;bar.hidden=false;st.textContent='Есть несохранённые изменения'}
+function clean(){dirty=null;bar.hidden=true}
+document.getElementById('save').addEventListener('click',async()=>{if(!dirty)return;const b=document.getElementById('save');b.disabled=true;st.textContent='Сохраняю…';
+  try{await saveKey(dirty);st.textContent='Сохранено — уже на сайте';setTimeout(clean,1200)}catch(e){st.textContent='Не сохранилось: '+(e.message||e)}b.disabled=false});
+document.getElementById('undo').addEventListener('click',()=>{if(!dirty)return;const k=dirty;C[k]=clone(DB[k]!==undefined?DB[k]:BASE[k]);clean();open(k)});
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+/* ---------------- screens ---------------- */
+function loginScreen(msg){
+  app.innerHTML='<div class="login card"><h1>Вход</h1><p style="color:var(--ink2);margin:0">Приложение Green Languages</p>'
+   +'<form id="lf"><label class="f"><span>Почта</span><input type="email" name="email" autocomplete="username" required></label>'
+   +'<label class="f"><span>Пароль</span><input type="password" name="pw" autocomplete="current-password" required></label>'
+   +'<p class="msg" id="lm"></p><button class="btn" type="submit" style="width:100%">Войти</button></form>'
+   +'<p style="margin-top:16px"><button class="link" id="forgot" type="button">Забыли пароль?</button></p></div>';
+  const lm=$('#lm');if(msg){lm.textContent=msg}
+  $('#lf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;lm.className='msg';lm.textContent='Вхожу…';
+    const {error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value});
+    if(error){lm.className='msg err';lm.textContent=/Invalid login/i.test(error.message)?'Неверная почта или пароль.':error.message}});
+  $('#forgot').addEventListener('click',async()=>{const em=$('#lf').email.value.trim();if(!em){lm.className='msg err';lm.textContent='Сначала напишите почту.';return}
+    const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+    lm.className=error?'msg err':'msg';lm.textContent=error?error.message:'Письмо со ссылкой отправлено. Откройте его и задайте новый пароль.'});
+}
+function setPasswordScreen(){
+  app.innerHTML='<div class="login card"><h1>Новый пароль</h1><p style="color:var(--ink2);margin:0">Придумайте пароль, минимум 8 символов.</p>'
+   +'<form id="pf"><label class="f"><span>Пароль</span><input type="password" name="pw" autocomplete="new-password" minlength="8" required></label>'
+   +'<label class="f"><span>Ещё раз</span><input type="password" name="pw2" autocomplete="new-password" minlength="8" required></label><p class="msg" id="pm"></p><button class="btn" type="submit" style="width:100%">Сохранить пароль</button></form></div>';
+  $('#pf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,pm=$('#pm');
+    if(f.pw.value.length<8||f.pw.value!==f.pw2.value){pm.className='msg err';pm.textContent=f.pw.value.length<8?'Минимум 8 символов.':'Пароли не совпадают.';return}
+    const {error}=await sb.auth.updateUser({password:f.pw.value});if(error){pm.className='msg err';pm.textContent=error.message;return}
+    history.replaceState(null,'',location.pathname);home()});
+}
+async function home(){
+  clean();app.innerHTML='<main><p class="msg">Загружаю данные…</p></main>';
+  try{await loadAll()}catch(e){app.innerHTML='<main><div class="card"><h2>Нет доступа</h2><p>'+esc(e.message||e)+'</p></div></main>';return}
+  const {data:adm}=await sb.from('admins').select('email');
+  if(!adm||!adm.length){app.innerHTML='<main><div class="card"><h2>Нет прав на редактирование</h2><p>Эта почта не в списке администраторов. Напишите Карине.</p></div></main>';return}
+  const n=k=>Array.isArray(C[k])?C[k].filter(x=>!x.hidden).length:'';
+  const empty=!Object.keys(DB).length;
+  app.innerHTML='<main><h1 style="font-size:34px">Здравствуйте!</h1><p style="color:var(--ink2);margin:6px 0 0">Выберите раздел. «Сохранить» сразу меняет сайт.</p>'
+   +(empty?'<div class="banner"><b>База пока пустая.</b> Сайт показывает свои исходные данные. Нажмите, чтобы перенести их сюда и начать редактировать.<p style="margin:12px 0 0"><button class="btn" id="seed">Перенести данные сайта</button></p><p class="msg" id="sm"></p></div>':'')
+   +'<div class="tiles">'
+   +Object.entries(SECTIONS).map(([k,s])=>'<button class="tile" data-k="'+k+'"><span class="n">'+(s.list?n(k):'')+'</span><b>'+s.title+'</b><small>'+(s.list?(k==='reviews'?C[k].filter(r=>r.star&&!r.hidden).length+' на главной':'на сайте'):'изменить')+'</small></button>').join('')
+   +SOON.map(t=>'<div class="tile soon"><span class="n"></span><b>'+t+'</b><small>следующий этап</small></div>').join('')+'</div></main>';
+  app.querySelectorAll('.tile[data-k]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.k)));
+  const sd=$('#seed');if(sd)sd.addEventListener('click',async()=>{sd.disabled=true;const sm=$('#sm');sm.textContent='Переношу…';
+    try{for(const k of Object.keys(SECTIONS)){if(BASE[k]!==undefined){C[k]=clone(BASE[k]);await saveKey(k)}}sm.textContent='Готово';setTimeout(home,600)}catch(e){sm.className='msg err';sm.textContent=e.message||e;sd.disabled=false}});
+}
+function head(k,extra){return '<div class="bar"><button class="btn ghost sm" id="back">← Разделы</button><h2>'+SECTIONS[k].title+'</h2>'+(extra||'')+'</div>'}
+function bindBack(){$('#back').addEventListener('click',()=>{if(dirty&&!confirm('Есть несохранённые изменения. Выйти без сохранения?'))return;if(dirty){C[dirty]=clone(DB[dirty]!==undefined?DB[dirty]:BASE[dirty]);clean()}home()})}
+function open(k){const s=SECTIONS[k];if(s.list)listScreen(k);else({prices:pricesScreen,contacts:contactsScreen,about:aboutScreen})[k]()}
+
+/* list: add, edit, hide, delete (with confirmation), move */
+function listScreen(k){
+  const s=SECTIONS[k],L=C[k];
+  app.innerHTML='<main>'+head(k,'<button class="btn" id="add">+ Добавить '+s.one+'</button>')+'<div class="list">'
+   +L.map((x,i)=>'<div class="row'+(x.hidden?' off':'')+'" data-i="'+i+'">'+(s.img?'<img src="'+esc(src(x[s.img]))+'" alt="" loading="lazy">':'<span></span>')
+     +'<div class="t"><b>'+esc(s.name(x)||'Без названия')+(x.hidden?'<span class="badge">скрыт</span>':'')+(k==='reviews'&&x.star?'<span class="badge">★</span>':'')+'</b><small>'+esc(s.sub?s.sub(x):'')+'</small></div>'
+     +'<div class="acts"><button class="btn ghost sm" data-a="edit">Изменить</button><button class="btn ghost sm" data-a="hide">'+(x.hidden?'Показать':'Скрыть')+'</button>'
+     +(k==='intensives'&&x.status!=='finished'?'<button class="btn ghost sm" data-a="finish">Завершить</button>':'')
+     +'<button class="btn ghost sm" data-a="up" aria-label="Выше">↑</button><button class="btn ghost sm" data-a="down" aria-label="Ниже">↓</button><button class="btn bad sm" data-a="del">Удалить</button></div></div>').join('')
+   +'</div></main>';
+  bindBack();$('#add').addEventListener('click',()=>editItem(k,-1));
+  app.querySelectorAll('.row').forEach(r=>r.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+r.dataset.i,a=b.dataset.a;
+    if(a==='edit')return editItem(k,i);
+    if(a==='hide')L[i].hidden=!L[i].hidden;
+    if(a==='finish'){if(!confirm('Завершить интенсив? Он исчезнет с сайта (вернуть можно сменой статуса).'))return;L[i].status='finished'}
+    if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];
+    if(a==='down'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];
+    if(a==='del'){if(!confirm('Удалить «'+(s.name(L[i])||'запись')+'» насовсем? Отменить можно только кнопкой «Отменить» до сохранения.'))return;L.splice(i,1)}
+    markDirty(k);listScreen(k)}));
+}
+
+/* one item form */
+const dlg=document.getElementById('dlg');
+function field(f,v){
+  const id='f_'+f.k;
+  if(f.type==='pair'||f.type==='pairarea'){const tag=f.type==='pair'?(x,l)=>'<input type="text" data-l="'+l+'" value="'+esc(x)+'">':(x,l)=>'<textarea data-l="'+l+'">'+esc(x)+'</textarea>';v=v||{};
+    return '<div class="f" data-k="'+f.k+'" data-t="pair"><span>'+f.label+'</span><div class="pair"><label><i>РУС</i>'+tag(v.ru||'','ru')+'</label><label><i>УКР</i>'+tag(v.uk||'','uk')+'</label></div></div>'}
+  if(f.type==='text'||f.type==='number')return '<label class="f" data-k="'+f.k+'" data-t="'+f.type+'"><span>'+f.label+'</span><input type="'+(f.type==='number'?'number':'text')+'" value="'+esc(v)+'"></label>';
+  if(f.type==='area')return '<label class="f" data-k="'+f.k+'" data-t="area"><span>'+f.label+'</span><textarea>'+esc(v)+'</textarea></label>';
+  if(f.type==='select')return '<label class="f" data-k="'+f.k+'" data-t="select"><span>'+f.label+'</span><select>'+f.opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===(v||'')?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';
+  if(f.type==='check')return '<div class="f chk" data-k="'+f.k+'" data-t="check"><label><input type="checkbox"'+(v?' checked':'')+'>'+f.label+'</label></div>';
+  if(f.type==='langs')return '<div class="f" data-k="'+f.k+'" data-t="langs"><span>'+f.label+'</span><div class="chk">'+[['en','Английский'],['de','Немецкий']].map(([c,t])=>'<label><input type="checkbox" value="'+c+'"'+((v||[]).includes(c)?' checked':'')+'>'+t+'</label>').join('')+'</div></div>';
+  if(f.type==='image')return '<div class="f" data-k="'+f.k+'" data-t="image" data-v="'+esc(v||'')+'"><span>'+f.label+'</span><div class="imgs">'+(v?'<figure><img src="'+esc(src(v))+'" alt=""></figure>':'')+'</div><input type="file" accept="image/*"></div>';
+  if(f.type==='images')return '<div class="f" data-k="'+f.k+'" data-t="images" data-v="'+esc(JSON.stringify(v||[]))+'"><span>'+f.label+'</span><div class="imgs">'+(v||[]).map((u,i)=>'<figure><img src="'+esc(src(u))+'" alt=""><button type="button" data-rm="'+i+'" aria-label="Убрать">×</button></figure>').join('')+'</div><input type="file" accept="image/*" multiple></div>';
+  if(f.type==='video')return '<div class="f" data-k="'+f.k+'" data-t="video"><span>'+f.label+'</span><input type="text" value="'+esc(v||'')+'" placeholder="https://… или загрузите файл"><input type="file" accept="video/*"></div>';
+}
+function editItem(k,i){
+  const s=SECTIONS[k],x=i<0?s.blank():clone(C[k][i]);
+  dlg.innerHTML='<h3>'+(i<0?'Новый '+s.one:'Изменить '+s.one)+'</h3><form id="ef">'+s.fields.map(f=>field(f,x[f.k])).join('')+'<p class="msg" id="em"></p><div class="foot"><button class="btn ghost" type="button" value="cancel">Отмена</button><button class="btn" type="submit">Готово</button></div></form>';
+  const ef=dlg.querySelector('#ef'),em=dlg.querySelector('#em');
+  dlg.querySelector('[value=cancel]').addEventListener('click',()=>dlg.close());
+  ef.querySelectorAll('.f[data-t=image] input[type=file]').forEach(inp=>inp.addEventListener('change',async()=>{const box=inp.closest('.f'),file=inp.files[0];if(!file)return;em.className='msg';em.textContent='Загружаю фото…';
+    try{const u=await upload(file,k);box.dataset.v=u;box.querySelector('.imgs').innerHTML='<figure><img src="'+esc(u)+'" alt=""></figure>';em.textContent='Фото загружено'}catch(e){em.className='msg err';em.textContent='Не загрузилось: '+(e.message||e)}}));
+  ef.querySelectorAll('.f[data-t=images]').forEach(box=>{const draw=()=>{const a=JSON.parse(box.dataset.v);box.querySelector('.imgs').innerHTML=a.map((u,j)=>'<figure><img src="'+esc(src(u))+'" alt=""><button type="button" data-rm="'+j+'" aria-label="Убрать">×</button></figure>').join('')};
+    box.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const a=JSON.parse(box.dataset.v);a.splice(+b.dataset.rm,1);box.dataset.v=JSON.stringify(a);draw()});
+    box.querySelector('input[type=file]').addEventListener('change',async e=>{const files=[...e.target.files];em.className='msg';em.textContent='Загружаю…';
+      try{const a=JSON.parse(box.dataset.v);for(const f of files)a.push(await upload(f,k+'-certs'));box.dataset.v=JSON.stringify(a);draw();em.textContent='Загружено'}catch(er){em.className='msg err';em.textContent='Не загрузилось: '+(er.message||er)}})});
+  ef.querySelectorAll('.f[data-t=video] input[type=file]').forEach(inp=>inp.addEventListener('change',async()=>{const file=inp.files[0];if(!file)return;em.className='msg';em.textContent='Загружаю видео…';
+    try{const u=await upload(file,'video');inp.closest('.f').querySelector('input[type=text]').value=u;em.textContent='Видео загружено'}catch(e){em.className='msg err';em.textContent='Не загрузилось: '+(e.message||e)}}));
+  ef.addEventListener('submit',e=>{e.preventDefault();
+    ef.querySelectorAll('.f[data-k]').forEach(b=>{const key=b.dataset.k,t=b.dataset.t;
+      if(t==='pair')x[key]={ru:b.querySelector('[data-l=ru]').value.trim(),uk:b.querySelector('[data-l=uk]').value.trim()};
+      else if(t==='text'||t==='area')x[key]=(b.querySelector('input,textarea').value||'').trim();
+      else if(t==='number'){const v=b.querySelector('input').value;x[key]=v===''?'':+v}
+      else if(t==='select')x[key]=b.querySelector('select').value;
+      else if(t==='check')x[key]=b.querySelector('input').checked;
+      else if(t==='langs')x[key]=[...b.querySelectorAll('input:checked')].map(c=>c.value);
+      else if(t==='image')x[key]=b.dataset.v||'';
+      else if(t==='images')x[key]=JSON.parse(b.dataset.v);
+      else if(t==='video')x[key]=b.querySelector('input[type=text]').value.trim()});
+    const nm=s.name(x);if(!nm&&k!=='reviews'){em.className='msg err';em.textContent='Заполните название или имя (РУС).';return}
+    if(k==='teachers'&&!(x.langs||[]).length){em.className='msg err';em.textContent='Выберите хотя бы один язык.';return}
+    if(k==='reviews'&&!x.shot&&!x.q){em.className='msg err';em.textContent='Загрузите скриншот или напишите цитату.';return}
+    if(i<0)C[k].unshift(x);else C[k][i]=x;dlg.close();markDirty(k);listScreen(k)});
+  dlg.showModal();
+}
+
+/* prices: per language, clubs, the price on the language cards */
+function pricesScreen(){
+  const P=C.prices,F=[['group','Группа'],['pair','В паре'],['ind','Индивидуально'],['club','Разговорный клуб'],['exam','Экзамены']];
+  P.en=P.en||{};P.de=P.de||{};P.cardFrom=P.cardFrom||{};P.clubs=P.clubs||{en:[],de:[]};
+  const num=(path,v)=>'<input type="number" min="0" step="1" data-p="'+path+'" value="'+esc(v)+'">';
+  const club=(lg,c,i)=>'<div class="card" style="margin-top:12px" data-club="'+lg+':'+i+'"><div class="pair"><label><i>Название РУС</i><input type="text" data-c="name.ru" value="'+esc(c.name.ru)+'"></label><label><i>Название УКР</i><input type="text" data-c="name.uk" value="'+esc(c.name.uk)+'"></label></div>'
+    +'<div class="grid2" style="margin-top:8px"><label class="f"><span>Уровни</span><input type="text" data-c="lv" value="'+esc(c.lv)+'"></label><label class="f"><span>Цена занятия, €</span><input type="number" data-c="price" value="'+esc(c.price)+'"></label><label class="f"><span>Абонемент на 4, €</span><input type="number" data-c="pack" value="'+esc(c.pack)+'"></label></div>'
+    +'<div class="pair" style="margin-top:8px"><label><i>Когда и как, РУС</i><textarea data-c="when.ru">'+esc((c.when||{}).ru)+'</textarea></label><label><i>Когда и как, УКР</i><textarea data-c="when.uk">'+esc((c.when||{}).uk)+'</textarea></label></div>'
+    +'<p style="margin:12px 0 0"><button class="btn bad sm" type="button" data-delclub="'+lg+':'+i+'">Удалить клуб</button></p></div>';
+  app.innerHTML='<main>'+head('prices')+'<div class="card"><h3>Цены «от», € за урок</h3><table class="ptab"><tr><th></th><th>Английский</th><th>Немецкий</th></tr>'
+   +F.map(([k,t])=>'<tr><td>'+t+'</td><td>'+num('en.'+k,P.en[k])+'</td><td>'+num('de.'+k,P.de[k])+'</td></tr>').join('')
+   +'<tr><td>На карточках языков на главной</td><td>'+num('cardFrom.en',P.cardFrom.en)+'</td><td>'+num('cardFrom.de',P.cardFrom.de)+'</td></tr></table>'
+   +'<p style="color:var(--ink2);font-size:14px">Цена меняется на всех страницах: главная, «Цены», страницы языков, экзамены.</p></div>'
+   +['en','de'].map(lg=>'<div class="card" style="margin-top:16px"><h3>Разговорные клубы · '+(lg==='en'?'английский':'немецкий')+'</h3>'+(P.clubs[lg]||[]).map((c,i)=>club(lg,c,i)).join('')+'<p style="margin:12px 0 0"><button class="btn ghost sm" type="button" data-addclub="'+lg+'">+ Добавить клуб</button></p></div>').join('')
+   +'</main>';
+  bindBack();
+  app.querySelectorAll('[data-p]').forEach(inp=>inp.addEventListener('input',()=>{const [a,b]=inp.dataset.p.split('.');P[a][b]=inp.value===''?'':+inp.value;markDirty('prices')}));
+  app.querySelectorAll('[data-club]').forEach(box=>{const [lg,i]=box.dataset.club.split(':'),c=P.clubs[lg][+i];box.querySelectorAll('[data-c]').forEach(inp=>inp.addEventListener('input',()=>{const [a,b]=inp.dataset.c.split('.');
+    if(b){c[a]=c[a]||{};c[a][b]=inp.value}else c[a]=inp.type==='number'?(inp.value===''?'':+inp.value):inp.value;markDirty('prices')}))});
+  app.querySelectorAll('[data-addclub]').forEach(b=>b.addEventListener('click',()=>{const lg=b.dataset.addclub;(P.clubs[lg]=P.clubs[lg]||[]).push({id:'c'+Date.now(),name:{ru:'Новый клуб',uk:'Новий клуб'},lv:'',price:'',pack:'',when:{ru:'',uk:''}});markDirty('prices');pricesScreen()}));
+  app.querySelectorAll('[data-delclub]').forEach(b=>b.addEventListener('click',()=>{const [lg,i]=b.dataset.delclub.split(':');if(!confirm('Удалить клуб «'+P.clubs[lg][+i].name.ru+'»?'))return;P.clubs[lg].splice(+i,1);markDirty('prices');pricesScreen()}));
+}
+function contactsScreen(){
+  const c=C.contacts;const inp=(k,l,ph)=>'<label class="f"><span>'+l+'</span><input type="text" data-k="'+k+'" value="'+esc(c[k]||'')+'" placeholder="'+ph+'"></label>';
+  app.innerHTML='<main>'+head('contacts')+'<div class="card">'+inp('telegram','Telegram (основной)','Green_Languages')+inp('whatsapp','WhatsApp (номер, только цифры)','4915161730335')+inp('instagram','Instagram','green__languages')+inp('email','Почта','school@…')
+   +'<p style="color:var(--ink2);font-size:14px;margin-top:16px">Ссылки на Telegram, WhatsApp и Instagram меняются на всех страницах. Если WhatsApp пустой — его кнопки скрываются.</p></div></main>';
+  bindBack();app.querySelectorAll('[data-k]').forEach(i=>i.addEventListener('input',()=>{c[i.dataset.k]=i.value.trim();markDirty('contacts')}));
+}
+function aboutScreen(){
+  const a=C.about;
+  app.innerHTML='<main>'+head('about')+'<div class="card"><label class="f"><span>Число учеников (первый экран)</span><input type="text" data-k="students" value="'+esc(a.students||'')+'" placeholder="600+"></label>'
+   +'<p style="color:var(--ink2);font-size:14px;margin-top:16px">Заголовки, описание, фото и видео школы — на следующем этапе.</p></div></main>';
+  bindBack();app.querySelector('[data-k]').addEventListener('input',e=>{a.students=e.target.value.trim();markDirty('about')});
+}
+
+/* ---------------- auth flow ---------------- */
+const outBtn=document.getElementById('out'),who=document.getElementById('who');
+outBtn.addEventListener('click',async()=>{if(dirty&&!confirm('Есть несохранённые изменения. Выйти?'))return;clean();await sb.auth.signOut()});
+const wantsPassword=()=>/type=(recovery|invite)/.test(location.hash)||/type=(recovery|invite)/.test(location.search);
+let inside=false; // the app is open: token refreshes must not throw Dayana back to the start mid-edit
+sb.auth.onAuthStateChange((ev,session)=>{user=session&&session.user;who.textContent=user?user.email:'';outBtn.hidden=!user;
+  setTimeout(()=>{ // supabase-js asks not to call it again inside this callback
+    if(ev==='PASSWORD_RECOVERY'){inside=true;return setPasswordScreen()}
+    if(ev==='SIGNED_OUT'||!user){inside=false;return loginScreen()}
+    if(inside)return;inside=true;wantsPassword()?setPasswordScreen():home()},0)});
+})();
+</script>
+</body>
+</html>

@@ -1500,15 +1500,18 @@ function placeLevels(){LVBOX.style.height=document.documentElement.scrollHeight+
 
 /* ---- cards on tape; placed by hand in ?edit ---- */
 const TAPE=['img/kit/tape-1.png','img/kit/tape-2.png'];
-document.querySelectorAll('.hang .pc,.tcard .pc,.rcard .pc').forEach((pc,i)=>{const v=i%3,mk=(c,s)=>{const t=document.createElement('img');t.className='tape '+c;t.src=s;t.alt='';t.setAttribute('aria-hidden','true');pc.appendChild(t)};
+window.GL_decorate=()=>{
+document.querySelectorAll('.hang .pc,.tcard .pc,.rcard .pc').forEach((pc,i)=>{if(pc.querySelector('.tape'))return;const v=i%3,mk=(c,s)=>{const t=document.createElement('img');t.className='tape '+c;t.src=s;t.alt='';t.setAttribute('aria-hidden','true');pc.appendChild(t)};
   if(v===0){mk('tl',TAPE[0]);mk('tr',TAPE[1])}else if(v===1)mk('tc',TAPE[1]);else{mk('tl',TAPE[1]);mk('br',TAPE[0])}});
 /* students: a paper note tucked behind each photo, peeking out below it, inviting a tap; the story itself opens on the card's back */
-document.querySelectorAll('#rline .rcard .swing').forEach(sw=>{const n=document.createElement('span');n.className='rnote';n.setAttribute('aria-hidden','true');
+document.querySelectorAll('#rline .rcard .swing').forEach(sw=>{if(sw.querySelector('.rnote'))return;const n=document.createElement('span');n.className='rnote';n.setAttribute('aria-hidden','true');
   n.innerHTML='<img src="img/kit/back.png" alt=""><span class="rnote-t"><span data-l="ru">её история →</span><span data-l="uk">її історія →</span></span>';sw.prepend(n)});
 /* teachers: the same paper note, «about the teacher» — tap opens the card and turns it over */
-document.querySelectorAll('#tline .tcard .swing').forEach(sw=>{const n=document.createElement('span');n.className='rnote';n.setAttribute('aria-hidden','true');
+document.querySelectorAll('#tline .tcard .swing').forEach(sw=>{if(sw.querySelector('.rnote'))return;const n=document.createElement('span');n.className='rnote';n.setAttribute('aria-hidden','true');
   const lg=sw.querySelectorAll('.back i [data-l]'),lr=lg[0]?lg[0].textContent.toLowerCase():'',lu=lg[1]?lg[1].textContent.toLowerCase():'';
   n.innerHTML='<img src="img/kit/back.png" alt=""><span class="rnote-t"><span data-l="ru">'+lr+' · подробнее →</span><span data-l="uk">'+lu+' · докладніше →</span></span>';sw.prepend(n)});
+document.querySelectorAll('.rv-print:not([role])').forEach(c=>{c.setAttribute('role','button');c.setAttribute('tabindex','0')})};
+GL_decorate();
 /* the language polaroids get the same paper note underneath: what's inside, tap to see */
 document.querySelectorAll('#line .hang .swing').forEach(sw=>{const de=sw.closest('.hang').classList.contains('de'),n=document.createElement('span');n.className='rnote';n.setAttribute('aria-hidden','true');
   n.innerHTML='<img src="img/kit/back.png" alt=""><span class="rnote-t"><span data-l="ru">'+'от 15 € · курсы →'+'</span><span data-l="uk">'+'від 15 € · курси →'+'</span></span>';sw.prepend(n)});
@@ -1559,10 +1562,10 @@ zc.addEventListener('click',()=>{if(!zoom.classList.contains('shot'))zc.classLis
 zc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zc.classList.toggle('flipped')}});
 zoom.querySelector('.zoom-bg').addEventListener('click',closeZoom);zoom.querySelector('.zoom-x').addEventListener('click',closeZoom);
 addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom()});
-document.querySelectorAll('#tline .tcard').forEach(c=>c.addEventListener('click',e=>openZoom(c,!!(e.target.closest&&e.target.closest('.rnote')))));
+document.getElementById('tline').addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.tcard');if(c)openZoom(c,!!e.target.closest('.rnote'))});
 /* quote cards open the original chat screenshot */
-document.querySelectorAll('.rq').forEach(b=>b.addEventListener('click',()=>{let f=b.querySelector('figure.rv-print');
-  if(!f){f=document.createElement('figure');f.className='rv-print rq-src';f.innerHTML='<img class="shot" alt="">';const im=f.firstChild;im.src=b.dataset.shot;im.alt=b.dataset.alt;b.appendChild(f)}const im=f.querySelector('img');(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>openZoom(f))}));
+document.querySelector('.rq-grid').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rq');if(!b||e.target.closest('figure.rq-src'))return;let f=b.querySelector('figure.rv-print');
+  if(!f){f=document.createElement('figure');f.className='rv-print rq-src';f.innerHTML='<img class="shot" alt="">';const im=f.firstChild;im.src=b.dataset.shot;im.alt=b.dataset.alt;b.appendChild(f)}const im=f.querySelector('img');(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>openZoom(f))});
 document.querySelectorAll('.rq-nav[data-row]').forEach(nv=>{const g=document.querySelector(nv.dataset.row),P=nv.querySelector('.rq-prev'),N=nv.querySelector('.rq-next');if(!g)return;
   const step=d=>{const c=g.querySelector('.rq,.tcard,.rcard');g.scrollBy({left:d*((c?c.offsetWidth:300)+32),behavior:RMQ?'auto':'smooth'})},
     upd=()=>{P.disabled=g.scrollLeft<4;N.disabled=g.scrollLeft>g.scrollWidth-g.clientWidth-4};
@@ -1572,7 +1575,8 @@ allBtn&&allBtn.addEventListener('click',()=>{gal.hidden=false;document.documentE
 const galClose=()=>{gal.hidden=true;document.documentElement.classList.remove('zoomed');allBtn.focus()};
 gal&&gal.querySelector('.gallery-x').addEventListener('click',galClose);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&gal&&!gal.hidden&&zoom.hidden)galClose()});
-document.querySelectorAll('.rv-print').forEach(c=>{c.setAttribute('role','button');c.setAttribute('tabindex','0');c.addEventListener('click',()=>openZoom(c));c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openZoom(c)}})});
+document.querySelector('#gallery .gallery-grid').addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.rv-print');if(c)openZoom(c)});
+document.querySelector('#gallery .gallery-grid').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.rv-print');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openZoom(c)}});
 document.querySelectorAll('#rline .rcard').forEach(c=>{c.setAttribute('role','button');c.setAttribute('tabindex','0');
   c.addEventListener('click',e=>openZoom(c,!!(e.target.closest&&e.target.closest('.rnote'))));c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openZoom(c)}})});
 
@@ -1794,14 +1798,15 @@ const RMQ2=matchMedia('(prefers-reduced-motion: reduce)').matches;document.query
   document.querySelectorAll('.pgo').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();toForm(document.getElementById('prices').dataset.plang||'en',+a.dataset.fmt)}));
   document.querySelector('.zoom').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-price-lang]');if(!b)return;e.stopPropagation();const lg=b.dataset.priceLang;closeZoom();
     const t=document.querySelector('.ltoggle [data-pl='+lg+']');if(t)t.click();setTimeout(()=>document.getElementById('prices').scrollIntoView({behavior:'smooth',block:'start'}),400)},true);
-  const figs=[...document.querySelectorAll('#gallery .gallery-grid figure')];document.querySelectorAll('.rv-n').forEach(n=>n.textContent=figs.length);
-  figs.forEach(f=>{const a=(f.querySelector('img')||{}).alt||'';f.dataset.lg=/англ/i.test(a)?'en':/немец/i.test(a)?'de':''});
+  const figs0=[...document.querySelectorAll('#gallery .gallery-grid figure')];document.querySelectorAll('.rv-n').forEach(n=>n.textContent=figs0.length);
+  figs0.forEach(f=>{if(f.dataset.lg!=null)return;const a=(f.querySelector('img')||{}).alt||'';f.dataset.lg=/англ/i.test(a)?'en':/немец/i.test(a)?'de':''});
   document.querySelectorAll('.gfilter button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.gf;document.querySelectorAll('.gfilter button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-    figs.forEach(f=>f.hidden=k!=='all'&&f.dataset.lg!==k)}))})();
+    document.querySelectorAll('#gallery .gallery-grid figure').forEach(f=>f.hidden=k!=='all'&&f.dataset.lg!==k)}))})();
 
 /* show each section's thread when the section is on screen (once) */
 (()=>{const ss=document.querySelectorAll('main section');if(!('IntersectionObserver' in window)){ss.forEach(x=>x.classList.add('cord-on'));return}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('cord-on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -15% 0px'});ss.forEach(x=>io.observe(x))})();
 </script>
+<script src="js/gl-content.js" defer></script>
 </body>
 </html>
