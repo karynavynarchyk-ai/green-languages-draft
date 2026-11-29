@@ -985,6 +985,10 @@ html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!impo
 .gfilter button[aria-pressed=true]{background:var(--sf-hi);color:var(--olive-dark);box-shadow:-3px -3px 8px var(--hi),4px 5px 10px var(--lo)}
 @media (min-width:1024px) and (max-width:1199px){.pill a.lnk,.pill .dd-b{padding:12px 8px}}
 .menu-open .lvls{visibility:hidden}
+.ckb{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:80;display:flex;flex-direction:column;gap:16px;max-width:720px;margin:0 auto;padding:20px 24px;border-radius:24px;background:var(--sf);box-shadow:var(--pillow);font-size:14px;line-height:20px;color:var(--ink-2)}
+.ckb p{margin:0}.ckb a{color:var(--olive-dark);text-decoration:underline;text-underline-offset:2px}
+.ckb div{display:flex;gap:12px;flex-wrap:wrap}.ckb .btn{min-height:44px;padding:10px 24px;font-size:15px}
+@media (min-width:768px){.ckb{flex-direction:row;align-items:center;justify-content:space-between}.ckb div{flex:0 0 auto}}
 .foot .wrap{row-gap:12px}
 .foot-soc{display:flex;gap:var(--s5)}
 @media (max-width:767px){.gallery-bar b{font-size:22px}.gfilter{order:3;width:100%;justify-content:space-between}.gfilter button{padding:8px 12px}}
@@ -1127,6 +1131,12 @@ function menu(o){document.body.classList.toggle('menu-open',o);burger.setAttribu
 burger.addEventListener('click',()=>menu(!document.body.classList.contains('menu-open')));
 document.querySelectorAll('.mnav a').forEach(a=>a.addEventListener('click',()=>menu(false)));
 addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+/* cookie banner: the site sets no tracking cookies (fonts are local, only the chosen language is remembered); the choice is kept so the banner shows once */
+(()=>{if(root.dataset.edit==='1')return;let seen=null;try{seen=localStorage.getItem('gl-cookie')}catch(e){}if(seen)return;
+  const b=document.createElement('div');b.className='ckb';b.setAttribute('role','region');b.setAttribute('aria-label','Cookies');
+  b.innerHTML='<p><span data-l="ru">Мы используем только необходимые файлы: сайт запоминает выбранный язык. Подробнее — в <a href="datenschutz.html">Datenschutz</a>.</span><span data-l="uk">Ми використовуємо лише необхідні файли: сайт запам’ятовує обрану мову. Докладніше — у <a href="datenschutz.html">Datenschutz</a>.</span></p>'
+    +'<div><button type="button" class="btn btn-ghost" data-ck="no"><span data-l="ru">Отказать</span><span data-l="uk">Відмовити</span></button><button type="button" class="btn" data-ck="yes"><span data-l="ru">Принять</span><span data-l="uk">Прийняти</span></button></div>';
+  b.addEventListener('click',e=>{const k=e.target.closest('[data-ck]');if(!k)return;try{localStorage.setItem('gl-cookie',k.dataset.ck)}catch(_){}b.remove()});document.body.appendChild(b)})();
 
 (()=>{const dd=document.querySelector('.pill .dd');if(dd){const b=dd.querySelector('.dd-b'),set=o=>{dd.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};
   b.addEventListener('click',e=>{e.stopPropagation();set(!dd.classList.contains('open'))});document.addEventListener('click',e=>{if(!dd.contains(e.target))set(false)});

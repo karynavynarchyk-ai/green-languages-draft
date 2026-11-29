@@ -985,6 +985,10 @@ html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!impo
 .gfilter button[aria-pressed=true]{background:var(--sf-hi);color:var(--olive-dark);box-shadow:-3px -3px 8px var(--hi),4px 5px 10px var(--lo)}
 @media (min-width:1024px) and (max-width:1199px){.pill a.lnk,.pill .dd-b{padding:12px 8px}}
 .menu-open .lvls{visibility:hidden}
+.ckb{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:80;display:flex;flex-direction:column;gap:16px;max-width:720px;margin:0 auto;padding:20px 24px;border-radius:24px;background:var(--sf);box-shadow:var(--pillow);font-size:14px;line-height:20px;color:var(--ink-2)}
+.ckb p{margin:0}.ckb a{color:var(--olive-dark);text-decoration:underline;text-underline-offset:2px}
+.ckb div{display:flex;gap:12px;flex-wrap:wrap}.ckb .btn{min-height:44px;padding:10px 24px;font-size:15px}
+@media (min-width:768px){.ckb{flex-direction:row;align-items:center;justify-content:space-between}.ckb div{flex:0 0 auto}}
 .foot .wrap{row-gap:12px}
 .foot-soc{display:flex;gap:var(--s5)}
 @media (max-width:767px){.gallery-bar b{font-size:22px}.gfilter{order:3;width:100%;justify-content:space-between}.gfilter button{padding:8px 12px}}
@@ -1206,7 +1210,7 @@ html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!impo
         <label class="af"><span class="af-l"><span data-l="ru">Формат</span><span data-l="uk">Формат</span></span><select name="format" data-opts="fmt"></select></label>
         <label class="af"><span class="af-l"><span data-l="ru">Уровень</span><span data-l="uk">Рівень</span></span><select name="level" data-opts="lvl"></select></label>
         <label class="af af-wide"><span class="af-l"><span data-l="ru">Комментарий или вопрос</span><span data-l="uk">Коментар або питання</span></span><textarea name="note" rows="4"></textarea></label>
-        <label class="af-ok af-wide"><input type="checkbox" name="consent" required><span><span data-l="ru">Согласен(на) на обработку данных (<a href="#datenschutz">Datenschutz</a>)</span><span data-l="uk">Погоджуюся на обробку даних (<a href="#datenschutz">Datenschutz</a>)</span></span></label>
+        <label class="af-ok af-wide"><input type="checkbox" name="consent" required><span><span data-l="ru">Согласен(на) на обработку данных (<a href="datenschutz.html">Datenschutz</a>)</span><span data-l="uk">Погоджуюся на обробку даних (<a href="datenschutz.html">Datenschutz</a>)</span></span></label>
         <p class="af-msg" id="afmsg" role="status" aria-live="polite"></p>
         <p class="af-alt af-wide"><span data-l="ru">Заявка уйдёт в Telegram Даяны: текст скопируется, останется вставить его в чат. Удобнее WhatsApp?</span><span data-l="uk">Заявка піде в Telegram Даяни: текст скопіюється, залишиться вставити його в чат. Зручніше WhatsApp?</span> <button type="submit" class="af-tg" data-via="wa"><span data-l="ru">Отправить в WhatsApp</span><span data-l="uk">Надіслати у WhatsApp</span></button></p>
       </form>
@@ -1230,7 +1234,7 @@ html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!impo
   <div class="wrap">
     <img src="img/wordmark.svg" alt="Green Languages" width="75" height="40">
     <span>© 2026 Green Languages</span>
-    <nav class="foot-soc"><a href="https://t.me/Green_Languages" target="_blank" rel="noopener">Telegram</a><a href="https://www.instagram.com/green__languages/" target="_blank" rel="noopener">Instagram</a><a href="https://wa.me/4915161730335" target="_blank" rel="noopener">WhatsApp</a></nav><nav><a href="#impressum">Impressum</a><a href="#agb">AGB</a><a href="#datenschutz">Datenschutz</a></nav>
+    <nav class="foot-soc"><a href="https://t.me/Green_Languages" target="_blank" rel="noopener">Telegram</a><a href="https://www.instagram.com/green__languages/" target="_blank" rel="noopener">Instagram</a><a href="https://wa.me/4915161730335" target="_blank" rel="noopener">WhatsApp</a></nav><nav><a href="impressum.html">Impressum</a><a href="agb.html">AGB</a><a href="datenschutz.html">Datenschutz</a></nav>
   </div>
 </footer>
 
@@ -1252,6 +1256,12 @@ function menu(o){document.body.classList.toggle('menu-open',o);burger.setAttribu
 burger.addEventListener('click',()=>menu(!document.body.classList.contains('menu-open')));
 document.querySelectorAll('.mnav a').forEach(a=>a.addEventListener('click',()=>menu(false)));
 addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+/* cookie banner: the site sets no tracking cookies (fonts are local, only the chosen language is remembered); the choice is kept so the banner shows once */
+(()=>{if(root.dataset.edit==='1')return;let seen=null;try{seen=localStorage.getItem('gl-cookie')}catch(e){}if(seen)return;
+  const b=document.createElement('div');b.className='ckb';b.setAttribute('role','region');b.setAttribute('aria-label','Cookies');
+  b.innerHTML='<p><span data-l="ru">Мы используем только необходимые файлы: сайт запоминает выбранный язык. Подробнее — в <a href="datenschutz.html">Datenschutz</a>.</span><span data-l="uk">Ми використовуємо лише необхідні файли: сайт запам’ятовує обрану мову. Докладніше — у <a href="datenschutz.html">Datenschutz</a>.</span></p>'
+    +'<div><button type="button" class="btn btn-ghost" data-ck="no"><span data-l="ru">Отказать</span><span data-l="uk">Відмовити</span></button><button type="button" class="btn" data-ck="yes"><span data-l="ru">Принять</span><span data-l="uk">Прийняти</span></button></div>';
+  b.addEventListener('click',e=>{const k=e.target.closest('[data-ck]');if(!k)return;try{localStorage.setItem('gl-cookie',k.dataset.ck)}catch(_){}b.remove()});document.body.appendChild(b)})();
 const dlg=document.getElementById('vid'),v=document.getElementById('video');
 document.getElementById('playBtn').addEventListener('click',()=>{dlg.showModal();v.play().catch(()=>{})});
 document.getElementById('closeVid').addEventListener('click',()=>dlg.close());
