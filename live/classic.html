@@ -982,6 +982,10 @@ html[data-theme=warm] .ttag img{filter:saturate(.22) brightness(1.03) drop-shado
 .ttag small{font-family:Manrope,system-ui,sans-serif;font-size:11px;line-height:16px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
 .ttag:hover,.ttag:focus-visible{transform:rotate(0) translateY(-4px)}
 .final .ttests{margin-top:var(--s5)}
+/* the same tags right under the two language polaroids (card centres 36.38% and 64.04% of the line) */
+.ltest{position:absolute;z-index:6;top:calc(75% + 4px);left:calc(36.38% - 80px)}
+.ltest.de{left:calc(64.04% - 80px)}
+@media (max-width:699px){.ltest{scale:.82;transform-origin:50% 0}}
 @media (max-width:1023px){.ttests{justify-content:center}.tt-l{text-align:center}.final .ttests{margin-top:var(--s7)}}
 /* thread and level tags switched off while the structure and pages are worked out (29.11); delete this rule to bring them back. The editor (?edit) still shows them. */
 html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!important}
@@ -1120,6 +1124,7 @@ html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!impo
       <img class="cordimg" src="img/line2-cord.webp" alt="" width="1920" height="1072" loading="lazy">
       <a class="hang en" href="#english" data-pick="en" data-back="lb-en" aria-label="Английский"><span class="swing"><span class="pc"><img class="pc-ph" src="img/city-london.jpg" alt="Лондон, Биг-Бен" loading="lazy"><img class="pc-fr" src="img/kit/frame.png" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">English</span></span></span></a>
       <a class="hang de" href="#german" data-pick="de" data-back="lb-de" aria-label="Немецкий"><span class="swing"><span class="pc"><img class="pc-ph" src="img/city-berlin.jpg" alt="Берлин, Бранденбургские ворота" loading="lazy"><img class="pc-fr" src="img/kit/frame.png" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">Deutsch</span></span></span></a>
+      <a class="ttag ltest en" href="test-en.html"><img src="img/kit/tag.png" alt="" aria-hidden="true"><span><small><span data-l="ru">Тест уровня</span><span data-l="uk">Тест рівня</span></small>English</span></a><a class="ttag ltest de" href="test-de.html"><img src="img/kit/tag.png" alt="" aria-hidden="true"><span><small><span data-l="ru">Тест уровня</span><span data-l="uk">Тест рівня</span></small>Deutsch</span></a>
       <div class="picks">
         <a class="pick" href="#english" data-for="en"><b><span data-l="ru">Английский</span><span data-l="uk">Англійська</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span data-l="ru">С нуля до C2, IELTS · от 15&nbsp;€ за урок</span><span data-l="uk">З нуля до C2, IELTS · від 15&nbsp;€ за урок</span></a>
         <a class="pick" href="#german" data-for="de"><b><span data-l="ru">Немецкий</span><span data-l="uk">Німецька</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span data-l="ru">С нуля до C2, Goethe, DTZ · от 15&nbsp;€ за урок</span><span data-l="uk">З нуля до C2, Goethe, DTZ · від 15&nbsp;€ за урок</span></a>

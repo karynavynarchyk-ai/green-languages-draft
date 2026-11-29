@@ -982,6 +982,10 @@ html[data-theme=warm] .ttag img{filter:saturate(.22) brightness(1.03) drop-shado
 .ttag small{font-family:Manrope,system-ui,sans-serif;font-size:11px;line-height:16px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
 .ttag:hover,.ttag:focus-visible{transform:rotate(0) translateY(-4px)}
 .final .ttests{margin-top:var(--s5)}
+/* the same tags right under the two language polaroids (card centres 36.38% and 64.04% of the line) */
+.ltest{position:absolute;z-index:6;top:calc(75% + 4px);left:calc(36.38% - 80px)}
+.ltest.de{left:calc(64.04% - 80px)}
+@media (max-width:699px){.ltest{scale:.82;transform-origin:50% 0}}
 @media (max-width:1023px){.ttests{justify-content:center}.tt-l{text-align:center}.final .ttests{margin-top:var(--s7)}}
 /* thread and level tags switched off while the structure and pages are worked out (29.11); delete this rule to bring them back. The editor (?edit) still shows them. */
 html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!important}
