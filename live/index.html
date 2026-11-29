@@ -947,6 +947,8 @@ html[data-edit="1"] .ep .em.on{background:#302D29;color:#fff;border-color:#302D2
 html #hero .sub{color:#9E7C45}
 /* gold, pressed into the paper: one flat colour so it reads clearly, a light lip below and a thin shade above */
 html #hero .sub{color:#A07A3A;text-shadow:0 1px 0 rgba(255,255,255,.75),0 -1px 0 rgba(90,64,24,.22)}
+/* thread and level tags switched off while the structure and pages are worked out (29.11); delete this rule to bring them back. The editor (?edit) still shows them. */
+html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!important}
 /* ---- stage 1 (ТЗ 28.11): menu dropdown, mobile «Направления», price buttons, consent, review filter ---- */
 .pill .dd{position:relative}
 .pill .dd-b{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:14px;line-height:20px;font-weight:500;padding:var(--s3);color:var(--ink);background:none;border:0;border-radius:9999px;cursor:pointer;white-space:nowrap;transition:color .3s var(--ease),box-shadow .3s var(--ease)}
