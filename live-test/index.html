@@ -1056,6 +1056,8 @@ html:not(.fx-motion) :is(.shade,.hang,.tcard,.rcard,.ptag){animation:none!import
 .dbow{display:block;width:150px;height:auto;margin:var(--s5) 0 0;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent 96%);mask-image:linear-gradient(to bottom,#000 72%,transparent 96%);filter:drop-shadow(0 4px 6px rgba(59,40,40,.14))}
 @media (min-width:1024px){.final .dbow{grid-column:1;width:190px;margin:var(--s6) 0 0 var(--s2)}}
 @media (max-width:1023px){.final .dbow{margin:var(--s5) auto 0;width:132px}.final .aform{margin-top:var(--s5)!important}}
+/* the bow is taken off for now (29.11): where it is tied is decided later; the element stays in the page */
+.final .dbow{display:none!important}
 /* desktop: Dayana's card at the size and angle set in the layout editor (now in CSS, the editor offsets are off) */
 @media (min-width:1024px){html:not([data-edit="1"]) .dcard{left:50%;top:50%;width:84%;--drot:-12deg}html:not([data-edit="1"]) .hero .thread{right:var(--pad);height:min(100svh,1000px)}}@media (min-width:1024px) and (max-width:1279px){html:not([data-edit="1"]) .dcard{width:74%}}
 /* language cards: a clear gap between English and Deutsch (positions from the layout editor, now in CSS) */
