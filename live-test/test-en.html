@@ -1031,6 +1031,9 @@ html:not(.fx-motion) :is(.shade,.hang,.tcard,.rcard,.ptag){animation:none!import
 #tline .tcard,#rline .rcard,.rq-grid>.rq{scroll-snap-align:center!important}
 #tline .tcard,#rline .rcard,.rq-grid>.rq{transition:scale .35s var(--ease),opacity .35s var(--ease)}
 #tline .tcard:not(.is-c),#rline .rcard:not(.is-c),.rq-grid>.rq:not(.is-c){scale:.92;opacity:.86}
+#tscroll.fits,#rline.fits,.rq-grid.fits{justify-content:center;padding-inline:var(--pad)!important;overflow:visible}
+.rq-grid.fits{grid-auto-flow:column;justify-content:center}
+.rq-nav[hidden]{display:none!important}
 /* phone/tablet first screen: the «Онлайн-школа» label above Dayana's card, then the text (the order the hand-set offsets used to make) */
 @media (max-width:1023px){
   .hero .copy,.hero .copy>.rise:first-child{display:contents}
@@ -1053,6 +1056,39 @@ html:not(.fx-motion) :is(.shade,.hang,.tcard,.rcard,.ptag){animation:none!import
 .dbow{display:block;width:150px;height:auto;margin:var(--s5) 0 0;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent 96%);mask-image:linear-gradient(to bottom,#000 72%,transparent 96%);filter:drop-shadow(0 4px 6px rgba(59,40,40,.14))}
 @media (min-width:1024px){.final .dbow{grid-column:1;width:190px;margin:var(--s6) 0 0 var(--s2)}}
 @media (max-width:1023px){.final .dbow{margin:var(--s5) auto 0;width:132px}.final .aform{margin-top:var(--s5)!important}}
+/* the bow is taken off for now (29.11): where it is tied is decided later; the element stays in the page */
+.final .dbow{display:none!important}
+/* desktop: Dayana's card at the size and angle set in the layout editor (now in CSS, the editor offsets are off) */
+@media (min-width:1024px){html:not([data-edit="1"]) .dcard{left:50%;top:50%;width:84%;--drot:-12deg}html:not([data-edit="1"]) .hero .thread{right:var(--pad);height:min(100svh,1000px)}}@media (min-width:1024px) and (max-width:1279px){html:not([data-edit="1"]) .dcard{width:74%}}
+/* language cards: a clear gap between English and Deutsch (positions from the layout editor, now in CSS) */
+html:not([data-edit="1"]) .hang.en{left:25.8%}
+html:not([data-edit="1"]) .hang.de{left:53.6%}
+@media (min-width:1024px){html:not([data-edit="1"]) .hang.en{top:21.3%;--rot:-6deg}html:not([data-edit="1"]) .hang.de{top:21%;--rot:2deg}}
+/* ===== prices (29.11, variant C): pick a format on the left, its card opens large on the right; phones: formats as centred pills above the card ===== */
+#prices .pbox{display:none!important}
+#prices .pbox-wrap{overflow:visible!important;padding:24px var(--pad) 8px!important}
+.pc-c{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:40px;align-items:center;max-width:980px;margin:0 auto}
+.pc-c .fm{display:grid;gap:12px}
+.pc-c .fm button{display:flex;justify-content:space-between;align-items:baseline;gap:16px;width:100%;padding:18px 24px;border:0;border-radius:20px;background:var(--sf);box-shadow:var(--raise-sm);font:inherit;font-family:var(--serif);font-size:22px;line-height:1.2;color:var(--ink);cursor:pointer;text-align:left;transition:box-shadow .25s var(--ease),color .25s var(--ease)}
+.pc-c .fm button small{font-family:Manrope,system-ui,sans-serif;font-size:14px;color:var(--ink-2);white-space:nowrap}
+.pc-c .fm button:hover{color:var(--olive-dark)}
+.pc-c .fm button[aria-selected=true]{box-shadow:var(--press);color:var(--olive-dark)}
+.pc-c .fm button:focus-visible{outline:2px solid var(--olive);outline-offset:3px}
+.pc-c .big{padding:48px 40px;border-radius:36px;background:var(--sf);box-shadow:var(--raise);text-align:center;min-height:380px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pc-c .big b{font-family:var(--serif);font-weight:400;font-size:40px;line-height:1.1;color:var(--ink)}
+.pc-c .big small{margin-top:10px;font-size:16px;line-height:24px;color:var(--ink-2)}
+.pc-c .big .sum{margin-top:28px}
+.pc-c .big .per{margin-top:10px}
+.pc-c .big .pgo{margin-top:28px;display:inline-flex;align-items:center;min-height:52px;padding:14px 28px;border-radius:9999px;background:var(--olive-dark);color:#FBF9F6;font-size:16px;box-shadow:var(--raise-sm)}
+.pc-c .big .pgo:hover{color:#FBF9F6;filter:brightness(1.06)}
+@media (max-width:1023px){
+  .pc-c{grid-template-columns:1fr;gap:24px;max-width:520px}
+  .pc-c .fm{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:4px}
+  .pc-c .fm button{width:auto;padding:12px 18px;font-size:18px;border-radius:9999px}
+  .pc-c .fm button small{display:none}
+  .pc-c .big{padding:36px 24px;min-height:0;border-radius:32px}
+  .pc-c .big b{font-size:32px}
+}
 /* phone header: language left, logo in the middle, menu right — by the grid, so it holds on every phone width */
 @media (max-width:767px){.hdr .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.hdr .wrap>.lang{grid-column:1;grid-row:1;justify-self:start;margin:0}.hdr .wrap>.brand{grid-column:2;grid-row:1}.hdr .wrap>.burger{grid-column:3;grid-row:1;justify-self:end}}
 .mnav,.zn-paper,.zoom,.zoom-text,dialog{overscroll-behavior:contain}
@@ -1344,6 +1380,14 @@ addEventListener('scroll',()=>root.classList.toggle('scrolled',scrollY>8),{passi
 
 /* where the request goes: the choice above the button sets its text and what happens */
 (()=>{const f=document.getElementById('aform'),b=f&&f.querySelector('.btn[type=submit]');if(!b)return;f.addEventListener('change',e=>{if(e.target.name!=='via')return;const w=e.target.value;b.dataset.via=w;f.querySelectorAll('[data-for]').forEach(x=>x.hidden=x.dataset.for!==w)})})();
+/* prices, variant C: the five plans become a list of formats and one large card; the card is rebuilt from the plan (prices from the app land in the plan first) */
+(()=>{const sec=document.getElementById('prices'),wrap=sec&&sec.querySelector('.pbox-wrap');if(!wrap)return;const items=()=>[...sec.querySelectorAll('#pline .pitem')];
+  const box=document.createElement('div');box.className='pc-c';box.innerHTML='<div class="fm" role="tablist"></div><div class="big pitem" role="tabpanel" aria-live="polite"></div>';wrap.appendChild(box);
+  const fm=box.querySelector('.fm'),big=box.querySelector('.big');let cur=0;
+  const draw=()=>{const its=items();fm.innerHTML='';its.forEach((it,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',i===cur);
+      b.innerHTML=it.querySelector('b').innerHTML+'<small>'+(it.querySelector('.sum')||{}).innerHTML+'</small>';b.addEventListener('click',()=>{cur=i;draw()});fm.appendChild(b)});
+    const it=its[cur];if(!it)return;big.innerHTML='';[...it.children].forEach(c=>big.appendChild(c.cloneNode(true)));const a=big.querySelector('.pgo');a&&a.addEventListener('click',e=>{e.preventDefault();it.querySelector('.pgo').click()})};
+  draw();new MutationObserver(()=>draw()).observe(sec.querySelector('#pline'),{subtree:true,childList:true,characterData:true})})();
 
 /* ---- course page: the form starts with this page's language and format; «Выбрать» buttons set them ---- */
 (()=>{const f=document.getElementById('aform'),b=document.getElementById('book');if(!f||!b)return;
