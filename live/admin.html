@@ -42,9 +42,9 @@ input:focus,select:focus,textarea:focus{box-shadow:var(--press),0 0 0 2px rgba(1
 .msg.err{color:var(--bad)}
 .link{background:none;border:0;padding:0;color:var(--od);text-decoration:underline;cursor:pointer;font-size:14px}
 main{padding:24px 0 120px}
-.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:20px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
 .tile{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:20px;border:0;border-radius:20px;background:var(--sf);box-shadow:var(--raise);cursor:pointer;min-height:112px}
-.tile b{font-family:'Noto Serif Display',Georgia,serif;font-weight:400;font-size:22px}
+.tile b{font-family:'Noto Serif Display',Georgia,serif;font-weight:400;font-size:clamp(18px,5vw,22px);line-height:1.2;overflow-wrap:anywhere;hyphens:auto}
 .tile small{color:var(--ink2);font-size:13px}
 .tile.soon{opacity:.55;cursor:default}
 .tile .n{font-size:28px;color:var(--od)}
@@ -55,7 +55,7 @@ main{padding:24px 0 120px}
 .row.off{opacity:.55}
 .row img{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--hi)}
 .row .t{min-width:0}
-.row .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .t b{display:flex;align-items:center;min-width:0}.row .t b .tt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .t b .badge{flex:none}
 .row .t small{display:block;color:var(--ink2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
 .badge{display:inline-block;padding:2px 10px;border-radius:9999px;font-size:12px;font-weight:600;background:var(--hi);color:var(--od);margin-left:6px}
@@ -75,12 +75,14 @@ main{padding:24px 0 120px}
 .banner{margin-top:16px;padding:16px 20px;border-radius:18px;background:var(--hi);box-shadow:var(--press)}
 dialog{border:0;border-radius:24px;padding:24px;width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--ink)}
 dialog::backdrop{background:rgba(48,45,41,.45)}
+dialog{overscroll-behavior:contain}
+@media (max-width:399px){.tile{padding:16px 14px}.tile b{font-size:4.5vw;hyphens:manual}}
 dialog h3{font-size:26px}
 dialog .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margin-top:20px;position:sticky;bottom:-24px;background:var(--bg);padding:12px 0}
 .ptab{width:100%;border-collapse:collapse;margin-top:8px}
 .ptab td,.ptab th{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
 .ptab input{min-height:40px;padding:8px 10px}
-@media (min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}.row{grid-template-columns:56px 1fr auto}.row .acts{grid-column:auto}.pair{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr 1fr}}
+@media (min-width:700px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.row{grid-template-columns:56px 1fr auto}.row .acts{grid-column:auto}.pair{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -88,6 +90,12 @@ dialog .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margi
 <div class="wrap" id="app"><p class="msg">Загрузка…</p></div>
 <div class="save" id="savebar" hidden><span class="st" id="st"></span><button class="btn ghost" id="undo">Отменить</button><button class="btn" id="save">Сохранить</button></div>
 <dialog id="dlg"></dialog>
+<script>
+/* while the edit window is open the list under it stays put (iOS ignores overflow:hidden), and is put back where it was on close */
+(()=>{const B=document.body,H=document.documentElement;let y=0,on=false;const sync=()=>{const w=!!document.querySelector('dialog[open]');if(w===on)return;on=w;
+  if(w){y=scrollY;Object.assign(B.style,{position:'fixed',top:-y+'px',left:'0',right:'0',width:'100%'})}else{Object.assign(B.style,{position:'',top:'',left:'',right:'',width:''});scrollTo(0,y)}};
+  new MutationObserver(sync).observe(document.getElementById('dlg'),{attributes:true,attributeFilter:['open']})})();
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -209,7 +217,7 @@ function listScreen(k){
   const s=SECTIONS[k],L=C[k];
   app.innerHTML='<main>'+head(k,'<button class="btn" id="add">+ Добавить '+s.one+'</button>')+'<div class="list">'
    +L.map((x,i)=>'<div class="row'+(x.hidden?' off':'')+'" data-i="'+i+'">'+(s.img?'<img src="'+esc(src(x[s.img]))+'" alt="" loading="lazy">':'<span></span>')
-     +'<div class="t"><b>'+esc(s.name(x)||'Без названия')+(x.hidden?'<span class="badge">скрыт</span>':'')+(k==='reviews'&&x.star?'<span class="badge">★</span>':'')+'</b><small>'+esc(s.sub?s.sub(x):'')+'</small></div>'
+     +'<div class="t"><b><span class="tt">'+esc(s.name(x)||'Без названия')+'</span>'+(x.hidden?'<span class="badge">скрыт</span>':'')+(k==='reviews'&&x.star?'<span class="badge">★</span>':'')+'</b><small>'+esc(s.sub?s.sub(x):'')+'</small></div>'
      +'<div class="acts"><button class="btn ghost sm" data-a="edit">Изменить</button><button class="btn ghost sm" data-a="hide">'+(x.hidden?'Показать':'Скрыть')+'</button>'
      +(k==='intensives'&&x.status!=='finished'?'<button class="btn ghost sm" data-a="finish">Завершить</button>':'')
      +'<button class="btn ghost sm" data-a="up" aria-label="Выше">↑</button><button class="btn ghost sm" data-a="down" aria-label="Ниже">↓</button><button class="btn bad sm" data-a="del">Удалить</button></div></div>').join('')
@@ -332,7 +340,7 @@ function testsScreen(){
   app.innerHTML='<main>'+head('tests','<button class="btn" id="addq">+ Вопрос</button>')
    +'<div class="chk" style="margin-bottom:16px"><label><input type="radio" name="tl" value="en"'+(testLang==='en'?' checked':'')+'>Английский ('+T.en.length+')</label><label><input type="radio" name="tl" value="de"'+(testLang==='de'?' checked':'')+'>Немецкий ('+T.de.length+')</label></div>'
    +'<div class="banner" style="margin:0 0 16px">Шкала уровней защищена: 90% правильных и больше — C1, от 75% — B2, от 60% — B1, от 40% — A2, меньше — A1. Если добавить или убрать вопросы, шкала пересчитается в процентах.</div>'
-   +'<div class="list">'+Q.map((q,i)=>'<div class="row" data-i="'+i+'"><span style="font-weight:600;color:var(--od);text-align:center">'+(i+1)+'</span><div class="t"><b>'+esc(q.text)+(q.audio?'<span class="badge">аудио</span>':'')+'</b><small>✓ '+esc((q.options||[])[q.correctIndex])+'</small></div>'
+   +'<div class="list">'+Q.map((q,i)=>'<div class="row" data-i="'+i+'"><span style="font-weight:600;color:var(--od);text-align:center">'+(i+1)+'</span><div class="t"><b><span class="tt">'+esc(q.text)+'</span>'+(q.audio?'<span class="badge">аудио</span>':'')+'</b><small>✓ '+esc((q.options||[])[q.correctIndex])+'</small></div>'
      +'<div class="acts"><button class="btn ghost sm" data-a="edit">Изменить</button><button class="btn ghost sm" data-a="up">↑</button><button class="btn ghost sm" data-a="down">↓</button><button class="btn bad sm" data-a="del">Удалить</button></div></div>').join('')+'</div></main>';
   bindBack();
   app.querySelectorAll('input[name=tl]').forEach(r=>r.addEventListener('change',()=>{testLang=r.value;testsScreen()}));

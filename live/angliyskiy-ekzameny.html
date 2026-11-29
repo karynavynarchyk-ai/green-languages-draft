@@ -160,12 +160,13 @@ h1{font-family:var(--serif);font-weight:400;font-size:42px;line-height:1.04;lett
 .deye{position:absolute;left:87%;top:89.5%;width:7.5%;aspect-ratio:1;transform:translate(-50%,-50%)}
 /* phone: Dayana's card first, the thread comes in from the top, text below */
 .hero .wrap{display:flex;flex-direction:column}
-.thread{order:-1;width:min(88vw,400px);margin:-112px auto -96px;right:4vw}
+/* sized in vw (equal to the old 400px/-112px/-96px at 390 px) so the hand-set offsets, which are in screen widths, hold on every phone */
+.thread{order:-1;width:88vw;margin:-28.72vw auto -24.62vw;right:4vw}
 .copy{padding-top:0}
 .hero{padding-bottom:var(--s5)}
 @media (min-width:768px){
   h1{font-size:56px}
-  .thread{width:min(60vw,440px)}
+  .thread{width:53.66vw;margin:-13.66vw auto -11.71vw}
 }
 @media (min-width:1024px){
   .hdr{position:absolute;left:0;right:0;top:0}
@@ -985,6 +986,8 @@ html #hero .sub{color:#A07A3A;text-shadow:0 1px 0 rgba(255,255,255,.75),0 -1px 0
   .line{margin-bottom:56px}
 }
 @media (max-width:1023px){.final .ltests{text-align:center}}
+/* on tablets the two language cards sit higher on the cord: the line follows them */
+@media (min-width:768px) and (max-width:1023px){#line .ltests{top:calc(31.3% + 24px)}}
 /* the language card back: a quiet link to the test under the two buttons */
 @media (max-width:599px){.zoom-text.lzt{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;gap:8px 12px}.zoom-text.lzt>*{flex-basis:100%}.zoom-text.lzt .lb-go,.zoom-text.lzt .lb-pr{flex-basis:auto;margin-top:4px;font-size:14px;padding:12px 16px;min-height:44px}.zoom-text.lzt p{font-size:14px;line-height:20px}.zoom-text.lzt h3{font-size:22px;margin:0}.zoom-text.lzt .who{margin:0}.zoom-text.lzt .lb-test{font-size:19px;margin-top:0}.zoom-back:has(.lzt){padding:20px 14px}}
 .lb-test{margin-top:4px;font-family:var(--script);font-size:22px;line-height:28px;color:var(--olive-dark);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
@@ -1002,6 +1005,15 @@ html #hero .sub{color:#A07A3A;text-shadow:0 1px 0 rgba(255,255,255,.75),0 -1px 0
 .contacts a .go{width:14px;height:14px;flex:0 0 14px;opacity:.55;transition:transform .25s var(--ease),opacity .25s}
 .contacts a:hover .go,.contacts a:focus-visible .go{transform:translate(2px,-2px);opacity:1}
 .ltests .nw{white-space:nowrap}
+/* the narrowest phones (320 px): the messenger switch and the send button fit inside the form */
+@media (max-width:374px){.af-via .seg{width:100%}.af-via .seg label{flex:1}.af-via .seg label>span{justify-content:center;padding:10px 8px;font-size:14px}.aform .btn-lg{white-space:normal;padding-left:16px;padding-right:16px;font-size:15px;max-width:100%}}
+/* phone: the small «Онлайн-школа» label shrinks from its left edge, so it lines up with the page edge on every width */
+@media (max-width:767px){#hero .eyebrow{transform-origin:0 50%}#hero-h{margin-top:calc(24px + max(0px,8.74vw - 34px))}}
+@media (min-width:768px) and (max-width:1023px){#hero-h{margin-top:calc(24px + max(0px,5.9vw - 45px))}}
+/* phone header: language left, logo in the middle, menu right — by the grid, so it holds on every phone width */
+@media (max-width:767px){.hdr .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.hdr .wrap>.lang{grid-column:1;grid-row:1;justify-self:start;margin:0}.hdr .wrap>.brand{grid-column:2;grid-row:1}.hdr .wrap>.burger{grid-column:3;grid-row:1;justify-self:end}}
+.mnav,.zn-paper,.zoom,.zoom-text,dialog{overscroll-behavior:contain}
+#aform{scroll-margin-top:24px}
 /* the layout editor's saved offsets were made for the old two-piece layout: in the new block everything sits in its place */
 .final .wrap>*,.final #knot{translate:none!important}
 @media (min-width:1024px){
@@ -1189,11 +1201,19 @@ html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!impo
 <script>
 {
 const root=document.documentElement;
+/* while a window is open (menu, zoomed card, gallery, video, any dialog) the page under it stays put: overflow:hidden alone does not hold on iOS, so the body is pinned in place and put back on close */
+(()=>{const H=document.documentElement,B=document.body;let y=0,on=false;
+  const want=()=>H.classList.contains('zoomed')||B.classList.contains('menu-open')||!!document.querySelector('dialog[open]');
+  const sync=()=>{const w=want();if(w===on)return;on=w;
+    if(w){y=scrollY;B.style.position='fixed';B.style.top=-y+'px';B.style.left='0';B.style.right='0';B.style.width='100%'}
+    else{B.style.position=B.style.top=B.style.left=B.style.right=B.style.width='';const sb=H.style.scrollBehavior;H.style.scrollBehavior='auto';scrollTo(0,y);H.style.scrollBehavior=sb}};
+  window.__lockSync=sync;const mo=new MutationObserver(sync);mo.observe(H,{attributes:true,attributeFilter:['class']});mo.observe(B,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(sync).observe(B,{subtree:true,attributes:true,attributeFilter:['open']})})();
 function setLang(l){root.dataset.lang=l;root.lang=l;document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===l));try{localStorage.setItem('gl-lang',l)}catch(e){}}
 try{const s=localStorage.getItem('gl-lang');if(s)setLang(s)}catch(e){}
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.set)));
 const burger=document.getElementById('burger');
-function menu(o){document.body.classList.toggle('menu-open',o);burger.setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':''}
+function menu(o){document.body.classList.toggle('menu-open',o);burger.setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':'';window.__lockSync&&__lockSync()}
 burger.addEventListener('click',()=>menu(!document.body.classList.contains('menu-open')));
 document.querySelectorAll('.mnav a').forEach(a=>a.addEventListener('click',()=>menu(false)));
 addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
