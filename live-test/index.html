@@ -1031,6 +1031,9 @@ html:not(.fx-motion) :is(.shade,.hang,.tcard,.rcard,.ptag){animation:none!import
 #tline .tcard,#rline .rcard,.rq-grid>.rq{scroll-snap-align:center!important}
 #tline .tcard,#rline .rcard,.rq-grid>.rq{transition:scale .35s var(--ease),opacity .35s var(--ease)}
 #tline .tcard:not(.is-c),#rline .rcard:not(.is-c),.rq-grid>.rq:not(.is-c){scale:.92;opacity:.86}
+#tscroll.fits,#rline.fits,.rq-grid.fits{justify-content:center;padding-inline:var(--pad)!important;overflow:visible}
+.rq-grid.fits{grid-auto-flow:column;justify-content:center}
+.rq-nav[hidden]{display:none!important}
 /* phone/tablet first screen: the «Онлайн-школа» label above Dayana's card, then the text (the order the hand-set offsets used to make) */
 @media (max-width:1023px){
   .hero .copy,.hero .copy>.rise:first-child{display:contents}
@@ -1053,6 +1056,12 @@ html:not(.fx-motion) :is(.shade,.hang,.tcard,.rcard,.ptag){animation:none!import
 .dbow{display:block;width:150px;height:auto;margin:var(--s5) 0 0;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent 96%);mask-image:linear-gradient(to bottom,#000 72%,transparent 96%);filter:drop-shadow(0 4px 6px rgba(59,40,40,.14))}
 @media (min-width:1024px){.final .dbow{grid-column:1;width:190px;margin:var(--s6) 0 0 var(--s2)}}
 @media (max-width:1023px){.final .dbow{margin:var(--s5) auto 0;width:132px}.final .aform{margin-top:var(--s5)!important}}
+/* desktop: Dayana's card at the size and angle set in the layout editor (now in CSS, the editor offsets are off) */
+@media (min-width:1024px){html:not([data-edit="1"]) .dcard{left:50%;top:50%;width:84%;--drot:-12deg}html:not([data-edit="1"]) .hero .thread{right:var(--pad);height:min(100svh,1000px)}}@media (min-width:1024px) and (max-width:1279px){html:not([data-edit="1"]) .dcard{width:74%}}
+/* language cards: a clear gap between English and Deutsch (positions from the layout editor, now in CSS) */
+html:not([data-edit="1"]) .hang.en{left:25.8%}
+html:not([data-edit="1"]) .hang.de{left:53.6%}
+@media (min-width:1024px){html:not([data-edit="1"]) .hang.en{top:21.3%;--rot:-6deg}html:not([data-edit="1"]) .hang.de{top:21%;--rot:2deg}}
 /* phone header: language left, logo in the middle, menu right — by the grid, so it holds on every phone width */
 @media (max-width:767px){.hdr .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.hdr .wrap>.lang{grid-column:1;grid-row:1;justify-self:start;margin:0}.hdr .wrap>.brand{grid-column:2;grid-row:1}.hdr .wrap>.burger{grid-column:3;grid-row:1;justify-self:end}}
 .mnav,.zn-paper,.zoom,.zoom-text,dialog{overscroll-behavior:contain}
@@ -1651,6 +1660,9 @@ function initCarousels(){
     if(d&&cs.length>2){const rest=cs.filter(c=>c!==d),m=Math.floor(cs.length/2);if(cs.indexOf(d)!==m)tl.insertBefore(d,rest[m]||null)}}
   [['#tscroll','.tcard',()=>document.querySelector('#tline .tcard[data-id="daiana"],#tline .t-d')],['#rline','.rcard'],['.rq-grid','.rq']].forEach(([q,sel,start])=>{
     const sc=document.querySelector(q);if(!sc)return;const items=()=>[...sc.querySelectorAll(sel)].filter(e=>e.offsetParent);
+    /* few cards that all fit on the screen: no strip, the whole group stands in the middle (arrows hidden); more than fit: a strip centred on a person */
+    const nav=document.querySelector('.rq-nav[data-row="'+q+'"]');const fit=()=>{sc.classList.remove('fits');const its=items(),gap=parseFloat(getComputedStyle(sc).columnGap)||32,need=its.reduce((a,e)=>a+e.offsetWidth,0)+gap*(its.length-1),pad=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad'))||24,ok=need<=sc.clientWidth-2*pad;sc.classList.toggle('fits',ok);if(nav)nav.hidden=ok;return ok};
+    if(fit()){items().forEach(it=>it.classList.add('is-c'));if(!sc.dataset.cf){sc.dataset.cf=1;addEventListener('resize',()=>requestAnimationFrame(()=>{if(!fit())initCarousels()}))}return}
     const mark=()=>{const r=sc.getBoundingClientRect(),cx=r.left+r.width/2;let best=null,bd=1e9;items().forEach(it=>{const b=it.getBoundingClientRect(),dd=Math.abs(b.left+b.width/2-cx);if(dd<bd){bd=dd;best=it}});items().forEach(it=>it.classList.toggle('is-c',it===best))};
     const center=el=>{if(!el)return;const b=el.getBoundingClientRect(),r=sc.getBoundingClientRect();sc.scrollLeft+=b.left+b.width/2-(r.left+r.width/2)};
     const its=items();center((start&&start())||its[Math.floor((its.length-1)/2)]);mark();

@@ -76,6 +76,7 @@ main{padding:24px 0 120px}
 dialog{border:0;border-radius:24px;padding:24px;width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--ink)}
 dialog::backdrop{background:rgba(48,45,41,.45)}
 dialog{overscroll-behavior:contain}
+.hint{margin:-8px 0 20px;padding:12px 16px;border-radius:14px;background:var(--hi);box-shadow:var(--press);font-size:14px;line-height:20px;color:var(--ink2)}
 @media (max-width:399px){.tile{padding:16px 14px}.tile b{font-size:4.5vw;hyphens:manual}}
 dialog h3{font-size:26px}
 dialog .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margin-top:20px;position:sticky;bottom:-24px;background:var(--bg);padding:12px 0}
@@ -215,7 +216,8 @@ function open(k){const s=SECTIONS[k];if(s.list)listScreen(k);else({prices:prices
 /* list: add, edit, hide, delete (with confirmation), move */
 function listScreen(k){
   const s=SECTIONS[k],L=C[k];
-  app.innerHTML='<main>'+head(k,'<button class="btn" id="add">+ Добавить '+s.one+'</button>')+'<div class="list">'
+  const HINT={teachers:'Как это выглядит на сайте: если все карточки помещаются на экран, они стоят группой по центру. Когда карточек больше, лента листается, и по центру всегда стоит Даяна, остальные — слева и справа. Порядок в этом списке = порядок на сайте.',results:'Как это выглядит на сайте: если все истории помещаются на экран, они стоят группой по центру. Когда их больше, лента листается, по центру — средняя по списку история. Порядок в этом списке = порядок на сайте.',reviews:'На главной показываются отзывы со звёздочкой ★. Если они все помещаются на экран — стоят группой по центру; когда их больше — лента листается от средней карточки.'};
+  app.innerHTML='<main>'+head(k,'<button class="btn" id="add">+ Добавить '+s.one+'</button>')+(HINT[k]?'<p class="hint">'+HINT[k]+'</p>':'')+'<div class="list">'
    +L.map((x,i)=>'<div class="row'+(x.hidden?' off':'')+'" data-i="'+i+'">'+(s.img?'<img src="'+esc(src(x[s.img]))+'" alt="" loading="lazy">':'<span></span>')
      +'<div class="t"><b><span class="tt">'+esc(s.name(x)||'Без названия')+'</span>'+(x.hidden?'<span class="badge">скрыт</span>':'')+(k==='reviews'&&x.star?'<span class="badge">★</span>':'')+'</b><small>'+esc(s.sub?s.sub(x):'')+'</small></div>'
      +'<div class="acts"><button class="btn ghost sm" data-a="edit">Изменить</button><button class="btn ghost sm" data-a="hide">'+(x.hidden?'Показать':'Скрыть')+'</button>'
