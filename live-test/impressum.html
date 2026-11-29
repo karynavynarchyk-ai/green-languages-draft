@@ -1031,6 +1031,9 @@ html:not(.fx-motion) :is(.shade,.hang,.tcard,.rcard,.ptag){animation:none!import
 #tline .tcard,#rline .rcard,.rq-grid>.rq{scroll-snap-align:center!important}
 #tline .tcard,#rline .rcard,.rq-grid>.rq{transition:scale .35s var(--ease),opacity .35s var(--ease)}
 #tline .tcard:not(.is-c),#rline .rcard:not(.is-c),.rq-grid>.rq:not(.is-c){scale:.92;opacity:.86}
+#tscroll:not(.fits),#rline:not(.fits),.rq-grid:not(.fits){cursor:grab}
+.dragging{cursor:grabbing!important;user-select:none}
+.dragging img{pointer-events:none}
 #tscroll.fits,#rline.fits,.rq-grid.fits{justify-content:center;padding-inline:var(--pad)!important;overflow:visible}
 .rq-grid.fits{grid-auto-flow:column;justify-content:center}
 .rq-nav[hidden]{display:none!important}
@@ -1059,7 +1062,7 @@ html:not(.fx-motion) :is(.shade,.hang,.tcard,.rcard,.ptag){animation:none!import
 /* the bow is taken off for now (29.11): where it is tied is decided later; the element stays in the page */
 .final .dbow{display:none!important}
 /* desktop: Dayana's card at the size and angle set in the layout editor (now in CSS, the editor offsets are off) */
-@media (min-width:1024px){html:not([data-edit="1"]) .dcard{left:50%;top:50%;width:84%;--drot:-12deg}html:not([data-edit="1"]) .hero .thread{right:var(--pad);height:min(100svh,1000px)}}@media (min-width:1024px) and (max-width:1279px){html:not([data-edit="1"]) .dcard{width:74%}}
+@media (min-width:1024px){html:not([data-edit="1"]) .dcard{left:48%;top:calc(50% + 40px);width:92%;--drot:-10deg}html:not([data-edit="1"]) .hero .thread{right:var(--pad);height:min(100svh,1000px)}}@media (min-width:1024px) and (max-width:1279px){html:not([data-edit="1"]) .dcard{width:78%;left:52%}}
 /* language cards: a clear gap between English and Deutsch (positions from the layout editor, now in CSS) */
 html:not([data-edit="1"]) .hang.en{left:25.8%}
 html:not([data-edit="1"]) .hang.de{left:53.6%}
@@ -1089,6 +1092,26 @@ html:not([data-edit="1"]) .hang.de{left:53.6%}
   .pc-c .big{padding:36px 24px;min-height:0;border-radius:32px}
   .pc-c .big b{font-size:32px}
 }
+/* ===== floating controls (stage 1): phone menu stays at hand while scrolling; «back to top» after the first screen on every page ===== */
+@media (max-width:1023px){
+  html.scrolled .hdr .burger{position:fixed;top:calc(12px + env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:61;width:48px;height:48px;margin:0;border-radius:50%;background:var(--sf);box-shadow:var(--raise-sm)}
+}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:55;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--sf);box-shadow:var(--raise-sm);color:var(--ink);display:grid;place-items:center;cursor:pointer;opacity:0;visibility:hidden;translate:0 8px;transition:opacity .25s var(--ease),translate .25s var(--ease),visibility .25s}
+.totop.on{opacity:1;visibility:visible;translate:0 0}
+.totop:hover{background:var(--sf-hi)}
+.totop:focus-visible{outline:2px solid var(--olive);outline-offset:3px}
+.totop svg{width:18px;height:18px}
+@media (min-width:1024px){.totop{right:24px;bottom:24px;width:52px;height:52px}}
+html.zoomed .totop,.menu-open .totop{visibility:hidden;opacity:0}
+/* bottom of the page: the big «Green languages» lettering repeated the footer logo, so it is hidden; footer centred on phones, one even line on desktop */
+.bigmark-foot{display:none!important}
+.foot .wrap>span{white-space:nowrap}
+@media (max-width:1023px){
+  .foot{padding:var(--s6) 0 calc(var(--s6) + env(safe-area-inset-bottom))}
+  .foot .wrap{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+  .foot .wrap>img{order:1}.foot .foot-soc{order:2;justify-content:center;flex-wrap:wrap}.foot .wrap>nav:not(.foot-soc){order:3;justify-content:center;flex-wrap:wrap}.foot .wrap>span{order:4}
+}
+@media (min-width:1024px){.foot .wrap{display:grid;grid-template-columns:auto auto 1fr auto;column-gap:var(--s6);align-items:center}.foot .foot-soc{justify-self:center}}
 /* phone header: language left, logo in the middle, menu right — by the grid, so it holds on every phone width */
 @media (max-width:767px){.hdr .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.hdr .wrap>.lang{grid-column:1;grid-row:1;justify-self:start;margin:0}.hdr .wrap>.brand{grid-column:2;grid-row:1}.hdr .wrap>.burger{grid-column:3;grid-row:1;justify-self:end}}
 .mnav,.zn-paper,.zoom,.zoom-text,dialog{overscroll-behavior:contain}
@@ -1311,7 +1334,7 @@ dialog.buy .x{position:absolute;right:16px;top:16px;width:40px;height:40px;borde
     <a class="lnk" href="index.html#results"><span data-l="ru">Результаты</span><span data-l="uk">Результати</span></a>
     <a class="lnk" href="index.html#prices"><span data-l="ru">Цены</span><span data-l="uk">Ціни</span></a>
     <a class="lnk" href="index.html#contacts"><span data-l="ru">Контакты</span><span data-l="uk">Контакти</span></a>
-    <a class="btn btn-lg" href="#book"><span data-l="ru">Записаться на пробное занятие</span><span data-l="uk">Записатися на пробне заняття</span></a>
+    <a class="btn btn-lg" href="index.html#book"><span data-l="ru">Записаться на пробное занятие</span><span data-l="uk">Записатися на пробне заняття</span></a>
   </nav>
 
   <header class="hdr">
@@ -1324,7 +1347,7 @@ dialog.buy .x{position:absolute;right:16px;top:16px;width:40px;height:40px;borde
         <a class="lnk" href="index.html#results"><span data-l="ru">Результаты</span><span data-l="uk">Результати</span></a>
         <a class="lnk" href="index.html#prices"><span data-l="ru">Цены</span><span data-l="uk">Ціни</span></a>
         <a class="lnk" href="index.html#contacts"><span data-l="ru">Контакты</span><span data-l="uk">Контакти</span></a>
-        <a class="btn btn-sm" href="#book"><span data-l="ru">Записаться</span><span data-l="uk">Записатися</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn btn-sm" href="index.html#book"><span data-l="ru">Записаться</span><span data-l="uk">Записатися</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </nav>
       <div class="lang" role="group" aria-label="Язык">
         <button type="button" data-set="ru" aria-pressed="true">РУС</button>
@@ -1374,7 +1397,10 @@ addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
   b.addEventListener('click',e=>{const k=e.target.closest('[data-ck]');if(!k)return;try{localStorage.setItem('gl-cookie',k.dataset.ck)}catch(_){}b.remove()});document.body.appendChild(b)})();
 /* photos further down start loading once the page itself is in (iPhone Safari waits too long with loading=lazy, so frames showed up empty while scrolling); cards laid in later from the app are caught by the second pass */
 addEventListener('load',()=>{const go=()=>document.querySelectorAll('img[loading="lazy"]').forEach(i=>{i.loading='eager'});setTimeout(go,800);setTimeout(go,4000)});
-addEventListener('scroll',()=>root.classList.toggle('scrolled',scrollY>8),{passive:true});root.classList.toggle('scrolled',scrollY>8);
+addEventListener('scroll',()=>{if(document.body.style.position!=='fixed')root.classList.toggle('scrolled',scrollY>8)},{passive:true});
+/* back to top: shows after the first screen; steps aside while the request form or the footer is on screen, so it never covers a field or a link */
+(()=>{const b=document.createElement('button');b.type='button';b.className='totop';b.setAttribute('aria-label','Наверх');b.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 14V4M4.5 8.5 9 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(b);b.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));const near=new Set(),tick=()=>{if(document.body.style.position==='fixed')return;b.classList.toggle('on',scrollY>innerHeight*.9&&!near.size)};addEventListener('scroll',tick,{passive:true});if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?near.add(e.target):near.delete(e.target));tick()});document.querySelectorAll('#aform,footer').forEach(el=>io.observe(el))}tick()})();
+root.classList.toggle('scrolled',scrollY>8);
 
 (()=>{const dd=document.querySelector('.pill .dd');if(dd){const b=dd.querySelector('.dd-b'),set=o=>{dd.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};
   b.addEventListener('click',e=>{e.stopPropagation();set(!dd.classList.contains('open'))});document.addEventListener('click',e=>{if(!dd.contains(e.target))set(false)});

@@ -1031,6 +1031,9 @@ html:not(.fx-motion) :is(.shade,.hang,.tcard,.rcard,.ptag){animation:none!import
 #tline .tcard,#rline .rcard,.rq-grid>.rq{scroll-snap-align:center!important}
 #tline .tcard,#rline .rcard,.rq-grid>.rq{transition:scale .35s var(--ease),opacity .35s var(--ease)}
 #tline .tcard:not(.is-c),#rline .rcard:not(.is-c),.rq-grid>.rq:not(.is-c){scale:.92;opacity:.86}
+#tscroll:not(.fits),#rline:not(.fits),.rq-grid:not(.fits){cursor:grab}
+.dragging{cursor:grabbing!important;user-select:none}
+.dragging img{pointer-events:none}
 #tscroll.fits,#rline.fits,.rq-grid.fits{justify-content:center;padding-inline:var(--pad)!important;overflow:visible}
 .rq-grid.fits{grid-auto-flow:column;justify-content:center}
 .rq-nav[hidden]{display:none!important}
@@ -1089,6 +1092,26 @@ html:not([data-edit="1"]) .hang.de{left:53.6%}
   .pc-c .big{padding:36px 24px;min-height:0;border-radius:32px}
   .pc-c .big b{font-size:32px}
 }
+/* ===== floating controls (stage 1): phone menu stays at hand while scrolling; «back to top» after the first screen on every page ===== */
+@media (max-width:1023px){
+  html.scrolled .hdr .burger{position:fixed;top:calc(12px + env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:61;width:48px;height:48px;margin:0;border-radius:50%;background:var(--sf);box-shadow:var(--raise-sm)}
+}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:55;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--sf);box-shadow:var(--raise-sm);color:var(--ink);display:grid;place-items:center;cursor:pointer;opacity:0;visibility:hidden;translate:0 8px;transition:opacity .25s var(--ease),translate .25s var(--ease),visibility .25s}
+.totop.on{opacity:1;visibility:visible;translate:0 0}
+.totop:hover{background:var(--sf-hi)}
+.totop:focus-visible{outline:2px solid var(--olive);outline-offset:3px}
+.totop svg{width:18px;height:18px}
+@media (min-width:1024px){.totop{right:24px;bottom:24px;width:52px;height:52px}}
+html.zoomed .totop,.menu-open .totop{visibility:hidden;opacity:0}
+/* bottom of the page: the big «Green languages» lettering repeated the footer logo, so it is hidden; footer centred on phones, one even line on desktop */
+.bigmark-foot{display:none!important}
+.foot .wrap>span{white-space:nowrap}
+@media (max-width:1023px){
+  .foot{padding:var(--s6) 0 calc(var(--s6) + env(safe-area-inset-bottom))}
+  .foot .wrap{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+  .foot .wrap>img{order:1}.foot .foot-soc{order:2;justify-content:center;flex-wrap:wrap}.foot .wrap>nav:not(.foot-soc){order:3;justify-content:center;flex-wrap:wrap}.foot .wrap>span{order:4}
+}
+@media (min-width:1024px){.foot .wrap{display:grid;grid-template-columns:auto auto 1fr auto;column-gap:var(--s6);align-items:center}.foot .foot-soc{justify-self:center}}
 /* phone header: language left, logo in the middle, menu right — by the grid, so it holds on every phone width */
 @media (max-width:767px){.hdr .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.hdr .wrap>.lang{grid-column:1;grid-row:1;justify-self:start;margin:0}.hdr .wrap>.brand{grid-column:2;grid-row:1}.hdr .wrap>.burger{grid-column:3;grid-row:1;justify-self:end}}
 .mnav,.zn-paper,.zoom,.zoom-text,dialog{overscroll-behavior:contain}
@@ -1237,12 +1260,12 @@ html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!impo
     <canvas class="conn" id="conn" aria-hidden="true"></canvas>
     <div class="line" id="line">
       <img class="cordimg" src="img/line2-cord.webp" alt="" width="1920" height="1072" loading="lazy">
-      <a class="hang en" href="#english" data-pick="en" data-back="lb-en" aria-label="Английский"><span class="swing"><span class="pc"><img class="pc-ph" src="img/city-london.jpg" alt="Лондон, Биг-Бен" loading="lazy"><img class="pc-fr" src="img/kit/frame.png" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">English</span></span></span></a>
-      <a class="hang de" href="#german" data-pick="de" data-back="lb-de" aria-label="Немецкий"><span class="swing"><span class="pc"><img class="pc-ph" src="img/city-berlin.jpg" alt="Берлин, Бранденбургские ворота" loading="lazy"><img class="pc-fr" src="img/kit/frame.png" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">Deutsch</span></span></span></a>
+      <a class="hang en" href="#langs" data-pick="en" data-back="lb-en" aria-label="Английский"><span class="swing"><span class="pc"><img class="pc-ph" src="img/city-london.jpg" alt="Лондон, Биг-Бен" loading="lazy"><img class="pc-fr" src="img/kit/frame.png" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">English</span></span></span></a>
+      <a class="hang de" href="#langs" data-pick="de" data-back="lb-de" aria-label="Немецкий"><span class="swing"><span class="pc"><img class="pc-ph" src="img/city-berlin.jpg" alt="Берлин, Бранденбургские ворота" loading="lazy"><img class="pc-fr" src="img/kit/frame.png" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">Deutsch</span></span></span></a>
       <p class="ltests"><span data-l="ru"><span>Не знаете уровень?</span> Пройдите тест: </span><span data-l="uk"><span>Не знаєте рівень?</span> Пройдіть тест: </span><span class="nw"><a href="test-en.html">English</a> · <a href="test-de.html">Deutsch</a></span></p>
       <div class="picks">
-        <a class="pick" href="#english" data-for="en"><b><span data-l="ru">Английский</span><span data-l="uk">Англійська</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span data-l="ru">С нуля до C2, IELTS · от 15&nbsp;€ за урок</span><span data-l="uk">З нуля до C2, IELTS · від 15&nbsp;€ за урок</span></a>
-        <a class="pick" href="#german" data-for="de"><b><span data-l="ru">Немецкий</span><span data-l="uk">Німецька</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span data-l="ru">С нуля до C2, Goethe, DTZ · от 15&nbsp;€ за урок</span><span data-l="uk">З нуля до C2, Goethe, DTZ · від 15&nbsp;€ за урок</span></a>
+        <a class="pick" href="#langs" data-for="en"><b><span data-l="ru">Английский</span><span data-l="uk">Англійська</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span data-l="ru">С нуля до C2, IELTS · от 15&nbsp;€ за урок</span><span data-l="uk">З нуля до C2, IELTS · від 15&nbsp;€ за урок</span></a>
+        <a class="pick" href="#langs" data-for="de"><b><span data-l="ru">Немецкий</span><span data-l="uk">Німецька</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span data-l="ru">С нуля до C2, Goethe, DTZ · от 15&nbsp;€ за урок</span><span data-l="uk">З нуля до C2, Goethe, DTZ · від 15&nbsp;€ за урок</span></a>
       </div>
       <div class="lback" id="lb-en" hidden><h3><span data-l="ru">Английский</span><span data-l="uk">Англійська</span></h3><span class="who"><span data-l="ru">С нуля до C2 · дети и взрослые</span><span data-l="uk">З нуля до C2 · діти й дорослі</span></span>
         <p><span data-l="ru">Группа, пара, индивидуально или разговорный клуб. Подготовка к IELTS и Cambridge.</span><span data-l="uk">Група, пара, індивідуально або розмовний клуб. Підготовка до IELTS і Cambridge.</span></p>
@@ -1428,7 +1451,10 @@ addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
   b.addEventListener('click',e=>{const k=e.target.closest('[data-ck]');if(!k)return;try{localStorage.setItem('gl-cookie',k.dataset.ck)}catch(_){}b.remove()});document.body.appendChild(b)})();
 /* photos further down start loading once the page itself is in (iPhone Safari waits too long with loading=lazy, so frames showed up empty while scrolling); cards laid in later from the app are caught by the second pass */
 addEventListener('load',()=>{const go=()=>document.querySelectorAll('img[loading="lazy"]').forEach(i=>{i.loading='eager'});setTimeout(go,800);setTimeout(go,4000)});
-addEventListener('scroll',()=>root.classList.toggle('scrolled',scrollY>8),{passive:true});root.classList.toggle('scrolled',scrollY>8);
+addEventListener('scroll',()=>{if(document.body.style.position!=='fixed')root.classList.toggle('scrolled',scrollY>8)},{passive:true});
+/* back to top: shows after the first screen; steps aside while the request form or the footer is on screen, so it never covers a field or a link */
+(()=>{const b=document.createElement('button');b.type='button';b.className='totop';b.setAttribute('aria-label','Наверх');b.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 14V4M4.5 8.5 9 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(b);b.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));const near=new Set(),tick=()=>{if(document.body.style.position==='fixed')return;b.classList.toggle('on',scrollY>innerHeight*.9&&!near.size)};addEventListener('scroll',tick,{passive:true});if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?near.add(e.target):near.delete(e.target));tick()});document.querySelectorAll('#aform,footer').forEach(el=>io.observe(el))}tick()})();
+root.classList.toggle('scrolled',scrollY>8);
 const dlg=document.getElementById('vid'),v=document.getElementById('video');
 document.getElementById('playBtn').addEventListener('click',()=>{dlg.showModal();v.play().catch(()=>{})});
 document.getElementById('closeVid').addEventListener('click',()=>dlg.close());
@@ -1693,7 +1719,13 @@ function initCarousels(){
     const mark=()=>{const r=sc.getBoundingClientRect(),cx=r.left+r.width/2;let best=null,bd=1e9;items().forEach(it=>{const b=it.getBoundingClientRect(),dd=Math.abs(b.left+b.width/2-cx);if(dd<bd){bd=dd;best=it}});items().forEach(it=>it.classList.toggle('is-c',it===best))};
     const center=el=>{if(!el)return;const b=el.getBoundingClientRect(),r=sc.getBoundingClientRect();sc.scrollLeft+=b.left+b.width/2-(r.left+r.width/2)};
     const its=items();center((start&&start())||its[Math.floor((its.length-1)/2)]);mark();
-    if(!sc.dataset.cc){sc.dataset.cc=1;let raf=0;sc.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;mark()})},{passive:true});addEventListener('resize',()=>requestAnimationFrame(mark))}})}
+    if(!sc.dataset.cc){sc.dataset.cc=1;let raf=0;
+      /* mouse: drag the strip like a finger does; a drag never counts as a click on a card */
+      let dn=null,moved=false;sc.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||sc.classList.contains('fits'))return;dn={x:e.clientX,l:sc.scrollLeft};moved=false});
+      addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-dn.x;if(!moved&&Math.abs(dx)>6){moved=true;sc.style.scrollSnapType='none';sc.style.scrollBehavior='auto';sc.classList.add('dragging')}if(moved)sc.scrollLeft=dn.l-dx});
+      addEventListener('pointerup',()=>{if(!dn)return;dn=null;if(moved){sc.style.scrollSnapType='';sc.style.scrollBehavior='';sc.classList.remove('dragging');const its=items(),r=sc.getBoundingClientRect(),cx=r.left+r.width/2;let best=its[0],bd=1e9;its.forEach(it=>{const b=it.getBoundingClientRect(),dd=Math.abs(b.left+b.width/2-cx);if(dd<bd){bd=dd;best=it}});const b=best.getBoundingClientRect();sc.scrollBy({left:b.left+b.width/2-cx,behavior:'smooth'})}});
+      sc.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
+sc.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;mark()})},{passive:true});addEventListener('resize',()=>requestAnimationFrame(mark))}})}
 const __gd=window.GL_decorate;window.GL_decorate=()=>{__gd();requestAnimationFrame(initCarousels)};
 GL_decorate();
 /* the language polaroids get the same paper note underneath: what's inside, tap to see */
