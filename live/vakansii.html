@@ -972,20 +972,24 @@ html #hero .sub{color:#A07A3A;text-shadow:0 1px 0 rgba(255,255,255,.75),0 -1px 0
   .zn-tab{padding:16px 18px 14px;font-size:21px}
 }
 /* ---- level-test tags: two paper tags (the kit tag turned on its side, eyelet left) under the hero button and again under the final one ---- */
-.ttests{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:var(--s4)}
+.ttests{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 28px;margin-top:var(--s4)}
 .tt-l{flex-basis:100%;font-size:14px;line-height:20px;color:var(--ink-2)}
-.ttag{position:relative;display:block;width:160px;height:84px;color:var(--ink);text-decoration:none;transform:rotate(-3deg);transition:transform .35s var(--ease)}
-.ttag+.ttag{transform:rotate(2.5deg)}
-.ttag img{position:absolute;left:38px;top:-38px;width:84px;height:160px;max-width:none;transform:rotate(-90deg);filter:drop-shadow(0 2px 2px rgba(59,40,40,.22)) drop-shadow(0 8px 12px rgba(59,40,40,.12));pointer-events:none}
-html[data-theme=warm] .ttag img{filter:saturate(.22) brightness(1.03) drop-shadow(0 2px 2px rgba(40,40,38,.2)) drop-shadow(0 8px 12px rgba(40,40,38,.1))}
-.ttag>span{position:absolute;left:40px;right:12px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;font-family:var(--script);font-size:26px;line-height:28px;color:var(--olive-dark)}
-.ttag small{font-family:Manrope,system-ui,sans-serif;font-size:11px;line-height:16px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
-.ttag:hover,.ttag:focus-visible{transform:rotate(0) translateY(-4px)}
+/* an upright kit tag (gold eyelet) tied with the small olive bow, swaying a little from the knot */
+.ttag{--tw:112px;position:relative;display:block;width:var(--tw);aspect-ratio:866/1625;color:var(--ink);text-decoration:none;transform-origin:50% 1.5%;rotate:-4deg;animation:breeze 6s ease-in-out infinite alternate;transition:translate .35s var(--ease)}
+.ttag+.ttag,.ltest.de{rotate:3.5deg;animation-delay:-3s}
+.ttag .tt-p{position:absolute;inset:0;width:100%;height:100%;max-width:none;filter:drop-shadow(0 2px 2px rgba(59,40,40,.22)) drop-shadow(0 10px 14px rgba(59,40,40,.14));pointer-events:none}
+.ttag .tt-b{position:absolute;left:50%;top:1.5%;width:60%;max-width:none;height:auto;transform:translate(-50.8%,-54.4%);filter:drop-shadow(0 1px 1px rgba(59,40,40,.25));pointer-events:none;z-index:1}
+.ttag>span{position:absolute;left:8%;right:8%;top:30%;bottom:6%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-family:var(--script);font-size:calc(var(--tw) * .25);line-height:1;color:var(--olive-dark)}
+.ttag small{font-family:Manrope,system-ui,sans-serif;font-size:calc(var(--tw) * .1);line-height:1.3;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.ttag:hover,.ttag:focus-visible{translate:0 6px}
 .final .ttests{margin-top:var(--s5)}
-/* the same tags right under the two language polaroids (card centres 36.38% and 64.04% of the line) */
-.ltest{position:absolute;z-index:6;top:calc(75% + 4px);left:calc(36.38% - 80px)}
-.ltest.de{left:calc(64.04% - 80px)}
-@media (max-width:699px){.ltest{scale:.82;transform-origin:50% 0}}
+.ttests .ttag{margin-top:20px}
+.ttests .tt-b{clip-path:inset(36% 0 0 0)}
+/* under the two language polaroids: the bow sits on the lower edge of the «от 15 €» strip (card centres 36.38% and 64.04% of the line) */
+.ltest{position:absolute;z-index:6;top:calc(73.6% - 4px);left:calc(36.38% - var(--tw) / 2)}
+.ltest.de{left:calc(64.04% - var(--tw) / 2)}
+@media (max-width:699px){.ltest{--tw:88px}.line{margin-bottom:56px}}
+@media (prefers-reduced-motion:reduce){.ttag{animation:none}}
 @media (max-width:1023px){.ttests{justify-content:center}.tt-l{text-align:center}.final .ttests{margin-top:var(--s7)}}
 /* thread and level tags switched off while the structure and pages are worked out (29.11); delete this rule to bring them back. The editor (?edit) still shows them. */
 html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!important}
