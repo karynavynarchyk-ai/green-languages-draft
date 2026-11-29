@@ -1808,6 +1808,8 @@ document.querySelectorAll('.rq-nav[data-row]').forEach(nv=>{const g=document.que
     upd=()=>{P.disabled=g.scrollLeft<4;N.disabled=g.scrollLeft>g.scrollWidth-g.clientWidth-4};
   P.addEventListener('click',()=>step(-1));N.addEventListener('click',()=>step(1));g.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd()})
 const gal=document.getElementById('gallery'),allBtn=document.getElementById('allrev');
+/* the gallery sits inside #reviews (its own stacking layer), so later sections painted over it: lift it to <body> */
+gal&&document.body.appendChild(gal);
 allBtn&&allBtn.addEventListener('click',()=>{gal.hidden=false;document.documentElement.classList.add('zoomed');gal.querySelector('.gallery-x').focus()});
 const galClose=()=>{gal.hidden=true;document.documentElement.classList.remove('zoomed');allBtn.focus()};
 gal&&gal.querySelector('.gallery-x').addEventListener('click',galClose);
