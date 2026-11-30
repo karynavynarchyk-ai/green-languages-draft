@@ -200,6 +200,20 @@ body.nav dialog{margin-bottom:auto}
 .stepnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
 @media (max-width:380px){.steps button{font-size:12px;gap:4px}}
 .row>span:first-child:empty{display:none}.row:has(>span:first-child:empty){grid-template-columns:minmax(0,1fr)}
+
+.per{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.per .chip.on{background:var(--od);color:#fff;border-color:var(--od)}
+.per-c{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}.per-c label{display:flex;gap:6px;align-items:center;font-size:14px}.per-c input{min-height:40px;width:auto}
+.stats.an{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}.stats.an .stat{cursor:default}.stats.an .stat span{font-size:11.5px}
+.chart{width:100%;height:120px;display:block;margin-top:10px}.chart rect{fill:var(--olive)}
+.chart-l{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-top:4px}
+.hb{display:grid;grid-template-columns:minmax(0,9.5em) 1fr auto;gap:10px;align-items:center;margin-top:8px;font-size:14px}
+.hb-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb-b{height:10px;border-radius:999px;background:var(--bg);overflow:hidden}.hb-b i{display:block;height:100%;background:var(--olive);border-radius:inherit}
+.svcs .svc{display:flex;align-items:center;gap:14px;padding:12px 16px}.svcs .svc+.svc{border-top:1px solid var(--line)}
+.svc .ti{width:40px;height:40px;flex:none;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--od)}
+.svc .tx{flex:1;min-width:0;display:flex;flex-direction:column}.svc .tx small{color:var(--ink2);font-size:13px}.badge.ok{background:#E3EBDD;color:var(--od)}
+.olist{display:flex;flex-direction:column;gap:6px;margin-top:8px}.orow{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
+.orow small{display:block;color:var(--ink2);font-size:12px;overflow-wrap:anywhere}
+@media (max-width:420px){.stats.an{grid-template-columns:repeat(2,minmax(0,1fr))}.orow{grid-template-columns:1fr auto}}
 </style>
 </head>
 <body><div style="background:#b00020;color:#fff;text-align:center;padding:4px 8px;font:600 13px/1.4 sans-serif;position:sticky;top:0;z-index:100">ТЕСТОВАЯ БАЗА — не настоящий сайт, данные Даяны здесь не меняются</div>
@@ -259,6 +273,7 @@ const SECTIONS={
   courses:{title:'Курсы',custom:true},
   tests:{title:'Тесты',custom:true},
   scoring:{title:'Настройки оценивания',custom:true,local:true},
+  analytics:{title:'Аналитика',custom:true,local:true},
   contacts:{title:'Контакты',custom:true},
   about:{title:'О школе',custom:true},
   trash:{title:'Корзина',custom:true,arr:true},
@@ -411,9 +426,8 @@ async function home(){
   const recent=Object.keys(STAMP).filter(k=>SECTIONS[k]&&!SECTIONS[k].hide&&STAMP[k]).sort((a,b)=>STAMP[a]<STAMP[b]?1:-1).slice(0,3),when=t=>new Date(t).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
   app.innerHTML='<main class="dash"><h1>Здравствуйте!</h1>'
    +(empty?'<div class="banner"><b>База пока пустая.</b> Сайт показывает свои исходные данные. Нажмите, чтобы перенести их сюда и начать редактировать.<p style="margin:12px 0 0"><button class="btn" id="seed">Перенести данные сайта</button></p><p class="msg" id="sm"></p></div>':'')
-   +(!empty&&missing.length?'<p style="color:var(--ink2);font-size:14px;margin:12px 0 0">Новые разделы ('+missing.map(k=>SECTIONS[k].title).join(', ')+') пока показывают исходные данные сайта — после первого «Сохранить» они тоже будут в базе.</p>':'')
    +'<div class="stats"><button class="stat" data-o="teachers"><b>'+n('teachers')+'</b><span>преподавателей</span></button><button class="stat" data-o="reviews"><b>'+n('reviews')+'</b><span>отзывов</span></button><button class="stat" data-o="tests"><b>'+(((C.tests||{}).en||[]).length+((C.tests||{}).de||[]).length)+'</b><span>вопросов в тестах</span></button></div>'
-   +'<div class="quick"><button class="chip" data-o="texts">'+ico('pencil')+'Изменить текст</button><button class="chip" id="qrev">'+ico('plus')+'Добавить отзыв</button><a class="chip" href="index.html" target="_blank" rel="noopener">'+ico('eye')+'Открыть сайт</a></div>'
+   +'<div class="quick"><button class="chip" data-o="texts">'+ico('pencil')+'Изменить текст</button><button class="chip" id="qrev">'+ico('plus')+'Добавить отзыв</button><button class="chip" data-o="analytics">'+ico('analytics')+'Аналитика</button><a class="chip" href="index.html" target="_blank" rel="noopener">'+ico('eye')+'Открыть сайт</a></div>'
    +(recent.length?'<h3 class="grp">Последние сохранения</h3><div class="menu">'+recent.map(k=>'<button class="tile" data-o="'+k+'"><span class="ti">'+ico(k)+'</span><span class="tx"><b>'+esc(NAMES[k]||SECTIONS[k].title)+'</b><small>'+esc(when(STAMP[k]))+'</small></span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO.chev+'"/></svg></button>').join('')+'</div>':'')
    +GROUPS.map(menu).join('')+'</main>';
   navOn('home');bindRows();
@@ -426,7 +440,7 @@ function head(k,extra){const g=cameFrom!=='home'&&GROUPS.find(x=>x.id===cameFrom
 /* a search box for long lists (76 reviews, 50 questions): hides the rows that do not contain the words */
 function bindFind(){const f=app.querySelector('.find');if(!f)return;f.addEventListener('input',()=>{const q=f.value.trim().toLowerCase();app.querySelectorAll('.list .row').forEach(r=>{r.style.display=!q||r.textContent.toLowerCase().includes(q)?'':'none'})})}
 function bindBack(){$('#back').addEventListener('click',async()=>{if(dirty&&!await ask('Есть несохранённые изменения. Выйти без сохранения?'))return;if(dirty){revert();clean()}if(cameFrom!=='home'&&GROUPS.some(g=>g.id===cameFrom))hubScreen(cameFrom);else home()})}
-function open(k){const gg=groupOf(k);navOn(cameFrom!=='home'?cameFrom:(gg||'home'));const s=SECTIONS[k];if(s.list)listScreen(k);else({scoring:scoringScreen,texts:pagesScreen,prices:pricesScreen,contacts:contactsScreen,about:aboutScreen,courses:coursesScreen,tests:testsScreen,settings:settingsScreen,trash:trashScreen,notes:notesScreen,help:helpScreen})[k]()}
+function open(k){const gg=groupOf(k);navOn(cameFrom!=='home'?cameFrom:(gg||'home'));const s=SECTIONS[k];if(s.list)listScreen(k);else({analytics:analyticsScreen,scoring:scoringScreen,texts:pagesScreen,prices:pricesScreen,contacts:contactsScreen,about:aboutScreen,courses:coursesScreen,tests:testsScreen,settings:settingsScreen,trash:trashScreen,notes:notesScreen,help:helpScreen})[k]()}
 
 /* ---------------- «Страницы сайта»: тексты страниц по ключам, предпросмотр до сохранения, скрытие необязательных разделов ----------------
    Строка texts: { "<ключ>": {ru, uk}, "~hide.<страница>.<раздел>": {hide:true} }. Список страниц, разделов и текстов по умолчанию — data/pages.json
@@ -664,12 +678,12 @@ const ICO={home:'M3 11l9-7 9 7M5 10v10h14V10',site:'M4 4h16v16H4zM4 9h16M9 9v11'
   groups:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',prices:'M3 12V4h8l10 10-8 8zM7.5 7.5h.01',scoring:'M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4',
   history:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',settings:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
   help:'M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9a2.5 2.5 0 015 0c0 2-2.5 2-2.5 4M12 17h.01',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z'};
-ICO.texts=ICO.site;ICO.tests_q=ICO.tests;ICO.notes=ICO.bell;
+ICO.analytics='M4 20V11M10 20V5M16 20v-6M21 20H3';ICO.texts=ICO.site;ICO.tests_q=ICO.tests;ICO.notes=ICO.bell;
 const ico=n=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICO[n]||ICO.site)+'"/></svg>';
 const GROUPS=[{id:'site',title:'Сайт',items:['texts','about','contacts','faq','reviews','results']},
   {id:'learn',title:'Обучение',items:['teachers','courses','intensives','groups','prices']},
   {id:'tests',title:'Тесты',items:['tests','scoring']},
-  {id:'more',title:'Ещё',items:['notes','history','trash','settings','help']}];
+  {id:'more',title:'Ещё',items:['analytics','notes','history','trash','settings','help']}];
 const NAMES={about:'Первый экран и «О школе»',faq:'Вопросы на главной',results:'Истории учеников',tests:'Вопросы тестов',scoring:'Оценивание',notes:'Уведомления',history:'История изменений',settings:'Безопасность и копия',help:'Помощь'};
 const groupOf=k=>(GROUPS.find(g=>g.items.includes(k))||{}).id;
 let navAt='home',cameFrom='home';
@@ -678,7 +692,7 @@ function status(k){const v=a=>(a||[]).filter(x=>!x.hidden).length,T=C.tests||{};
     texts:'тексты, фото, вопросы страниц',about:'заголовок, фото, видео',contacts:((C.contacts||{}).telegram?'Telegram '+C.contacts.telegram:'Telegram, WhatsApp, Instagram'),
     courses:'английский и немецкий',intensives:v(C.intensives)+' на сайте',groups:v(C.groups)+' открыто',prices:'форматы, клубы, экзамены',
     tests:(T.en||[]).length+' + '+(T.de||[]).length+' вопросов',scoring:(T.scoring&&(T.scoring.en||T.scoring.de))?'ваши настройки':'первоначальная шкала',
-    notes:unread()?unread()+' новых':'история и настройки',history:'прежние версии текстов',trash:(C.trash||[]).length?(C.trash||[]).length+' в корзине':'пусто',settings:'пароль, двухфакторный вход, копия',help:'как пользоваться'})[k]||''}
+    analytics:'посещения, тесты, заявки, покупки',notes:unread()?unread()+' новых':'история и настройки',history:'прежние версии текстов',trash:(C.trash||[]).length?(C.trash||[]).length+' в корзине':'пусто',settings:'пароль, двухфакторный вход, копия',help:'как пользоваться'})[k]||''}
 const count=k=>k==='notes'?(unread()||''):'';
 const row=k=>'<button class="tile" data-k="'+k+'"><span class="ti">'+ico(k)+'</span><span class="tx"><b>'+esc(NAMES[k]||(SECTIONS[k]||{}).title||k)+'</b><small>'+esc(status(k))+'</small></span><span class="n">'+count(k)+'</span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO.chev+'"/></svg></button>';
 const menu=g=>'<h3 class="grp">'+g.title+'</h3><div class="menu tiles">'+g.items.map(row).join('')+'</div>';
@@ -693,6 +707,50 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="index.h
 function navOff(){document.body.classList.remove('nav');['tabs','hsite','hbell'].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=true})}
 function hubScreen(id){const g=GROUPS.find(x=>x.id===id);navOn(id);clean();
   app.innerHTML='<main><h1 class="dash" style="font-size:30px">'+g.title+'</h1>'+menu(g).replace('<h3 class="grp">'+g.title+'</h3>','<div style="height:16px"></div>')+'</main>';bindRows();scrollTo(0,0)}
+
+
+/* ---------------- «Аналитика» (вариант А — ПЕРВЫЙ этап; Б: GA4 с согласием, Stripe; В: Telegram-бот, push — обязательны до запуска) ----------------
+   Данные: функция stats() в базе (supabase/proposed-analytics.sql) — сводки, не сырые события; деньги и покупатели только владельцу
+   с двухфакторным входом. Ничего не выдумывается: где сервис не подключён, стоит «Не подключено». Карточки сервисов — места для Б и В. */
+let anFrom=null,anTo=null,anPreset='7';
+const PAGE_RU={index:'Главная',angliyskiy:'Английский',nemetskiy:'Немецкий','speaking-club':'Speaking club',sprachclub:'Sprachclub','angliyskiy-ekzameny':'Экзамены: английский','nemetskiy-ekzameny':'Экзамены: немецкий',intensivy:'Интенсивы','intensiv-grammatika':'Интенсив: грамматика','test-en':'Тест: английский','test-de':'Тест: немецкий',tseny:'Цены',prepodavateli:'Преподаватели',prepodavatel:'Преподаватель',vakansii:'Вакансии',classic:'Главная (классическая)'};
+const SRC_RU={direct:'Прямые заходы',google:'Google',instagram:'Instagram',telegram:'Telegram',whatsapp:'WhatsApp',facebook:'Facebook',other:'Другие сайты'};
+const day=d=>d.toISOString().slice(0,10);
+function anRange(){const now=new Date(),end=new Date(now.getTime()+60000);if(anPreset==='custom'&&anFrom&&anTo)return [new Date(anFrom+'T00:00:00'),new Date(new Date(anTo+'T00:00:00').getTime()+864e5)];
+  const start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-((+anPreset||7)-1));return [start,end]}
+const bars=(rows,total)=>rows.length?rows.map(([t,n])=>'<div class="hb"><span class="hb-t">'+esc(t)+'</span><span class="hb-b"><i style="width:'+Math.max(2,Math.round(n/(total||1)*100))+'%"></i></span><b>'+n+'</b></div>').join(''):'<p class="msg">Пока нет данных за этот период.</p>';
+function dayChart(byDay,f,t){const m={};(byDay||[]).forEach(([d,n])=>m[d]=n);const days=[];for(let x=new Date(f);x<t&&days.length<400;x=new Date(x.getTime()+864e5))days.push(day(new Date(x.getTime()+12*36e5)));
+  const mx=Math.max(1,...days.map(d=>m[d]||0)),w=Math.max(2,Math.floor(600/Math.max(1,days.length))-2);
+  return '<svg class="chart" viewBox="0 0 '+(days.length*(w+2))+' 120" preserveAspectRatio="none" role="img" aria-label="Посещения по дням">'+days.map((d,i)=>{const h=Math.round((m[d]||0)/mx*110);return '<rect x="'+(i*(w+2))+'" y="'+(116-h)+'" width="'+w+'" height="'+Math.max(h,1)+'" rx="2"><title>'+d+': '+(m[d]||0)+'</title></rect>'}).join('')+'</svg><div class="chart-l"><span>'+esc(days[0]||'')+'</span><span>'+esc(days[days.length-1]||'')+'</span></div>'}
+async function analyticsScreen(){
+  REF=analyticsScreen;const [f,t]=anRange();
+  app.innerHTML='<main>'+head('analytics')+'<div class="per">'+[['1','Сегодня'],['7','7 дней'],['30','30 дней'],['custom','Период']].map(([k,l])=>'<button type="button" class="chip'+(anPreset===k?' on':'')+'" data-per="'+k+'">'+l+'</button>').join('')+'</div>'
+   +(anPreset==='custom'?'<div class="per-c"><label>с <input type="date" id="anf" value="'+esc(anFrom||day(f))+'"></label><label>по <input type="date" id="ant" value="'+esc(anTo||day(new Date(t.getTime()-864e5)))+'"></label><button class="btn sm" id="ango">Показать</button></div>':'')
+   +'<div id="anb"><p class="msg">Загружаю статистику…</p></div></main>';
+  bindBack();
+  app.querySelectorAll('[data-per]').forEach(b=>b.addEventListener('click',()=>{anPreset=b.dataset.per;analyticsScreen()}));
+  if($('#ango'))$('#ango').addEventListener('click',()=>{anFrom=$('#anf').value;anTo=$('#ant').value;if(anFrom&&anTo&&anFrom<=anTo)analyticsScreen()});
+  const {data:j,error}=await sb.rpc('stats',{d_from:f.toISOString(),d_to:t.toISOString()});const box=$('#anb');if(!box)return;
+  const svc=(ic,name,state,what)=>'<div class="svc"><span class="ti">'+ico(ic)+'</span><span class="tx"><b>'+name+'</b><small>'+what+'</small></span><span class="badge'+(state?' ok':'')+'">'+(state||'Не подключено')+'</span></div>';
+  const services='<h3 class="grp">Сервисы</h3><div class="menu svcs">'+svc('globe','Google Analytics 4','', 'уникальные посетители и подробные источники; нужен баннер согласия на аналитические cookies')
+    +svc('prices','Stripe',j&&j.orders&&(j.orders.count||j.orders.refunds)?'Есть данные':'','онлайн-оплата интенсивов, доход и возвраты появятся сами')
+    +svc('notes','Telegram-бот','','фактически полученные заявки и уведомления о заявках')+svc('bell','Push-уведомления','','уведомления на телефон о заявках и покупках')+'</div>'
+    +'<p class="hint" style="margin-top:12px">Собственная статистика сайта без cookies и личных данных: только посещения, страницы, источник, тесты и переходы к заявке.</p>';
+  if(error){const missing=/stats|PGRST202|not find|404/i.test((error.message||'')+(error.code||''));box.innerHTML='<div class="card"><h3>'+(missing?'Сбор статистики ещё не включён':'Не удалось загрузить')+'</h3><p class="hint" style="margin:12px 0 0">'+(missing?'В этой базе нет функций статистики (supabase/proposed-analytics.sql). Включается после согласования.':esc(fail(err(error,0))))+'</p></div>'+services;return}
+  const L=j.leads||{},leads=(L.tg||0)+(L.wa||0),T=j.tests||{},tsum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),tests=tsum(T.en)+tsum(T.de);
+  const src=Object.entries(j.sources||{}).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[SRC_RU[k]||k,n]),pg=(j.pages||[]).map(([k,n])=>[PAGE_RU[k]||k,n]);
+  const lv=o=>['A1','A2','B1','B2','C1'].map(l=>[l,(o||{})[l]||0]);
+  const O=j.orders,eur=c=>(c/100).toFixed(2).replace('.',',')+' €';
+  box.innerHTML='<div class="stats an"><div class="stat"><b>'+j.views+'</b><span>посещений</span></div><div class="stat"><b>—</b><span>уникальных посетителей · не подключено</span></div><div class="stat"><b>'+tests+'</b><span>прохождений тестов</span></div></div>'
+   +'<div class="stats an"><div class="stat"><b>'+leads+'</b><span>переходов к заявке (Telegram '+(L.tg||0)+', WhatsApp '+(L.wa||0)+')</span></div><div class="stat"><b>—</b><span>полученных заявок · не подключено</span></div><div class="stat"><b>'+(O?eur(O.revenue_cents||0):'—')+'</b><span>'+(O?'доход от интенсивов':'доход · только владельцу')+'</span></div></div>'
+   +'<div class="card" style="margin-top:16px"><h3>Посещения по дням</h3>'+dayChart(j.by_day,f,t)+'</div>'
+   +'<div class="card" style="margin-top:16px"><h3>Источники</h3>'+bars(src,j.views)+'</div>'
+   +'<div class="card" style="margin-top:16px"><h3>Популярные страницы</h3>'+bars(pg,j.views)+'</div>'
+   +'<div class="card" style="margin-top:16px"><h3>Тесты уровня</h3><p class="grp" style="margin:8px 0 4px">Английский · '+tsum(T.en)+'</p>'+bars(lv(T.en),tsum(T.en))+'<p class="grp" style="margin:14px 0 4px">Немецкий · '+tsum(T.de)+'</p>'+bars(lv(T.de),tsum(T.de))+'</div>'
+   +'<div class="card" style="margin-top:16px"><h3>Покупки интенсивов</h3>'+(O?('<p style="margin:8px 0">Оплачено: <b>'+O.count+'</b> · доход <b>'+eur(O.revenue_cents||0)+'</b> · возвраты: <b>'+O.refunds+'</b> ('+eur(O.refunded_cents||0)+')</p>'
+      +((O.list||[]).length?'<div class="olist">'+O.list.map(o=>'<div class="orow"><span>'+esc(new Date(o.at).toLocaleDateString('ru'))+'</span><span>'+esc(o.name)+'<small>'+esc(o.email)+'</small></span><span>'+eur(o.cents)+'</span><span class="badge">'+esc(({paid:'оплачено',refunded:'возврат',pending:'ожидает',expired:'истёк',mismatch:'проверить'})[o.status]||o.status)+'</span></div>').join('')+'</div>':'<p class="msg">Покупок за этот период нет. Онлайн-оплата (Stripe) ещё не подключена.</p>'))
+      :'<p class="hint" style="margin:8px 0 0">Доход и данные покупателей видит только владелец (со вторым фактором входа).</p>')+'</div>'
+   +services}
 
 /* list: add, edit, hide, delete (with confirmation), move */
 function listScreen(k){
@@ -1026,7 +1084,7 @@ function helpScreen(){
 }
 
 /* ---------------- version, updates, offline shell ---------------- */
-const APP_VERSION='2026.12.03-5';
+const APP_VERSION='2026.12.03-6';
 async function newVersion(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VERSION='([^']+)'/);return m&&m[1]!==APP_VERSION?m[1]:null}catch(e){return null}}
 let offered=null;
 function offerUpdate(v){if(offered===v||document.querySelector('.upd'))return;offered=v;note('update','Доступна новая версия '+v,'Нажмите «Обновить сейчас» внизу экрана или в «Настройках».','upd-'+v);const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');

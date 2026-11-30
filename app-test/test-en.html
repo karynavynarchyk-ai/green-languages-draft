@@ -1487,7 +1487,7 @@ root.classList.toggle('scrolled',scrollY>8);
   $('qz-cards').addEventListener('click',e=>{const a=e.target.closest('a[data-msg]');if(a&&navigator.clipboard)navigator.clipboard.writeText(a.dataset.msg).catch(()=>{})});   /* if Telegram does not fill the text in, it is already copied */
   new MutationObserver(()=>{const lv=$('qz-res').dataset.lv;if(lv&&!$('qz-res').hidden)fill(lv)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-lang']});
   $('qz-done').addEventListener('click',()=>{if(need())return;const n=ans.reduce((s,a,i)=>s+(a===Q[i].correctIndex),0),lv=GLScore.level(Q,ans,(((window.GL_CONTENT||{}).tests||{}).scoring||{})[PL]);
-    $('qz-score').textContent=n;fill(lv);$('qz-res').dataset.lv=lv;show('qz-res');$('qz-res').scrollIntoView({block:'start'})});
+    $('qz-score').textContent=n;fill(lv);if(window.GL_track)GL_track('test',{l:PL,v:lv});$('qz-res').dataset.lv=lv;show('qz-res');$('qz-res').scrollIntoView({block:'start'})});
   $('qz-again').addEventListener('click',()=>{ans.fill(null);cur=0;show('qz-intro');$('qz-intro').scrollIntoView({block:'start'})});
   $('qz-book').addEventListener('click',e=>{e.preventDefault();const f=$('aform'),lv=$('qz-res').dataset.lv,b=$('book');
     const r=f.querySelector('input[name=lang][value='+b.dataset.lang+']');if(r)r.checked=true;f.level.selectedIndex=['A1','A2','B1','B2','C1'].indexOf(lv)+1;

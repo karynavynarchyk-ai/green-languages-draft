@@ -10,6 +10,33 @@
   const eur = n => (n == null || n === '' ? '' : n + ' €');
   const FROM = n => L({ ru: 'от ' + eur(n), uk: 'від ' + eur(n) });
   /* pictures saved in the app before the lossless WebP versions existed still name the PNG: the PNG stays in the repository, the lighter WebP is shown */
+
+  /* ---------- анонимная статистика сайта (аналитика, вариант А): без cookies, без идентификаторов, без личных данных ----------
+     Пишется только тип события, короткое имя страницы, категория источника, язык/уровень теста, канал заявки (функция track в базе
+     проверяет значения и ограничивает поток). Не пишется: при Do Not Track, в предпросмотре приложения и под автотестами (кроме GL_TRACK). */
+  const PAGE_ID = ((location.pathname.split('/').pop() || '').replace(/\.html$/, '').replace(/^index-.*/, 'index') || 'index').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40) || 'index';
+  function track(k, o) {
+    try {
+      if (navigator.doNotTrack === '1' || window.GL_PREVIEW || window.parent !== window || (navigator.webdriver && !window.GL_TRACK)) return;
+      fetch(SB_URL + '/rest/v1/rpc/track', { method: 'POST', keepalive: true, headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ k: k, p: PAGE_ID }, o || {})) }).catch(() => {});
+    } catch (e) {}
+  }
+  window.GL_track = track;
+  const srcOf = () => {
+    const u = new URLSearchParams(location.search).get('utm_source'), r = (u || document.referrer || '').toLowerCase();
+    if (!r) return 'direct';
+    let h = r; try { h = u ? r : new URL(r).hostname; } catch (e) {}
+    if (!u && h === location.hostname) return null;                       /* a step inside the site */
+    return /google/.test(h) ? 'google' : /instagram/.test(h) ? 'instagram' : /(^|\.)t\.me|telegram/.test(h) ? 'telegram' : /wa\.me|whatsapp/.test(h) ? 'whatsapp' : /facebook|fb\./.test(h) ? 'facebook' : 'other';
+  };
+  track('view', { s: srcOf() });
+  /* «переход к заявке»: открытие Telegram или WhatsApp — ссылкой или из формы (window.open). Это не полученная заявка. */
+  const leadOf = u => /(^|\/\/)(t\.me|telegram\.me)\//.test(u || '') ? 'tg' : /(^|\/\/)wa\.me\//.test(u || '') ? 'wa' : null;
+  const wopen = window.open;
+  window.open = function (u) { const c = leadOf(String(u || '')); if (c) track('lead', { c: c }); return wopen.apply(this, arguments); };
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); const c = a && leadOf(a.getAttribute('href')); if (c) track('lead', { c: c }); }, true);
+
   const WEBP = { 'img/intensive-de.png': 'img/intensive-de.webp' };
   const img = s => (/^https?:/.test(s) ? s : (WEBP[s] || s)); // uploaded photos are full URLs, the starting ones are relative
   /* a link written in the app may only lead to a web page, a file of the site, mail or phone — never «javascript:» or other schemes */
