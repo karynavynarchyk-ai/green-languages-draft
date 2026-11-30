@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ТЕСТ · Green Languages</title>
+<link rel="icon" href="img/wordmark.svg">
+<link rel="manifest" href="admin.webmanifest">
+<meta name="theme-color" content="#ECEAE5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Green Languages">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="img/app/icon-180.png">
+<style>
+@font-face{font-family:'Noto Serif Display';font-weight:400;font-display:swap;src:url(fonts/noto-serif-display-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Noto Serif Display';font-weight:400;font-display:swap;src:url(fonts/noto-serif-display-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:'Manrope';font-weight:400;font-display:swap;src:url(fonts/manrope-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+:root{--bg:#ECEAE5;--sf:#E8E6E1;--hi:#F6F5F2;--ink:#302D29;--ink2:#6B655E;--olive:#707D6C;--od:#5A6656;--line:rgba(40,40,38,.14);--bad:#A85A46;
+  --raise:-6px -6px 14px rgba(255,255,255,.8),8px 10px 20px rgba(40,40,38,.16);--press:inset 3px 3px 7px rgba(40,40,38,.18),inset -3px -3px 7px rgba(255,255,255,.85)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
+h1,h2,h3{font-family:'Noto Serif Display',Georgia,serif;font-weight:400;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--od)}
+[hidden]{display:none!important}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header.top{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);position:sticky;top:0;z-index:20;background:rgba(236,234,229,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:12px;height:64px}
+header.top img{height:36px}
+header.top .who{margin-left:auto;font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 20px;border:0;border-radius:9999px;background:var(--od);color:#FBF9F6;font-weight:600;font-size:15px;cursor:pointer;box-shadow:var(--raise);text-decoration:none}
+.btn.ghost{background:var(--sf);color:var(--ink)}
+.btn.bad{background:var(--sf);color:var(--bad)}
+.btn.sm{min-height:36px;padding:6px 14px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--sf);border-radius:24px;box-shadow:var(--raise);padding:24px}
+.login{max-width:420px;margin:12vh auto 0}
+.login h1{font-size:32px;margin-bottom:8px}
+.f{display:flex;flex-direction:column;gap:6px;margin-top:16px}
+.f>span{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=url],select,textarea{width:100%;border:0;border-radius:14px;padding:12px 14px;min-height:48px;background:var(--hi);box-shadow:var(--press);outline:none}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{box-shadow:var(--press),0 0 0 2px rgba(112,125,108,.5)}
+.msg{min-height:22px;margin-top:12px;font-size:14px;color:var(--od)}
+.msg.err{color:var(--bad)}
+.link{background:none;border:0;padding:0;color:var(--od);text-decoration:underline;cursor:pointer;font-size:14px}
+main{padding:24px 0 120px;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:18px;background:var(--ink);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px}
+.upd button{border:0;border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
+.upd .go{background:#fff;color:var(--ink)}.upd .later{background:transparent;color:#fff;text-decoration:underline}
+.tile{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:20px;border:0;border-radius:20px;background:var(--sf);box-shadow:var(--raise);cursor:pointer;min-height:112px}
+.tile b{font-family:'Noto Serif Display',Georgia,serif;font-weight:400;font-size:clamp(18px,5vw,22px);line-height:1.2;overflow-wrap:anywhere;hyphens:auto}
+.tile small{color:var(--ink2);font-size:13px}
+.tile.soon{opacity:.55;cursor:default}
+.tile .n{font-size:28px;color:var(--od)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:8px 0 20px}
+.bar h2{font-size:30px;margin-right:auto}
+.list{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;padding:12px;border-radius:18px;background:var(--sf);box-shadow:var(--raise)}
+.row.off{opacity:.55}
+.row img{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--hi)}
+.row .t{min-width:0}
+.row .t b{display:flex;align-items:center;min-width:0}.row .t b .tt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .t b .badge{flex:none}
+.row .t small{display:block;color:var(--ink2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.badge{display:inline-block;padding:2px 10px;border-radius:9999px;font-size:12px;font-weight:600;background:var(--hi);color:var(--od);margin-left:6px}
+.pair{display:grid;gap:8px}
+.pair label{display:flex;flex-direction:column;gap:4px}
+.pair label i{font-style:normal;font-size:12px;color:var(--ink2)}
+.chk{display:flex;flex-wrap:wrap;gap:16px;margin-top:4px}
+.chk label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--od)}
+.meth{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:12px;margin-top:8px;padding:12px;border-radius:14px;cursor:pointer}
+.meth input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--od)}
+.meth:has(input:checked){background:var(--hi);box-shadow:var(--press)}
+input.badf{box-shadow:0 0 0 2px var(--bad)!important;background:#FBEDE8}
+.warnbox{margin:0 0 16px;padding:12px 16px;border-radius:14px;background:#F6E1DB;color:var(--bad);font-weight:600}
+.warnbox:empty{display:none}
+details.sq>summary{cursor:pointer;font-weight:600;padding:12px 0;list-style-position:inside}
+.imgs{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.imgs figure{position:relative;margin:0}
+.imgs img{width:88px;height:88px;object-fit:cover;border-radius:12px;box-shadow:var(--raise)}
+.imgs button{position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--ink);color:#fff;cursor:pointer;line-height:26px}
+.save{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(236,234,229,.96);border-top:1px solid var(--line);display:flex;justify-content:center;gap:12px;align-items:center}
+.save .st{font-size:14px;color:var(--ink2)}
+.grid2{display:grid;gap:16px}
+.banner{margin-top:16px;padding:16px 20px;border-radius:18px;background:var(--hi);box-shadow:var(--press)}
+dialog{border:0;border-radius:24px;padding:24px;width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--ink)}
+dialog::backdrop{background:rgba(48,45,41,.45)}
+dialog{overscroll-behavior:contain}
+.hint{margin:-8px 0 20px;padding:12px 16px;border-radius:14px;background:var(--hi);box-shadow:var(--press);font-size:14px;line-height:20px;color:var(--ink2)}
+
+dialog h3{font-size:26px}
+dialog .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margin-top:20px;position:sticky;bottom:-24px;background:var(--bg);padding:12px 0}
+.ptab{width:100%;border-collapse:collapse;margin-top:8px}
+.ptab td,.ptab th{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
+.ptab input{min-height:40px;padding:8px 10px}
+@media (min-width:700px){.row{grid-template-columns:56px 1fr auto}.row .acts{grid-column:auto}.pair{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr 1fr}}
+
+/* ---- навигация и главный экран (вариант А, 02.12.2026) ---- */
+.ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:rgba(246,245,242,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:6px 2px;font-size:11px;line-height:1.2;color:var(--ink2);cursor:pointer;min-height:48px}
+.tabs button.on{color:var(--od);font-weight:600}
+body.nav #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.nav .save{bottom:calc(61px + env(safe-area-inset-bottom));padding-bottom:12px}
+@media (max-width:599px){header.top .who{display:none}header.top .wrap{gap:4px}#hsite{margin-left:auto}#out{margin-left:4px}}
+.hdr-ic{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;border:0;background:none;color:var(--od);cursor:pointer;position:relative;text-decoration:none}
+.hdr-ic .dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.dash h1{font-size:30px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.stat{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border:0;border-radius:18px;background:var(--hi);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(60,50,40,.10),0 6px 16px rgba(60,50,40,.06);cursor:pointer;text-align:left;min-width:0}
+.stat b{font-size:26px;font-weight:500;color:var(--od);line-height:1.1}
+.stat span{font-size:12px;color:var(--ink2);line-height:1.3}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--hi);color:var(--od);font-size:14px;cursor:pointer;text-decoration:none}
+.chip .ico{width:18px;height:18px}
+.grp{font-family:Manrope,system-ui,sans-serif;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8A847C;margin:26px 4px 6px}
+.menu{background:var(--hi);border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(60,50,40,.08)}
+.tiles{display:block}
+.tile{display:flex;flex-direction:row;align-items:center;gap:14px;width:100%;min-height:60px;padding:12px 16px;border:0;border-radius:0;background:none;box-shadow:none;text-align:left;cursor:pointer;color:var(--ink)}
+.tile+.tile{border-top:1px solid var(--line)}
+.tile .ti{width:40px;height:40px;flex:none;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--od)}
+.tile .tx{display:flex;flex-direction:column;min-width:0;flex:1}
+.tile b{font-family:Manrope,system-ui,sans-serif;font-weight:600;font-size:15px;line-height:1.3}
+.tile small{color:var(--ink2);font-size:13px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .n{font-size:13px;color:var(--od);font-weight:600;min-width:0}
+.tile .n:empty{display:none}
+.tile .chev{color:#B4AFA6;width:18px;height:18px}
+.tile:active{background:rgba(90,102,86,.06)}
+@media (min-width:900px){
+  .tabs{top:0;bottom:0;right:auto;width:220px;flex-direction:column;justify-content:flex-start;gap:4px;padding:88px 12px 16px;border-top:0;border-right:1px solid var(--line)}
+  .tabs button{flex:none;flex-direction:row;gap:12px;font-size:15px;padding:10px 14px;border-radius:12px;min-height:44px}
+  .tabs button.on{background:var(--bg)}
+  body.nav #app,body.nav header.top .wrap{margin-left:220px;max-width:880px}
+  body.nav #app{padding-bottom:40px}
+  body.nav .save{left:220px;bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  header.top{z-index:26}
+}
+
+/* ---- выбор фото и видео (03.12.2026) ---- */
+.pic{display:flex;gap:14px;align-items:flex-start;margin-top:6px;padding:12px;border-radius:18px;background:var(--hi);box-shadow:0 1px 2px rgba(60,50,40,.08)}
+.pic-prev{width:104px;height:104px;flex:none;border-radius:14px;overflow:hidden;background:var(--bg);display:flex;align-items:center;justify-content:center;color:#8A847C;font-size:12px;text-align:center}
+.pic-prev img{width:100%;height:100%;object-fit:cover;display:block}
+.pic-side{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1}
+.pic-st{font-size:13px;color:var(--ink2);line-height:1.35}
+.pic-st.new{color:var(--od);font-weight:600}
+.pic-acts{display:flex;flex-wrap:wrap;gap:8px}
+.pic-acts .btn,.upl .btn{box-shadow:none;border:1px solid var(--line);background:var(--bg)}
+.pic-acts .btn .ico,.upl .btn .ico{width:18px;height:18px}
+.lnk-bad{border:0;background:none;color:var(--bad);font:inherit;font-size:14px;padding:6px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.upl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.upl small{color:var(--ink2);font-size:13px}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:8px}
+.lib button{padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;background:var(--bg);aspect-ratio:1;cursor:pointer}
+.lib button.cur{border-color:var(--od)}
+.lib img{width:100%;height:100%;object-fit:cover;display:block}
+#dlg2{border:0;border-radius:24px;padding:20px;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#dlg2::backdrop{background:rgba(48,45,41,.45)}
+@media (max-width:420px){.pic{flex-direction:column}.pic-prev{width:100%;height:auto;aspect-ratio:4/3}}
+
+/* ---- этап 2: единый спокойный стиль внутренних экранов (03.12.2026) ---- */
+.card{background:var(--hi);border-radius:20px;box-shadow:0 1px 2px rgba(60,50,40,.08),0 8px 24px rgba(60,50,40,.05);padding:20px}
+.btn{box-shadow:0 1px 2px rgba(40,40,38,.14)}
+.btn.ghost{background:var(--hi);border:1px solid var(--line);box-shadow:none}
+.btn.bad{background:var(--hi);border:1px solid rgba(168,90,70,.35);box-shadow:none}
+.btn.danger{background:var(--bad);color:#fff}
+.row{background:var(--hi);box-shadow:0 1px 2px rgba(60,50,40,.08);border-radius:16px}
+.row .acts .btn.sm{min-height:36px}
+.bar{gap:10px;margin:4px 0 16px}
+.bar h2{font-size:clamp(22px,6.4vw,30px);overflow-wrap:anywhere;min-width:0;flex:1 1 60%}
+.bar #back{flex:none}
+.hint{background:var(--hi);box-shadow:none;border:1px solid var(--line);margin:0 0 16px}
+.f>span{letter-spacing:.06em;font-size:11px}
+input,textarea,select{max-width:100%}
+.row .t b .tt,.row .t small{overflow-wrap:anywhere}
+details.grp-f{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+details.grp-f>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:15px;padding:10px 0}
+details.grp-f>summary::after{content:'';width:9px;height:9px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(45deg);transition:transform .2s}
+details.grp-f[open]>summary::after{transform:rotate(-135deg)}
+details.grp-f>summary::-webkit-details-marker{display:none}
+dialog .foot{bottom:-20px}
+#dlg{background:var(--bg)}
+dialog.ask{border:0;border-radius:24px;padding:22px;width:min(420px,calc(100vw - 24px));background:var(--hi);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog.ask::backdrop{background:rgba(48,45,41,.45)}
+.ask-ic{width:44px;height:44px;border-radius:14px;background:var(--bg);color:var(--od);display:flex;align-items:center;justify-content:center}
+.ask-ic.bad{background:#F6E1DB;color:var(--bad)}
+.ask-t{margin:14px 0 18px;font-size:16px;line-height:1.45}
+.ask-b{display:flex;gap:10px}.ask-b .btn{flex:1}
+body.nav dialog{margin-bottom:auto}
+
+.steps{display:flex;gap:6px;margin:0 0 16px;padding:4px;border-radius:999px;background:var(--hi);border:1px solid var(--line)}
+.steps button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:0;border-radius:999px;background:none;font-size:14px;color:var(--ink2);cursor:pointer;padding:6px 8px}
+.steps button span{width:22px;height:22px;border-radius:50%;background:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.steps button.on{background:var(--od);color:#fff}.steps button.on span{background:rgba(255,255,255,.2);color:#fff}
+.stepnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
+@media (max-width:380px){.steps button{font-size:12px;gap:4px}}
+.row>span:first-child:empty{display:none}.row:has(>span:first-child:empty){grid-template-columns:minmax(0,1fr)}
+</style>
+</head>
+<body><div style="background:#b00020;color:#fff;text-align:center;padding:4px 8px;font:600 13px/1.4 sans-serif;position:sticky;top:0;z-index:100">ТЕСТОВАЯ БАЗА — не настоящий сайт, данные Даяны здесь не меняются</div>
+<header class="top"><div class="wrap"><img src="img/wordmark.svg" alt="Green Languages"><span class="who" id="who"></span><a class="hdr-ic" id="hsite" href="index.html" target="_blank" rel="noopener" aria-label="Открыть сайт" title="Открыть сайт" hidden></a><button class="hdr-ic" id="hbell" type="button" aria-label="Уведомления" title="Уведомления" hidden></button><button class="btn ghost sm" id="out" hidden>Выйти</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Разделы приложения" hidden></nav>
+<div class="wrap" id="app"><p class="msg">Загрузка…</p></div>
+<div class="save" id="savebar" hidden><span class="st" id="st"></span><button class="btn ghost" id="undo">Отменить</button><button class="btn" id="save">Сохранить</button></div>
+<dialog id="dlg"></dialog>
+<dialog id="dlg2"></dialog>
+<dialog id="dlgq" class="ask"></dialog>
+<script>
+/* while the edit window is open the list under it stays put (iOS ignores overflow:hidden), and is put back where it was on close */
+(()=>{const B=document.body,H=document.documentElement;let y=0,on=false;const sync=()=>{const w=!!document.querySelector('dialog[open]');if(w===on)return;on=w;
+  if(w){y=scrollY;Object.assign(B.style,{position:'fixed',top:-y+'px',left:'0',right:'0',width:'100%'})}else{Object.assign(B.style,{position:'',top:'',left:'',right:'',width:''});scrollTo(0,y)}};
+  new MutationObserver(sync).observe(document.getElementById('dlg'),{attributes:true,attributeFilter:['open']})})();
+</script>
+
+<script src="js/gl-scoring.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* Green Languages · приложение Даяны: вход по почте, правка содержимого сайта на РУС и УКР.
+   Данные: таблица content (одна строка на раздел) + хранилище media для фото. Права проверяет сама база (RLS): писать могут только адреса из admins. */
+(() => {
+const SB_URL='https://moglvtqzajxmxzbvxpno.supabase.co', SB_KEY='sb_publishable_XoYIswO1S1tv_Oweg28wGw_BstyOFzW';
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true}});
+const app=document.getElementById('app'),$=s=>app.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+let BASE={},DB={},C={},dirty=null,user=null;
+
+/* ---------------- sections: what each one holds and how its form looks ---------------- */
+const pair=(k,label,area)=>({k,label,type:area?'pairarea':'pair'});
+const SECTIONS={
+  teachers:{title:'Преподаватели',one:'преподавателя',list:true,img:'img',name:t=>(t.name||{}).ru,sub:t=>((t.lang||{}).ru||'')+(t.lv?' · '+t.lv:''),
+    fields:[pair('name','Имя'),{k:'langs',label:'Языки',type:'langs'},pair('lang','Подпись языка (на карточке)'),{k:'lv',label:'Уровни (например A1–C1)',type:'text'},
+      pair('exp','Опыт'),pair('spec','Специализация'),pair('short','Коротко (оборот карточки)',true),pair('note','Записка: полный текст о преподавателе (абзацы — пустой строкой)',true),pair('bio','Описание (страница профиля)',true),
+      {k:'img',label:'Фото',type:'image'},{k:'video',label:'Видео (ссылка или загрузка)',type:'video'},{k:'certs',label:'Сертификаты',type:'images'}],
+    blank:()=>({id:'t'+Date.now(),name:{ru:'',uk:''},langs:['en'],lang:{ru:'Английский',uk:'Англійська'},lv:'',exp:{ru:'',uk:''},spec:{ru:'',uk:''},short:{ru:'',uk:''},note:{ru:'',uk:''},bio:{ru:'',uk:''},img:'',video:'',certs:[],hidden:false})},
+  reviews:{title:'Отзывы',one:'отзыв',list:true,img:'shot',name:r=>r.q||r.alt||'Скриншот отзыва',sub:r=>(r.star?'★ на главной · ':'')+({en:'английский',de:'немецкий'}[r.lang]||'без языка'),
+    fields:[{k:'shot',label:'Скриншот переписки',type:'image'},{k:'q',label:'Цитата (для карточки на главной)',type:'area'},pair('by','Подпись (кто и курс)'),
+      {k:'lang',label:'Язык',type:'select',opts:[['','—'],['en','Английский'],['de','Немецкий']]},{k:'star',label:'Показывать на главной ★',type:'check'},{k:'alt',label:'Описание картинки (для поиска)',type:'text'}],
+    blank:()=>({id:'r'+Date.now(),shot:'',alt:'Отзыв',lang:'',star:false,q:'',by:{ru:'',uk:''},hidden:false})},
+  faq:{title:'Вопросы',one:'вопрос',list:true,name:f=>(f.q||{}).ru,sub:f=>(f.a||{}).ru,fields:[pair('q','Вопрос'),pair('a','Ответ',true)],blank:()=>({q:{ru:'',uk:''},a:{ru:'',uk:''},hidden:false})},
+  intensives:{title:'Интенсивы',one:'интенсив',list:true,img:'img',name:i=>(i.title||{}).ru,sub:i=>({active:'идёт набор',record:'продаём запись',finished:'завершён — скрыт с сайта'}[i.status]||'')+' · '+(i.price||'')+' €',
+    fields:[pair('title','Название'),pair('desc','Описание',true),{k:'lang',label:'Язык',type:'select',opts:[['de','Немецкий'],['en','Английский']]},{k:'price',label:'Цена, €',type:'number'},
+      {k:'status',label:'Статус',type:'select',opts:[['active','Идёт набор'],['record','Продаём запись'],['finished','Завершён (исчезает с сайта)']]},{k:'url',label:'Страница интенсива (адрес)',type:'text'},{k:'img',label:'Картинка',type:'image'}],
+    blank:()=>({id:'i'+Date.now(),title:{ru:'',uk:''},desc:{ru:'',uk:''},lang:'de',price:'',status:'active',url:'',img:'',hidden:false})},
+  results:{title:'Результаты',one:'историю',list:true,img:'img',name:r=>(r.name||{}).ru,sub:r=>(r.title||{}).ru,
+    fields:[pair('name','Имя'),{k:'img',label:'Фото',type:'image'},{k:'lang',label:'Язык',type:'select',opts:[['en','Английский'],['de','Немецкий']]},
+      pair('title','Заголовок (например «С нуля до A2 за полгода»)'),pair('who','Подпись (имя · язык)'),pair('before','Было',true),pair('after','Стало',true),pair('note','Записка: вся история (абзацы — пустой строкой)',true),{k:'video',label:'Видео-история (ссылка или загрузка)',type:'video'}],
+    blank:()=>({id:'s'+Date.now(),name:{ru:'',uk:''},img:'',lang:'en',title:{ru:'',uk:''},who:{ru:'',uk:''},before:{ru:'',uk:''},after:{ru:'',uk:''},note:{ru:'',uk:''},video:'',hidden:false})},
+  groups:{title:'Набор групп',one:'группу',list:true,name:g=>({en:'Английский',de:'Немецкий'}[g.lang]||'')+' · '+(g.level||''),sub:g=>(g.times||[]).map(t=>({morning:'утро',day:'день',evening:'вечер'}[t])).join(', '),
+    fields:[{k:'lang',label:'Язык',type:'select',opts:[['en','Английский'],['de','Немецкий']]},{k:'level',label:'Уровень (например A2)',type:'text'},{k:'times',label:'Время',type:'times'},pair('note','Примечание (необязательно)')],
+    blank:()=>({id:'g'+Date.now(),lang:'en',level:'',times:['evening'],note:{ru:'',uk:''},hidden:false})},
+  texts:{title:'Страницы сайта',custom:true},
+  texthistory:{title:'История текстов',custom:true,hide:true,arr:true},
+  prices:{title:'Цены',custom:true},
+  courses:{title:'Курсы',custom:true},
+  tests:{title:'Тесты',custom:true},
+  scoring:{title:'Настройки оценивания',custom:true,local:true},
+  contacts:{title:'Контакты',custom:true},
+  about:{title:'О школе',custom:true},
+  trash:{title:'Корзина',custom:true,arr:true},
+  notes:{title:'Уведомления',custom:true,local:true},
+  help:{title:'Помощь',custom:true,local:true},
+  settings:{title:'Настройки',custom:true,local:true}
+};
+const SOON=[];
+
+/* ---------------- data ---------------- */
+/* what went wrong with a request: no internet, Supabase not answering, or really no rights */
+function why(e){const m=String((e&&e.message)||e||''),st=e&&e.status;
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return 'offline';
+  if(st===0||/Failed to fetch|Load failed|NetworkError|FetchError|network|ERR_|access control checks|Fetch API cannot load/i.test(m))return 'net';
+  if(st>=500||/\b5\d\d\b|timeout|timed out|upstream|unavailable/i.test(m))return 'down';
+  if(st===401||st===403||/42501|JWT|permission|row-level|not allowed/i.test(m))return 'rights';
+  return 'other'}
+const NET={offline:'Нет интернета.',net:'Не удаётся связаться с сервером — похоже, пропал интернет.',down:'Сервер с данными сайта временно не отвечает.'};
+const isNet=k=>k in NET;
+function fail(e){const k=why(e);if(isNet(k))note('connection','Проблема со связью',NET[k],'conn-'+Math.floor(Date.now()/3e5));return isNet(k)?NET[k]+' Ваши изменения не потеряны.':(k==='rights'?'Нет прав на это действие. Напишите Карине.':(e&&e.message)||String(e))}
+const err=(error,status)=>{const e=new Error(error.message||String(error));e.status=status;e.code=error.code;return e};
+/* a request that was cut off (page reloaded, line dropped) must not end as an unexplained script error */
+addEventListener('unhandledrejection',e=>{const k=why(e.reason);if(isNet(k)){e.preventDefault();console.warn('network request failed',e.reason);note('connection','Проблема со связью',NET[k],'conn-'+Math.floor(Date.now()/3e5))}});
+let retryNet=null;   /* what to repeat once the connection is back */
+addEventListener('online',()=>{const f=retryNet;retryNet=null;if(f)f()});
+function netScreen(e,again){const k=why(e);retryNet=again;
+  app.innerHTML='<main><div class="card"><h2>'+(k==='down'?'Сервер временно не отвечает':'Нет соединения')+'</h2><p>'+esc(NET[k])+' Вы остаётесь в аккаунте, несохранённые изменения не потеряны. Когда связь вернётся, приложение продолжит само — или нажмите «Повторить».</p><p style="margin-top:16px"><button class="btn" id="retry">Повторить</button></p></div></main>';
+  $('#retry').addEventListener('click',()=>{retryNet=null;again()})}
+
+async function loadAll(){
+  try{BASE=await (await fetch('data/content.json',{cache:'no-cache'})).json()}catch(e){BASE={}}
+  BASE.trash=BASE.trash||[];
+  const {data,error,status}=await sb.from('content').select('key,data,updated_at');if(error)throw err(error,status);
+  DB={};STAMP={};(data||[]).forEach(r=>{DB[r.key]=r.data;STAMP[r.key]=r.updated_at});
+  C={};Object.keys(SECTIONS).forEach(k=>{if(SECTIONS[k].local)return;const b=BASE[k],d=DB[k];
+    if(Array.isArray(b)&&Array.isArray(d)){const byId={};b.forEach(x=>{if(x&&x.id)byId[x.id]=x});C[k]=clone(d.map(x=>x&&x.id&&byId[x.id]?Object.assign({},byId[x.id],x):x));return}
+    C[k]=clone(d!==undefined?(b&&typeof b==='object'&&!Array.isArray(b)&&d&&typeof d==='object'&&!Array.isArray(d)?Object.assign({},b,d):d):(b!==undefined?b:(SECTIONS[k].list||SECTIONS[k].arr?[]:{})))});
+}
+const mediaPaths=o=>{const out=new Set();JSON.stringify(o===undefined?null:o).replace(/https?:\/\/[^"]*?\/storage\/v1\/object\/public\/media\/([^"?#]+)/g,(m,q)=>{try{out.add(decodeURIComponent(q))}catch(e){out.add(q)}return m});return out};
+async function dropUnused(before){
+  const used=new Set([...mediaPaths(C),...mediaPaths(DB),...mediaPaths(BASE)]),gone=[...mediaPaths(before)].filter(q=>!used.has(q));
+  if(!gone.length)return 0;const {error}=await sb.storage.from('media').remove(gone);if(error){console.warn('cleanup',error);return 0}return gone.length}
+let TD=false;   /* the trash changed together with the open section: saved with it */
+const TRASH_DAYS=30,TRASH_MAX=100;
+function toTrash(k,item,name,sub){C.trash=C.trash||[];C.trash.unshift({tid:'x'+Date.now()+Math.random().toString(36).slice(2,6),k,sub:sub||'',name:name||'без названия',at:new Date().toISOString(),item:clone(item)});C.trash=C.trash.slice(0,TRASH_MAX);TD=true}
+const revert=()=>{if(dirty){C[dirty]=clone(DB[dirty]!==undefined?DB[dirty]:BASE[dirty]);}if(TD){C.trash=clone(DB.trash||[]);TD=false}};
+let STAMP={};   /* when each section was last saved, as read from the database: a newer one means another device saved meanwhile */
+/* two people edit «Страницы сайта» at once (owner and helper): before saving, what the other saved meanwhile is read and kept —
+   texts key by key (only the keys I changed are put on top of the other's version), history entries are joined. Nothing the other did is overwritten. */
+async function mergeRemote(k){
+  if(k!=='texts'&&k!=='texthistory'&&k!=='tests')return false;
+  const q=await sb.from('content').select('data,updated_at').eq('key',k);if(q.error)throw err(q.error,q.status);
+  const r=q.data&&q.data[0];if(!r||r.updated_at===STAMP[k])return false;
+  const rem=r.data;
+  if(k==='texts'){const base=DB.texts&&typeof DB.texts==='object'&&!Array.isArray(DB.texts)?DB.texts:{},mine=C.texts||{},out=clone(rem&&typeof rem==='object'&&!Array.isArray(rem)?rem:{});
+    new Set(Object.keys(base).concat(Object.keys(mine))).forEach(x=>{if(JSON.stringify(base[x]===undefined?null:base[x])===JSON.stringify(mine[x]===undefined?null:mine[x]))return;if(mine[x]===undefined)delete out[x];else out[x]=mine[x]});C.texts=out}
+  else if(k==='tests'){/* questions of each language and the scoring of each language are merged separately; hist entries are joined */
+    const J=x=>JSON.stringify(x===undefined?null:x),base=DB.tests||{},mine=C.tests||{},out=clone(rem&&typeof rem==='object'?rem:{});
+    ['en','de'].forEach(l=>{if(J(base[l])!==J(mine[l]))out[l]=mine[l]});
+    const bs=base.scoring||{},ms=mine.scoring||{},os=out.scoring=out.scoring||{};
+    ['en','de'].forEach(l=>{if(J(bs[l])!==J(ms[l])){if(ms[l]===undefined)delete os[l];else os[l]=ms[l]}});
+    const bh=bs.hist||{},mh=ms.hist||{},oh=os.hist=os.hist||{};
+    ['en','de'].forEach(l=>{const have=new Set((oh[l]||[]).concat(bh[l]||[]).map(e=>e.at));oh[l]=(mh[l]||[]).filter(e=>!have.has(e.at)).concat(oh[l]||[]).sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:0).slice(0,10)});
+    C.tests=out}
+  else{const R=Array.isArray(rem)?rem:[],B=Array.isArray(DB.texthistory)?DB.texthistory:[],id=e=>e.at+'|'+e.k,have=new Set(R.map(id).concat(B.map(id)));
+    C.texthistory=(C.texthistory||[]).filter(e=>!have.has(id(e))).concat(R).sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:0).slice(0,300)}
+  DB[k]=clone(rem);STAMP[k]=r.updated_at;return true}
+async function saveKey(k){
+  const q=await sb.from('content').select('updated_at').eq('key',k);if(q.error)throw err(q.error,q.status);
+  const now=q.data&&q.data[0]&&q.data[0].updated_at;
+  if(now&&STAMP[k]&&now!==STAMP[k]&&!await ask('Этот раздел недавно сохранили на другом устройстве. Сохранить вашу версию поверх?'))throw new Error('Сохранение отменено. Откройте раздел заново, чтобы увидеть свежую версию.');
+  const {data,error,status}=await sb.from('content').upsert({key:k,data:C[k]}).select('updated_at');if(error)throw err(error,status);
+  if(!data||!data.length)throw new Error('База не подтвердила сохранение, изменения НЕ сохранены. Попробуйте ещё раз или напишите Карине.');
+  STAMP[k]=data&&data[0]&&data[0].updated_at||STAMP[k];DB[k]=clone(C[k])}
+/* photos: long side at most 2400 px, JPEG quality 0.86 (no visible loss on the site); a phone photo of 4–8 MB becomes 0.3–0.8 MB.
+   A PNG with transparency stays PNG. If the result is not smaller, the original is kept. */
+const MAX_IMG=25e6,MAX_VID=50e6,MAX_AUD=20e6,IMG_T=/^image\/(jpeg|png|webp|gif|heic|heif)$/i,VID_T=/^video\/(mp4|quicktime|webm)$/i,AUD_T=/^audio\/(mpeg|mp3|mp4|x-m4a|m4a|aac|wav|x-wav|ogg|webm)$/i;
+async function shrink(file){
+  if(!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type)&&!/\.(heic|heif)$/i.test(file.name))return file;
+  const url=URL.createObjectURL(file);let im;
+  try{im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url})}
+  catch(e){URL.revokeObjectURL(url);if(/hei[cf]/i.test(file.type+file.name))throw new Error('Этот браузер не открывает фото HEIC. Сохраните фото как JPEG (в iPhone: Настройки → Камера → Форматы → «Наиболее совместимый») и загрузите снова.');return file}
+  const W=im.naturalWidth,H=im.naturalHeight,k=Math.min(1,2400/Math.max(W,H));
+  if(k===1&&file.size<700e3&&!/hei[cf]/i.test(file.type+file.name)){URL.revokeObjectURL(url);return file}
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const x=c.getContext('2d');
+  x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  let alpha=false;if(/png|webp/i.test(file.type)){const d=x.getImageData(0,0,c.width,c.height).data;for(let i=3;i<d.length;i+=4*37)if(d[i]<250){alpha=true;break}}
+  const type=alpha?'image/png':'image/jpeg';
+  if(!alpha){const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const y=t.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,t.width,t.height);y.drawImage(c,0,0);c.width=c.width;x.drawImage(t,0,0)}
+  const blob=await new Promise(ok=>c.toBlob(ok,type,.86));
+  if(!blob||(blob.size>=file.size&&k===1&&!/hei[cf]/i.test(file.type+file.name)))return file;
+  return new File([blob],file.name.replace(/\.[^.]+$/,'')+(alpha?'.png':'.jpg'),{type})
+}
+async function upload(file,folder){
+  if(IMG_T.test(file.type)||/\.(heic|heif)$/i.test(file.name)){if(file.size>MAX_IMG)throw new Error('Фото больше 25 МБ — выберите файл поменьше.');file=await shrink(file)}
+  else if(VID_T.test(file.type)){if(file.size>MAX_VID)throw new Error('Видео больше 50 МБ. Сожмите его или загрузите на YouTube и вставьте ссылку.')}
+  else if(AUD_T.test(file.type)||/\.(mp3|m4a|wav|ogg)$/i.test(file.name)){if(file.size>MAX_AUD)throw new Error('Аудио больше 20 МБ — сократите запись.')}
+  else throw new Error('Такой файл не подходит. Можно фото JPG, PNG, WebP, HEIC, видео MP4, MOV, WebM и аудио MP3, M4A, WAV, OGG.');
+  const ext=(file.type.split('/')[1]||file.name.split('.').pop()||'jpg').toLowerCase().replace('jpeg','jpg').replace('quicktime','mov').replace('mpeg','mp3').replace('x-m4a','m4a').replace('x-wav','wav').replace(/[^a-z0-9]/g,''),path=folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;
+  /* every upload gets a new name; kept in caches for 24 hours only, so a deleted file stops opening by its old address within a day (GDPR requests) */
+  const {error}=await sb.storage.from('media').upload(path,file,{cacheControl:'86400',upsert:false,contentType:file.type||undefined});if(error)throw error;
+  return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+}
+const src=s=>s?(/^https?:/.test(s)?s:s):'';
+
+/* ---------------- save bar ---------------- */
+const bar=document.getElementById('savebar'),st=document.getElementById('st');
+let editTick=0;   /* counts edits: the «Сохранено» message may only close the save bar if nothing was edited meanwhile */
+function markDirty(k){dirty=k;editTick++;bar.hidden=false;st.textContent='Есть несохранённые изменения'}
+function clean(){dirty=null;bar.hidden=true}
+document.getElementById('save').addEventListener('click',async()=>{if(!dirty)return;const b=document.getElementById('save');b.disabled=true;st.textContent='Сохраняю…';
+  try{const tk=editTick,k=dirty,before=DB[k]===undefined?null:clone(DB[k]);   /* a section never saved before has nothing to compare with */if(TD){await saveKey('trash');TD=false}if(k==='tests'&&scoreBad)throw new Error('Исправьте настройки оценивания: '+scoreBad);if(k==='tests'){await mergeRemote('tests');scoringHist()}if(k==='texts'){await mergeRemote('texts');const h=diffHistory();if(h.length){C.texthistory=h.concat(C.texthistory||[]).slice(0,300);await mergeRemote('texthistory');await saveKey('texthistory')}}await saveKey(k);if(k==='texts')REF();if(k==='tests'&&REF===scoringScreen)scoringScreen();st.textContent='Сохранено — уже на сайте';if(editTick===tk)dirty=null;   /* saved: leaving or reloading now must not ask «leave without saving?» */setTimeout(()=>{if(editTick===tk)clean()},1200);dropUnused(before)}catch(e){st.textContent='Не сохранилось. '+fail(e)+(isNet(why(e))?' Нажмите «Сохранить» ещё раз — или дождитесь связи, сохраню сама.':'');if(isNet(why(e)))retryNet=()=>{if(dirty)b.click()}}b.disabled=false});
+document.getElementById('undo').addEventListener('click',()=>{if(!dirty)return;const k=dirty;revert();clean();open(k)});
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+/* ---------------- screens ---------------- */
+function loginScreen(msg){navOff();
+  app.innerHTML='<div class="login card"><h1>Вход</h1><p style="color:var(--ink2);margin:0">Приложение Green Languages</p>'
+   +'<form id="lf"><label class="f"><span>Почта</span><input type="email" name="email" autocomplete="username" required></label>'
+   +'<label class="f"><span>Пароль</span><input type="password" name="pw" autocomplete="current-password" required></label>'
+   +'<p class="msg" id="lm"></p><button class="btn" type="submit" style="width:100%">Войти</button></form>'
+   +'<p style="margin-top:16px"><button class="link" id="forgot" type="button">Забыли пароль?</button></p></div>';
+  const lm=$('#lm');if(msg){lm.textContent=msg}
+  $('#lf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;lm.className='msg';lm.textContent='Вхожу…';
+    const {error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value});
+    if(error){lm.className='msg err';lm.textContent=/Invalid login/i.test(error.message)?'Неверная почта или пароль.':(isNet(why(error))?NET[why(error)]+' Попробуйте ещё раз, когда связь появится.':error.message)}});
+  $('#forgot').addEventListener('click',async()=>{const em=$('#lf').email.value.trim();if(!em){lm.className='msg err';lm.textContent='Сначала напишите почту.';return}
+    const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+    lm.className=error?'msg err':'msg';lm.textContent=error?error.message:'Письмо со ссылкой отправлено. Откройте его и задайте новый пароль.'});
+}
+function setPasswordScreen(){navOff();
+  app.innerHTML='<div class="login card"><h1>Новый пароль</h1><p style="color:var(--ink2);margin:0">Придумайте пароль, минимум 8 символов.</p>'
+   +'<form id="pf"><label class="f"><span>Пароль</span><input type="password" name="pw" autocomplete="new-password" minlength="8" required></label>'
+   +'<label class="f"><span>Ещё раз</span><input type="password" name="pw2" autocomplete="new-password" minlength="8" required></label><p class="msg" id="pm"></p><button class="btn" type="submit" style="width:100%">Сохранить пароль</button></form></div>';
+  $('#pf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,pm=$('#pm');
+    if(f.pw.value.length<8||f.pw.value!==f.pw2.value){pm.className='msg err';pm.textContent=f.pw.value.length<8?'Минимум 8 символов.':'Пароли не совпадают.';return}
+    const {error}=await sb.auth.updateUser({password:f.pw.value});if(error){pm.className='msg err';pm.textContent=error.message;return}
+    history.replaceState(null,'',location.pathname);home()});
+}
+let mfaOk=false;   /* the code was entered in this visit */
+async function home(){
+  clean();app.innerHTML='<main><p class="msg">Загружаю данные…</p></main>';
+  if(!mfaOk){try{const a=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(a.data&&a.data.nextLevel==='aal2'&&a.data.currentLevel!=='aal2')return mfaLoginScreen()}catch(e){if(isNet(why(e)))return netScreen(e,home)}}
+  try{await loadAll()}catch(e){if(isNet(why(e)))return netScreen(e,home);app.innerHTML='<main><div class="card"><h2>Нет доступа</h2><p>'+esc(fail(e))+'</p></div></main>';return}
+  const {data:adm,error:ae,status:as}=await sb.from('admins').select('email');
+  if(ae&&isNet(why(err(ae,as))))return netScreen(err(ae,as),home);
+  if(!adm||!adm.length){app.innerHTML='<main><div class="card"><h2>Нет прав на редактирование</h2><p>Эта почта не в списке администраторов. Напишите Карине.</p></div></main>';return}
+  const n=k=>Array.isArray(C[k])?C[k].filter(x=>!x.hidden).length:'';const tn=()=>((C.tests||{}).en||[]).length+' + '+((C.tests||{}).de||[]).length;
+  const empty=!Object.keys(DB).length,missing=Object.keys(SECTIONS).filter(k=>!SECTIONS[k].local&&k!=='trash'&&BASE[k]!==undefined&&DB[k]===undefined);
+  const recent=Object.keys(STAMP).filter(k=>SECTIONS[k]&&!SECTIONS[k].hide&&STAMP[k]).sort((a,b)=>STAMP[a]<STAMP[b]?1:-1).slice(0,3),when=t=>new Date(t).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  app.innerHTML='<main class="dash"><h1>Здравствуйте!</h1>'
+   +(empty?'<div class="banner"><b>База пока пустая.</b> Сайт показывает свои исходные данные. Нажмите, чтобы перенести их сюда и начать редактировать.<p style="margin:12px 0 0"><button class="btn" id="seed">Перенести данные сайта</button></p><p class="msg" id="sm"></p></div>':'')
+   +(!empty&&missing.length?'<p style="color:var(--ink2);font-size:14px;margin:12px 0 0">Новые разделы ('+missing.map(k=>SECTIONS[k].title).join(', ')+') пока показывают исходные данные сайта — после первого «Сохранить» они тоже будут в базе.</p>':'')
+   +'<div class="stats"><button class="stat" data-o="teachers"><b>'+n('teachers')+'</b><span>преподавателей</span></button><button class="stat" data-o="reviews"><b>'+n('reviews')+'</b><span>отзывов</span></button><button class="stat" data-o="tests"><b>'+(((C.tests||{}).en||[]).length+((C.tests||{}).de||[]).length)+'</b><span>вопросов в тестах</span></button></div>'
+   +'<div class="quick"><button class="chip" data-o="texts">'+ico('pencil')+'Изменить текст</button><button class="chip" id="qrev">'+ico('plus')+'Добавить отзыв</button><a class="chip" href="index.html" target="_blank" rel="noopener">'+ico('eye')+'Открыть сайт</a></div>'
+   +(recent.length?'<h3 class="grp">Последние сохранения</h3><div class="menu">'+recent.map(k=>'<button class="tile" data-o="'+k+'"><span class="ti">'+ico(k)+'</span><span class="tx"><b>'+esc(NAMES[k]||SECTIONS[k].title)+'</b><small>'+esc(when(STAMP[k]))+'</small></span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO.chev+'"/></svg></button>').join('')+'</div>':'')
+   +GROUPS.map(menu).join('')+'</main>';
+  navOn('home');bindRows();
+  app.querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>{cameFrom='home';go(b.dataset.o)}));
+  $('#qrev').addEventListener('click',()=>{cameFrom='home';editItem('reviews',-1)});
+  const sd=$('#seed');if(sd)sd.addEventListener('click',async()=>{sd.disabled=true;const sm=$('#sm');sm.textContent='Переношу…';
+    try{for(const k of Object.keys(SECTIONS)){if(BASE[k]!==undefined&&!SECTIONS[k].local&&k!=='trash'){C[k]=clone(BASE[k]);await saveKey(k)}}sm.textContent='Готово';setTimeout(home,600)}catch(e){sm.className='msg err';sm.textContent=e.message||e;sd.disabled=false}});
+}
+function head(k,extra){const g=cameFrom!=='home'&&GROUPS.find(x=>x.id===cameFrom);return '<div class="bar"><button class="btn ghost sm" id="back">← '+(g?g.title:'Главная')+'</button><h2>'+esc(NAMES[k]||SECTIONS[k].title)+'</h2>'+(extra||'')+'</div>'}
+/* a search box for long lists (76 reviews, 50 questions): hides the rows that do not contain the words */
+function bindFind(){const f=app.querySelector('.find');if(!f)return;f.addEventListener('input',()=>{const q=f.value.trim().toLowerCase();app.querySelectorAll('.list .row').forEach(r=>{r.style.display=!q||r.textContent.toLowerCase().includes(q)?'':'none'})})}
+function bindBack(){$('#back').addEventListener('click',async()=>{if(dirty&&!await ask('Есть несохранённые изменения. Выйти без сохранения?'))return;if(dirty){revert();clean()}if(cameFrom!=='home'&&GROUPS.some(g=>g.id===cameFrom))hubScreen(cameFrom);else home()})}
+function open(k){const gg=groupOf(k);navOn(cameFrom!=='home'?cameFrom:(gg||'home'));const s=SECTIONS[k];if(s.list)listScreen(k);else({scoring:scoringScreen,texts:pagesScreen,prices:pricesScreen,contacts:contactsScreen,about:aboutScreen,courses:coursesScreen,tests:testsScreen,settings:settingsScreen,trash:trashScreen,notes:notesScreen,help:helpScreen})[k]()}
+
+/* ---------------- «Страницы сайта»: тексты страниц по ключам, предпросмотр до сохранения, скрытие необязательных разделов ----------------
+   Строка texts: { "<ключ>": {ru, uk}, "~hide.<страница>.<раздел>": {hide:true} }. Список страниц, разделов и текстов по умолчанию — data/pages.json
+   (его строит tools/build_manifest.py из самих страниц). Только простой текст: ни HTML, ни ссылок, ни стилей. Пустой текст = как на странице. */
+let PG=null;
+const PRICE_TOKENS=()=>[['en.ind','Англ.: индивидуально'],['en.pair','Англ.: пара'],['en.group','Англ.: группа'],['en.club','Англ.: клуб'],['en.exam','Англ.: экзамен'],
+  ['de.ind','Нем.: индивидуально'],['de.pair','Нем.: пара'],['de.group','Нем.: группа'],['de.club','Нем.: клуб'],['de.exam','Нем.: экзамен']]
+  .concat((C.intensives||[]).filter(i=>i&&i.id).map(i=>['intensive.'+i.id,'Интенсив: '+((i.title||{}).ru||i.id).slice(0,30)]));
+const TX=()=>C.texts=(C.texts&&typeof C.texts==='object'&&!Array.isArray(C.texts))?C.texts:{};
+const allSecs=()=>[{id:'common',title:'Общее на всех страницах (форма записи, окно оплаты)',common:true,sections:[{id:'common',title:'Подписи, которые одинаковы на всех страницах',hide:false,texts:PG.common}]}].concat(PG.pages);
+const snip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s};
+const changed=d=>{const o=TX()[d.k];return !!o&&((o.ru!==undefined&&o.ru!==d.ru)||(o.uk!==undefined&&o.uk!==d.uk))};
+function setText(d,l,v){const T=TX();let o=T[d.k]||{ru:d.ru,uk:d.uk};o[l]=v.slice(0,2000);if(o.ru===d.ru&&o.uk===d.uk)delete T[d.k];else T[d.k]=o;markDirty('texts')}
+async function pagesScreen(){
+  if(!PG){try{PG=await (await fetch('data/pages.json',{cache:'no-cache'})).json()}catch(e){app.innerHTML='<main>'+head('texts')+'<div class="card"><p>Не удалось загрузить список страниц. Проверьте интернет и попробуйте ещё раз.</p></div></main>';bindBack();return}}
+  REF=()=>pagesScreen();const P=allSecs(),T=TX(),nch=p=>p.sections.reduce((a,s)=>a+s.texts.filter(changed).length,0)+Object.keys(T).filter(k=>(k.startsWith('~hide.'+p.id+'.')&&T[k].hide)||k.startsWith('~img.'+p.id+'.')||k==='~faq.'+p.id).length;
+  app.innerHTML='<main>'+head('texts','<button class="btn ghost" id="hist">История изменений</button>')+'<p class="hint">Здесь меняются тексты, фото и вопросы страниц сайта. Выберите страницу, затем раздел. Перед «Сохранить» можно посмотреть, как это выглядит на сайте. Цены из раздела «Цены» подставляются сами. Ссылки, меню и юридические тексты здесь не меняются.</p>'
+   +'<input type="search" class="find" id="pfind" placeholder="Найти текст на любой странице" aria-label="Найти текст" style="width:100%;box-sizing:border-box;padding:12px 16px;border:0;border-radius:14px;box-shadow:var(--press);margin:0 0 12px;font:inherit"><div class="list" id="plist">'
+   +P.map(p=>'<div class="row" data-p="'+p.id+'" role="button" tabindex="0"><span></span><div class="t"><b><span class="tt">'+esc(p.title)+'</span>'+(nch(p)?'<span class="badge">изменено: '+nch(p)+'</span>':'')+'</b><small>'+p.sections.length+' разд. · '+p.sections.reduce((a,s)=>a+s.texts.length,0)+' текстов</small></div></div>').join('')+'</div></main>';
+  bindBack();$('#hist').addEventListener('click',()=>histDlg(null));
+  const open1=e=>{const r=e.target.closest('[data-p]');if(r)pageScreen(r.dataset.p);const s=e.target.closest('[data-s]');if(s)textsScreen(s.dataset.pp,s.dataset.s)};
+  $('#plist').addEventListener('click',open1);$('#plist').addEventListener('keydown',e=>{if(e.key==='Enter')open1(e)});
+  $('#pfind').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase(),box=$('#plist');
+    if(!q){pagesScreen();return}
+    const hits=[];P.forEach(p=>p.sections.forEach(s=>s.texts.forEach(d=>{const o=T[d.k]||{};if([d.ru,d.uk,o.ru,o.uk].some(x=>x&&String(x).toLowerCase().includes(q)))hits.push([p,s,d,o])})));
+    box.innerHTML=hits.slice(0,40).map(([p,s,d,o])=>'<div class="row" data-pp="'+p.id+'" data-s="'+s.id+'" role="button" tabindex="0"><span></span><div class="t"><b><span class="tt">'+esc(snip(o.ru||d.ru,70))+'</span></b><small>'+esc(p.title+' · '+s.title)+'</small></div></div>').join('')||'<p class="msg">Ничего не найдено.</p>'})}
+function upHead(title,extra,upId){return '<div class="bar"><button class="btn ghost sm" id="up">← Назад</button><h2>'+esc(title)+'</h2>'+(extra||'')+'</div>'}
+let REF=()=>{};   /* redraws the screen that is open (after «Вернуть эту версию») */
+const RICH_HINT='Можно: **жирный**, [текст ссылки](адрес), перенос строки. Адрес: https://…, mailto:…, tel:…, страница сайта (имя.html) или #якорь. Другое работать не будет.';
+const okHref=u=>/^(https?:\/\/|mailto:|tel:)/i.test(u)||/^[a-z0-9][a-z0-9-]*\.html(#[\w-]*)?$/i.test(u)||/^#[\w-]+$/.test(u);
+const badLinks=v=>{const o=[];String(v).replace(/\]\(([^)\s]*)\)/g,(m,u)=>{if(!okHref(u))o.push(u)});return o};
+/* the key → what it is, for the history */
+const keyInfo=k=>{if(k.startsWith('~img.')){let r=null;PG.pages.forEach(p=>p.sections.forEach(s=>(s.imgs||[]).forEach(i=>{if('~img.'+i.k===k)r={t:'Фото: '+(i.alt||''),p:p.title}})));return r||{t:'Фото',p:''}}
+  if(k.startsWith('~faq.')){const p=PG.pages.find(x=>x.id===k.slice(5));return {t:'Вопросы и ответы',p:p?p.title:''}}
+  let r=null;allSecs().forEach(p=>p.sections.forEach(s=>s.texts.forEach(d=>{if(d.k===k)r={t:snip(d.ru,60),p:p.title+' · '+s.title}})));return r||{t:k,p:''}};
+function diffHistory(){const o=DB.texts&&typeof DB.texts==='object'?DB.texts:{},n=TX(),out=[],at=new Date().toISOString();
+  new Set(Object.keys(o).concat(Object.keys(n))).forEach(k=>{if(k.startsWith('~hide.'))return;const a=JSON.stringify(o[k]===undefined?null:o[k]),b=JSON.stringify(n[k]===undefined?null:n[k]);if(a!==b)out.push({at,k,prev:o[k]===undefined?null:o[k]})});return out}
+function histDlg(only){
+  const L=(C.texthistory||[]).filter(e=>!only||e.k===only).slice(0,60),fmt=a=>new Date(a).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  dlg.innerHTML='<h3>'+(only?'Прежние версии':'История изменений')+'</h3><p class="hint" style="margin:0 0 12px">Здесь то, что было до каждого сохранения. «Вернуть» кладёт старую версию обратно, потом нажмите «Сохранить».</p>'
+   +(L.length?'<div class="list">'+L.map((e,i)=>{const inf=keyInfo(e.k),pv=e.prev,what=pv===null?'как было на странице':e.k.startsWith('~img.')?'прежнее фото':e.k.startsWith('~faq.')?'список: '+(pv||[]).length+' вопросов':snip(pv.ru,80)+(pv.uk?' / '+snip(pv.uk,60):'');
+      return '<div class="row" data-i="'+i+'"><span></span><div class="t"><b><span class="tt">'+esc(inf.t)+'</span></b><small>'+esc(fmt(e.at)+' · '+inf.p)+'</small><small>Было: '+esc(what)+'</small></div><div class="acts"><button class="btn ghost sm" data-a="back">Вернуть</button></div></div>'}).join('')+'</div>':'<p class="msg">Пока ничего не менялось (история пишется при каждом «Сохранить»).</p>')
+   +'<div class="foot"><button class="btn" id="hx">Закрыть</button></div>';
+  dlg.querySelector('#hx').addEventListener('click',()=>dlg.close());
+  dlg.querySelectorAll('[data-a=back]').forEach(b=>b.addEventListener('click',()=>{const e=L[+b.closest('.row').dataset.i],T=TX();if(e.prev===null)delete T[e.k];else T[e.k]=clone(e.prev);markDirty('texts');dlg.close();REF()}));
+  dlg.showModal()}
+/* choose the area of a photo: a frame of the right proportions is moved and resized; the part inside the frame is what the page shows */
+function cropDlg(file,ratio){return new Promise(async res=>{
+  const url=URL.createObjectURL(file);let done=false;const fin=v=>{if(done)return;done=true;URL.revokeObjectURL(url);if(dlg.open)dlg.close();res(v)};
+  dlg.innerHTML='<h3>Выберите область фото</h3><p class="hint" style="margin:0 0 12px">Двигайте рамку, ползунок меняет её размер. На странице будет видно то, что внутри рамки.</p>'
+   +'<div id="cst" style="position:relative;overflow:hidden;touch-action:none;border-radius:12px;background:#222;width:fit-content;max-width:100%;margin:0 auto"><img id="csi" alt="" style="display:block;max-width:100%;max-height:50dvh;user-select:none;-webkit-user-drag:none"><div id="csf" style="position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move;box-sizing:border-box"></div></div>'
+   +'<label class="f"><span>Размер рамки</span><input type="range" id="csz" min="25" max="100" value="100" aria-label="Размер рамки"></label><p class="msg err" id="cse"></p><div class="foot"><button class="btn ghost" id="cso" type="button">Отмена</button><button class="btn" id="csk" type="button">Применить</button></div>';
+  const im=dlg.querySelector('#csi'),fr=dlg.querySelector('#csf'),z=dlg.querySelector('#csz');
+  dlg.addEventListener('close',()=>fin(null),{once:true});dlg.showModal();
+  await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=url});
+  if(!im.naturalWidth){fin(null);say('Этот браузер не открывает такое фото. Сохраните его как JPEG и попробуйте ещё раз.');return}
+  const W=im.clientWidth,H=im.clientHeight,r=ratio>0.2&&ratio<5?ratio:1,maxW=Math.min(W,H*r);let x=0,y=0,w=maxW,h=w/r;
+  const put=()=>{w=maxW*(+z.value)/100;h=w/r;x=Math.max(0,Math.min(W-w,x));y=Math.max(0,Math.min(H-h,y));Object.assign(fr.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})};
+  x=(W-maxW)/2;y=(H-maxW/r)/2;put();z.addEventListener('input',()=>{const cx=x+w/2,cy=y+h/2;w=maxW*(+z.value)/100;h=w/r;x=cx-w/2;y=cy-h/2;put()});
+  let drag=null;fr.addEventListener('pointerdown',e=>{drag={px:e.clientX,py:e.clientY,x,y};fr.setPointerCapture(e.pointerId);e.preventDefault()});
+  fr.addEventListener('pointermove',e=>{if(!drag)return;x=drag.x+e.clientX-drag.px;y=drag.y+e.clientY-drag.py;put()});fr.addEventListener('pointerup',()=>{drag=null});
+  dlg.querySelector('#cso').addEventListener('click',()=>fin(null));
+  dlg.querySelector('#csk').addEventListener('click',()=>{const k=im.naturalWidth/W,ow=Math.max(1,Math.min(1600,Math.round(w*k))),oh=Math.max(1,Math.round(ow/r)),c=document.createElement('canvas');c.width=ow;c.height=oh;
+    c.getContext('2d').drawImage(im,x*k,y*k,w*k,h*k,0,0,ow,oh);c.toBlob(b=>{if(!b){dlg.querySelector('#cse').textContent='Не удалось обрезать фото.';return}fin(new File([b],'crop.jpg',{type:'image/jpeg'}))},'image/jpeg',.88)})})}
+async function pickPhoto(file,im,card){const m=card.querySelector('.stt');
+  try{const f=await cropDlg(file,im.ratio||1);if(!f)return;m.textContent='Загружаю…';const url=await upload(f,'pages');TX()['~img.'+im.k]={src:url};markDirty('texts');REF()}
+  catch(e){m.textContent='';say(fail(e))}}
+function pageScreen(pid){
+  REF=()=>pageScreen(pid);
+  const p=allSecs().find(x=>x.id===pid),T=TX();
+  app.innerHTML='<main>'+upHead(p.title,p.common?'':'<button class="btn ghost" id="pv">Как выглядит на сайте</button>')
+   +'<div class="list">'+p.sections.map(s=>{const off=(T['~hide.'+pid+'.'+s.id]||{}).hide===true,n=s.texts.filter(changed).length+(s.imgs||[]).filter(i=>T['~img.'+i.k]).length+(s.faq&&Array.isArray(T['~faq.'+s.faq])?1:0);
+     return '<div class="row'+(off?' off':'')+'" data-sid="'+esc(s.id)+'"><span></span><div class="t"><b><span class="tt">'+esc(s.title)+'</span>'+(off?'<span class="badge">скрыт</span>':'')+(n?'<span class="badge">изменено: '+n+'</span>':'')+'</b><small>'+s.texts.length+' текстов'+((s.imgs||[]).length?' · '+s.imgs.length+' фото':'')+(s.hide?'':' · раздел обязательный')+'</small></div>'
+      +'<div class="acts">'+(s.texts.length||(s.imgs||[]).length?'<button class="btn ghost sm" data-a="edit">Изменить тексты'+((s.imgs||[]).length?' и фото':'')+'</button>':'')+(s.faq?'<button class="btn ghost sm" data-a="faq">Вопросы и ответы</button>':'')+(s.hide?'<button class="btn ghost sm" data-a="hide">'+(off?'Показать на сайте':'Скрыть на сайте')+'</button>':'')+'</div></div>'}).join('')+'</div></main>';
+  $('#up').addEventListener('click',pagesScreen);
+  if($('#pv'))$('#pv').addEventListener('click',()=>previewDlg(p,null));
+  app.querySelectorAll('.row').forEach(r=>r.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const sid=r.dataset.sid;
+    if(b.dataset.a==='edit')return textsScreen(pid,sid);
+    if(b.dataset.a==='faq')return faqScreen(pid);
+    const k='~hide.'+pid+'.'+sid;if((T[k]||{}).hide)delete T[k];else T[k]={hide:true};markDirty('texts');pageScreen(pid)}));
+}
+function textsScreen(pid,sid){
+  REF=()=>textsScreen(pid,sid);
+  const p=allSecs().find(x=>x.id===pid),s=p.sections.find(x=>x.id===sid),T=TX(),tok=PRICE_TOKENS(),imgs=s.imgs||[];
+  app.innerHTML='<main>'+upHead(s.title,p.common?'':'<button class="btn ghost" id="pv">Как выглядит на сайте</button>')+'<p class="hint">'+esc(p.title)+'. Пустое поле УКР: на украинской версии покажется русский текст. «Вернуть как было» возвращает текст страницы.</p>'
+   +imgs.map((im,i)=>{const o=T['~img.'+im.k];return '<div class="card" data-im="'+i+'" style="padding:16px;margin-bottom:12px"><div style="display:flex;gap:12px;align-items:center"><img src="'+esc(o?o.src:im.src)+'" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:12px;background:var(--hi);flex:none"><div style="min-width:0"><b>Фото: '+esc(im.alt||'без подписи')+'</b>'+(o?' <span class="badge">заменено</span>':'')+'<small style="display:block;color:var(--ink2)">Вы выберете область под форму этого места на странице.</small></div></div>'
+      +'<div class="acts" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center"><label class="btn ghost sm" style="cursor:pointer">'+ico('upload')+'Заменить фото<input type="file" accept="image/*" hidden></label><button class="btn ghost sm" data-a="imlib">'+ico('photos')+'Из загруженных</button>'+(o?'<button class="btn ghost sm" data-a="imreset">Вернуть как было</button><button class="btn ghost sm" data-a="hist" data-k="~img.'+esc(im.k)+'">История</button>':'')+'<span class="stt" role="status" style="color:var(--ink2);font-size:14px"></span></div></div>'}).join('')
+   +'<div class="list" id="tl">'
+   +s.texts.map((d,i)=>{const o=T[d.k]||{},ru=o.ru!==undefined?o.ru:d.ru,uk=o.uk!==undefined?o.uk:d.uk,long=d.rich||ru.length>70||uk.length>70||/\n/.test(ru);
+     const tag=l=>long?'<textarea data-l="'+l+'" style="min-height:72px" maxlength="2000">'+esc(l==='ru'?ru:uk)+'</textarea>':'<input type="text" data-l="'+l+'" maxlength="2000" value="'+esc(l==='ru'?ru:uk)+'">';
+     const hasH=(C.texthistory||[]).some(e=>e.k===d.k);
+     return '<div class="card" data-i="'+i+'" style="padding:16px;margin-bottom:12px"><div class="pair"><label><i>РУС</i>'+tag('ru')+'</label><label><i>УКР</i>'+tag('uk')+'</label></div>'+(d.rich?'<p class="hint" style="margin:8px 0 0">'+esc(RICH_HINT)+'</p><p class="msg err" data-bad></p>':'')
+      +'<div class="acts" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center"><span class="badge" data-ch'+(changed(d)?'':' hidden')+'>изменено</span><button class="btn ghost sm" data-a="reset"'+(changed(d)?'':' hidden')+'>Вернуть как было</button>'+(hasH?'<button class="btn ghost sm" data-a="hist" data-k="'+esc(d.k)+'">История</button>':'')
+      +'<select data-a="price" aria-label="Вставить цену" style="width:auto;min-height:36px;padding:6px 10px"><option value="">+ цена из «Цен»</option>'+tok.map(t=>'<option value="'+esc(t[0])+'">'+esc(t[1])+'</option>').join('')+'</select></div></div>'}).join('')+'</div></main>';
+  $('#up').addEventListener('click',()=>pageScreen(pid));
+  if($('#pv'))$('#pv').addEventListener('click',()=>previewDlg(p,(s.texts[0]&&s.texts[0].k)||(imgs[0]&&('~img.'+imgs[0].k))));
+  const sync=card=>{const d=s.texts[+card.dataset.i],ch=changed(d);card.querySelector('[data-ch]').hidden=!ch;card.querySelector('[data-a=reset]').hidden=!ch;
+    const b=card.querySelector('[data-bad]');if(b){const bad=badLinks((card.querySelector('[data-l=ru]').value)+' '+(card.querySelector('[data-l=uk]').value));b.textContent=bad.length?'Ссылка не будет работать: '+bad.join(', '):''}};
+  app.querySelectorAll('#tl .card').forEach(sync);
+  $('#tl').addEventListener('input',e=>{const l=e.target.dataset.l,card=e.target.closest('.card');if(!l)return;setText(s.texts[+card.dataset.i],l,e.target.value);sync(card)});
+  $('#tl').addEventListener('change',e=>{if(e.target.dataset.a!=='price'||!e.target.value)return;const card=e.target.closest('.card'),d=s.texts[+card.dataset.i],f=card.querySelector('[data-l=ru]');
+    const a=f.selectionStart==null?f.value.length:f.selectionStart,ins='{цена:'+e.target.value+'}'+(a===0&&f.value?' ':'');f.value=f.value.slice(0,a)+ins+f.value.slice(a);e.target.value='';setText(d,'ru',f.value);
+    const u=card.querySelector('[data-l=uk]');if(u&&!/\{цена:/.test(u.value)){u.value=u.value+(u.value?' ':'')+ins;setText(d,'uk',u.value)}sync(card)});
+  app.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+    if(b.dataset.a==='reset'){const card=b.closest('.card'),d=s.texts[+card.dataset.i];delete TX()[d.k];markDirty('texts');textsScreen(pid,sid)}
+    if(b.dataset.a==='imreset'){delete TX()['~img.'+imgs[+b.closest('[data-im]').dataset.im].k];markDirty('texts');textsScreen(pid,sid)}
+    if(b.dataset.a==='hist')histDlg(b.dataset.k);
+    if(b.dataset.a==='imlib'){const im=imgs[+b.closest('[data-im]').dataset.im];libDlg((TX()['~img.'+im.k]||{}).src||im.src,[],'pages').then(u=>{if(u==null)return;if(!/^https:/.test(u)){delete TX()['~img.'+im.k]}else TX()['~img.'+im.k]={src:u};markDirty('texts');textsScreen(pid,sid)})}});
+  app.querySelectorAll('[data-im] input[type=file]').forEach(inp=>inp.addEventListener('change',()=>{const f=inp.files&&inp.files[0],card=inp.closest('[data-im]');inp.value='';if(f)pickPhoto(f,imgs[+card.dataset.im],card)}));
+}
+/* questions and answers of a language / club / exam / intensive page: a list kept in the texts row («~faq.<page>»); the first change copies the page's own list */
+function faqScreen(pid){
+  REF=()=>faqScreen(pid);
+  const p=PG.pages.find(x=>x.id===pid),T=TX(),key='~faq.'+pid,cur=()=>Array.isArray(T[key])?T[key]:p.faq,own=()=>Array.isArray(T[key])?T[key]:(T[key]=clone(p.faq)),L=cur();
+  app.innerHTML='<main>'+upHead('Вопросы: '+p.title,'<button class="btn" id="fadd">+ Добавить вопрос</button>')+'<p class="hint">Вопросы этой страницы. Главная страница берёт вопросы из раздела «Вопросы» на главном экране приложения.'+(Array.isArray(T[key])?' Список изменён.':'')+'</p><div class="list">'
+   +L.map((x,i)=>'<div class="row'+(x.hidden?' off':'')+'" data-i="'+i+'"><span></span><div class="t"><b><span class="tt">'+esc((x.q||{}).ru||'Без названия')+'</span>'+(x.hidden?'<span class="badge">скрыт</span>':'')+'</b><small>'+esc(snip((x.a||{}).ru,90))+'</small></div><div class="acts"><button class="btn ghost sm" data-a="edit">Изменить</button><button class="btn ghost sm" data-a="hide">'+(x.hidden?'Показать':'Скрыть')+'</button><button class="btn ghost sm" data-a="up" aria-label="Выше">↑</button><button class="btn ghost sm" data-a="down" aria-label="Ниже">↓</button><button class="btn bad sm" data-a="del">Удалить</button></div></div>').join('')+'</div>'
+   +(Array.isArray(T[key])?'<p style="margin-top:16px"><button class="btn ghost" id="frs">Вернуть список как на странице</button></p>':'')+'</main>';
+  $('#up').addEventListener('click',()=>pageScreen(pid));$('#fadd').addEventListener('click',()=>faqEdit(pid,-1));
+  const rs=$('#frs');if(rs)rs.addEventListener('click',async()=>{if(!await ask('Вернуть вопросы, которые написаны на странице? Ваши правки списка пропадут (в «Истории» их можно найти).'))return;delete T[key];markDirty('texts');faqScreen(pid)});
+  app.querySelectorAll('.row').forEach(r=>r.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+r.dataset.i,a=b.dataset.a;if(a==='edit')return faqEdit(pid,i);
+    const A=own();if(a==='hide')A[i].hidden=!A[i].hidden;if(a==='up'&&i>0)[A[i-1],A[i]]=[A[i],A[i-1]];if(a==='down'&&i<A.length-1)[A[i+1],A[i]]=[A[i],A[i+1]];
+    if(a==='del'){if(!await ask('Удалить вопрос «'+snip((A[i].q||{}).ru,60)+'»? Он пропадёт со страницы (вернуть можно из «Истории» или кнопкой возврата списка).'))return;A.splice(i,1)}
+    markDirty('texts');faqScreen(pid)}));
+}
+function faqEdit(pid,i){
+  const p=PG.pages.find(x=>x.id===pid),T=TX(),key='~faq.'+pid,cur=Array.isArray(T[key])?T[key]:p.faq,x=i<0?{q:{ru:'',uk:''},a:{ru:'',uk:''},hidden:false}:clone(cur[i]);
+  dlg.innerHTML='<h3>'+(i<0?'Новый вопрос':'Вопрос')+'</h3><div class="f"><span>Вопрос</span><div class="pair"><label><i>РУС</i><input type="text" id="fqr" maxlength="300" value="'+esc(x.q.ru)+'"></label><label><i>УКР</i><input type="text" id="fqu" maxlength="300" value="'+esc(x.q.uk)+'"></label></div></div>'
+   +'<div class="f"><span>Ответ</span><div class="pair"><label><i>РУС</i><textarea id="far" maxlength="2000">'+esc(x.a.ru)+'</textarea></label><label><i>УКР</i><textarea id="fau" maxlength="2000">'+esc(x.a.uk)+'</textarea></label></div></div><p class="hint" style="margin:8px 0 0">'+esc(RICH_HINT)+'</p><p class="msg err" id="fe"></p>'
+   +'<div class="foot"><button class="btn ghost" id="fc" type="button">Отмена</button><button class="btn" id="fo" type="button">Готово</button></div>';
+  dlg.querySelector('#fc').addEventListener('click',()=>dlg.close());
+  dlg.querySelector('#fo').addEventListener('click',()=>{const g=id=>dlg.querySelector(id).value.trim(),q={ru:g('#fqr'),uk:g('#fqu')},a={ru:g('#far'),uk:g('#fau')},bad=badLinks(a.ru+' '+a.uk);
+    if(!q.ru||!a.ru){dlg.querySelector('#fe').textContent='Заполните вопрос и ответ на русском.';return}if(bad.length){dlg.querySelector('#fe').textContent='Ссылка не будет работать: '+bad.join(', ');return}
+    const A=Array.isArray(T[key])?T[key]:(T[key]=clone(p.faq));const it={q,a,hidden:x.hidden||false};if(i<0)A.push(it);else A[i]=it;markDirty('texts');dlg.close();faqScreen(pid)});
+  dlg.showModal();
+}
+/* what the real page looks like with the typed texts (not yet saved): the page itself, shown in a frame, receives them by message */
+function previewDlg(p,focus){
+  dlg.innerHTML='<h3>Как это выглядит на сайте</h3><p class="hint" style="margin:0 0 12px">Это настоящая страница с вашими несохранёнными правками. Пока вы не нажали «Сохранить», на сайте ничего не изменилось.</p>'
+   +'<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn ghost sm" data-pl="ru">РУС</button><button class="btn ghost sm" data-pl="uk">УКР</button></div>'
+   +'<iframe id="pvf" title="Предпросмотр страницы" src="'+esc(p.file)+'" style="width:100%;height:60dvh;border:0;border-radius:16px;background:#fff"></iframe><div class="foot"><button class="btn" id="pvx">Закрыть</button></div>';
+  const f=dlg.querySelector('#pvf'),send=()=>{try{f.contentWindow.postMessage({glPreview:clone(TX()),focus:focus||''},location.origin)}catch(e){}},timers=[];
+  f.addEventListener('load',()=>{send();[1200,3000].forEach(t=>timers.push(setTimeout(send,t)))});
+  dlg.querySelectorAll('[data-pl]').forEach(b=>b.addEventListener('click',()=>{try{f.contentDocument.documentElement.setAttribute('data-lang',b.dataset.pl)}catch(e){}}));
+  dlg.querySelector('#pvx').addEventListener('click',()=>dlg.close());dlg.addEventListener('close',()=>timers.forEach(clearTimeout),{once:true});dlg.showModal();
+}
+
+/* ---------------- «Настройки оценивания»: как результат теста превращается в уровень (отдельно для английского и немецкого) ----------------
+   Хранится в строке tests: tests.scoring.en / .de (настройки), tests.scoring.hist.en / .de (прежние); у вопросов поля type, level, points.
+   Пока Даяна ничего не сохранила, действует первоначальная шкала. Расчёт один и тот же на сайте и здесь: js/gl-scoring.js. */
+let scoreLang='en',scoreBad='',scoreQOpen=false,scoreStep=1;
+/* which inputs to paint red: numbers out of range, a boundary not above the previous one, all weights zero */
+const badFields=o=>{const out=new Set(),b=o.bounds,L=['A2','B1','B2','C1'],n=v=>v===''||v==null?NaN:+v;L.forEach((k,i)=>{const v=n(b[k]);if(!isFinite(v)||v<1||v>99)out.add('b'+k);else if(i&&isFinite(n(b[L[i-1]]))&&v<=n(b[L[i-1]])){out.add('b'+k);out.add('b'+L[i-1])}});const p=n(o.pass);if(!isFinite(p)||p<1||p>100)out.add('pass');GLScore.TYPES.forEach(t=>{const w=n(o.weights[t]);if(!isFinite(w)||w<0||w>5)out.add('w'+t)});if(o.method==='points'&&GLScore.TYPES.every(t=>!(n(o.weights[t])>0)))GLScore.TYPES.forEach(t=>out.add('w'+t));return out};
+const TYPE_RU={grammar:'Грамматика',vocab:'Лексика',listening:'Аудирование',reading:'Чтение'};
+const METHODS=[['percent','По проценту верных ответов','Считаем, сколько процентов вопросов человек ответил верно, и сравниваем с границами ниже. Так тест работает сейчас.'],
+  ['points','По баллам','У каждого вопроса свои баллы, у каждого типа заданий свой вес. Уровень зависит от доли набранных баллов. Удобно, если сложные вопросы должны «стоить» больше.'],
+  ['levels','По результатам отдельных уровней','Каждый вопрос относится к уровню от A1 до C1. Уровень человека — самый высокий, где он верно ответил на нужную долю вопросов этого уровня, а все уровни ниже тоже пройдены.']];
+const scoreOf=(T,l)=>(T.scoring&&T.scoring[l])||null;
+const lvText=(S,n)=>{const o=GLScore.settings(S),b=o.bounds;return 'A1 — до '+b.A2+'%, A2 — '+b.A2+'–'+(b.B1-1)+'%, B1 — '+b.B1+'–'+(b.B2-1)+'%, B2 — '+b.B2+'–'+(b.C1-1)+'%, C1 — от '+b.C1+'%'};
+function scoringScreen(){
+  REF=scoringScreen;
+  const T=C.tests;T.en=T.en||[];T.de=T.de||[];const l=scoreLang,Q=T[l],cur=scoreOf(T,l),W=GLScore.settings(cur),saved=scoreOf(DB.tests||{},l),hist=((T.scoring||{}).hist||{})[l]||[];
+  scoreBad=GLScore.validate(cur);const BF=cur?badFields(GLScore.settings(cur)):new Set();
+  const ch=(path,v)=>{T.scoring=T.scoring||{};const o=clone(GLScore.settings(T.scoring[l]));path(o,v);T.scoring[l]=o;scoreBad=GLScore.validate(o);markDirty('tests')};
+  const info=Q.map((q,i)=>GLScore.qInfo(q,i,Q.length));
+  const examples=()=>{const n=Q.length,mk=f=>Q.map((q,i)=>f(i,info[i])?q.correctIndex:(q.correctIndex+1)%4),h=Math.max(1,Math.round(n/2)),
+    L=(a,b)=>(i,f)=>GLScore.LV.indexOf(f.level)>=GLScore.LV.indexOf(a)&&GLScore.LV.indexOf(f.level)<=GLScore.LV.indexOf(b);
+    return [['Все ответы верные',mk(()=>true)],['Верны только вопросы A1–A2',mk(L('A1','A2'))],['Верны вопросы A1–B1',mk(L('A1','B1'))],['Верны вопросы A1–B2',mk(L('A1','B2'))],['Верна половина вопросов подряд, с начала',mk(i=>i<h)],['Верен каждый второй вопрос',mk(i=>i%2===0)],['Верны только сложные вопросы (B2–C1)',mk(L('B2','C1'))],['Все ответы неверные',mk(()=>false)]]};
+  app.innerHTML='<main>'+head('scoring')+'<p class="hint">Три шага: как считать, границы, проверка. Английский и немецкий настраиваются отдельно; на сайт попадает только после «Сохранить».</p>'
+   +'<div class="bar" style="margin-bottom:12px"><button class="btn'+(l==='en'?'':' ghost')+'" data-l="en">Английский</button><button class="btn'+(l==='de'?'':' ghost')+'" data-l="de">Немецкий</button></div>'
+   +'<p class="warnbox" id="sbad" role="alert">'+esc(scoreBad)+'</p>'
+   +'<div class="steps">'+[['1','Как считать'],['2','Границы'],['3','Проверка']].map(([n,t])=>'<button type="button" data-step="'+n+'"'+(scoreStep===+n?' class="on" aria-current="step"':'')+'><span>'+n+'</span>'+t+'</button>').join('')+'</div>'
+   +(scoreStep!==1?'':(''
+   +'<div class="card"><h3>Как считать уровень</h3>'+METHODS.map(m=>'<label class="meth"><input type="radio" name="meth" value="'+m[0]+'"'+(W.method===m[0]?' checked':'')+'><span><b>'+m[1]+'</b><br><small style="color:var(--ink2)">'+m[2]+'</small></span></label>').join('')
+   +'<p class="hint" style="margin:16px 0 0">Сейчас в этом тесте: '+(cur?'ваши настройки':'первоначальная шкала')+'. Вопросов: <b>'+Q.length+'</b>'+(W.method==='points'?', максимум баллов: <b>'+(Math.round(GLScore.maxPoints(Q,W)*100)/100)+'</b>':'')+'. Если вы добавите или удалите вопросы, проценты и баллы пересчитаются сами.</p></div>'
+   ))
+   +(scoreStep!==2?'':(''
+   +(W.method==='levels'
+     ?'<div class="card" style="margin-top:16px"><h3>Сколько верных ответов нужно на каждом уровне</h3><label class="f"><span>Верных ответов среди вопросов уровня, %</span><input type="number" min="1" max="100" step="1" data-p="pass"'+(BF.has('pass')?' class="badf" aria-invalid="true"':'')+' value="'+esc(W.pass)+'"></label><p class="hint" style="margin:12px 0 0">Например, 60%: чтобы получить B1, нужно верно ответить минимум на 60% вопросов A1, A2 и B1. Уровни вопросов задаются в таблице ниже.</p></div>'
+     :'<div class="card" style="margin-top:16px"><h3>Границы уровней</h3><p class="hint" style="margin:0 0 4px">С какой доли '+(W.method==='points'?'набранных баллов':'верных ответов')+' человек получает уровень. A1 — всё, что ниже границы A2. Границы должны идти по возрастанию.</p>'
+      +['A2','B1','B2','C1'].map(L=>'<label class="f"><span>Уровень '+L+' начинается с, %</span><input type="number" min="1" max="99" step="1" data-b="'+L+'"'+(BF.has('b'+L)?' class="badf" aria-invalid="true"':'')+' value="'+esc(W.bounds[L])+'"></label>').join('')+'<p style="margin:12px 0 0;color:var(--ink2);font-size:14px">'+(scoreBad?'Исправьте поля, выделенные красным.':esc(lvText(W)))+'</p></div>')
+   +(W.method==='points'?'<div class="card" style="margin-top:16px"><h3>Вес типов заданий</h3><p class="hint" style="margin:0 0 4px">Во сколько раз задания этого типа важнее обычных. 1 — как обычно, 2 — вдвое важнее, 0 — не учитывать.</p><div class="pair">'+GLScore.TYPES.map(t=>'<label class="f" style="margin-top:8px"><span>'+TYPE_RU[t]+'</span><input type="number" min="0" max="5" step="0.5" data-w="'+t+'"'+(BF.has('w'+t)?' class="badf" aria-invalid="true"':'')+' value="'+esc(W.weights[t])+'"></label>').join('')+'</div></div>':'')
+   +'<div class="card" style="margin-top:16px"><h3>Тонкая настройка вопросов</h3><p class="hint" style="margin:0 0 12px">Уровень нужен для метода «по уровням», баллы — для метода «по баллам», тип — для веса заданий. Для вопросов с аудио тип «Аудирование» ставится сам. Звук к вопросу добавляется в разделе «Тесты».</p>'
+   +'<div class="acts" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"><button class="btn ghost sm" id="slv">Распределить уровни по порядку</button><button class="btn ghost sm" id="spt">Баллы по сложности: A1–A2 = 1, B1–B2 = 2, C1 = 3</button></div>'
+   +'<details class="sq" id="sqd"'+(scoreQOpen?' open':'')+'><summary>Показать все вопросы ('+Q.length+')</summary><div class="list" id="sq">'+Q.map((q,i)=>{const f=info[i];return '<div class="row" data-i="'+i+'" style="grid-template-columns:36px 1fr"><span style="font-weight:600;text-align:center">'+(i+1)+'</span><div class="t"><b><span class="tt">'+esc(q.text)+'</span></b></div>'
+     +'<div class="acts" style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><select data-q="type" aria-label="Тип">'+GLScore.TYPES.map(t=>'<option value="'+t+'"'+(f.type===t?' selected':'')+'>'+TYPE_RU[t]+'</option>').join('')+'</select><select data-q="level" aria-label="Уровень">'+GLScore.LV.map(v=>'<option'+(f.level===v?' selected':'')+'>'+v+'</option>').join('')+'</select><label style="display:flex;align-items:center;gap:6px;font-size:14px">баллы <input type="number" min="0.5" max="20" step="0.5" data-q="points" value="'+f.points+'" style="width:84px"></label></div></div>'}).join('')+'</div></details></div>'
+   ))
+   +(scoreStep!==3?'':(''
+   +'<div class="card" style="margin-top:16px"><h3>Проверка на примерах</h3><p class="hint" style="margin:0 0 12px">Что получит человек с такими ответами: слева — как считает сайт сейчас, справа — как будет по настройкам выше.</p><div class="list">'
+   +examples().map(([t,a])=>{const o=GLScore.level(Q,a,saved),nw=GLScore.level(Q,a,scoreBad?saved:cur);return '<div class="row" style="grid-template-columns:1fr auto"><div class="t"><b><span class="tt" style="white-space:normal">'+esc(t)+'</span></b></div><span><span class="badge">'+o+'</span> → <span class="badge" style="background:'+(o===nw?'var(--hi)':'#F2E2C6')+'">'+nw+'</span></span></div>'}).join('')+'</div></div>'
+   +'<div class="card" style="margin-top:16px"><h3>Вернуть прежнее</h3><div class="acts" style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn ghost" id="sorig"'+(cur?'':' disabled')+'>Вернуть первоначальную шкалу</button></div>'
+   +(hist.length?'<p class="hint" style="margin:16px 0 8px">Прежние настройки (по одной записи на каждое «Сохранить»):</p><div class="list">'+hist.slice(0,10).map((h,i)=>'<div class="row" data-h="'+i+'" style="grid-template-columns:1fr auto"><div class="t"><b><span class="tt">'+new Date(h.at).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'</span></b><small>'+(h.s?esc(({percent:'по проценту',points:'по баллам',levels:'по уровням'})[h.s.method]||'')+' · '+esc(lvText(h.s)):'первоначальная шкала')+'</small></div><button class="btn ghost sm" data-a="hback">Вернуть</button></div>').join('')+'</div>':'<p class="hint" style="margin:16px 0 0">Прежние настройки появятся здесь после первого «Сохранить».</p>')+'</div>'))
+   +'<div class="stepnav">'+(scoreStep>1?'<button class="btn ghost" type="button" id="sprev">← Назад</button>':'<span></span>')+(scoreStep<3?'<button class="btn" type="button" id="snext">Далее →</button>':'<span class="hint" style="margin:0;border:0;background:none">Если всё верно, нажмите «Сохранить» внизу.</span>')+'</div></main>';
+  bindBack();
+  app.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{scoreLang=b.dataset.l;scoreBad='';scoringScreen()}));
+  app.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{scoreStep=+b.dataset.step;scoringScreen();scrollTo(0,0)}));
+  if($('#sprev'))$('#sprev').addEventListener('click',()=>{scoreStep--;scoringScreen();scrollTo(0,0)});if($('#snext'))$('#snext').addEventListener('click',()=>{scoreStep++;scoringScreen();scrollTo(0,0)});
+  app.querySelectorAll('input[name=meth]').forEach(r=>r.addEventListener('change',()=>{ch((o,v)=>{o.method=v},r.value);scoringScreen()}));
+  const upd=()=>{const b=$('#sbad');b.textContent=scoreBad;return scoringScreen};
+  app.querySelectorAll('[data-b]').forEach(i=>i.addEventListener('change',()=>{ch((o,v)=>{o.bounds[i.dataset.b]=v},i.value===''?NaN:+i.value);scoringScreen()}));
+  app.querySelectorAll('[data-p]').forEach(i=>i.addEventListener('change',()=>{ch((o,v)=>{o.pass=v},i.value===''?NaN:+i.value);scoringScreen()}));
+  app.querySelectorAll('[data-w]').forEach(i=>i.addEventListener('change',()=>{ch((o,v)=>{o.weights[i.dataset.w]=v},i.value===''?NaN:+i.value);scoringScreen()}));
+  if($('#sqd'))$('#sqd').addEventListener('toggle',()=>{scoreQOpen=$('#sqd').open});
+  if($('#sq'))$('#sq').addEventListener('change',e=>{const k=e.target.dataset.q;if(!k)return;const i=+e.target.closest('.row').dataset.i;let v=e.target.value;if(k==='points'){v=+v;if(!(v>0&&v<=20)){e.target.value=info[i].points;return}}Q[i][k]=v;markDirty('tests');scoringScreen()});
+  if($('#slv'))$('#slv').addEventListener('click',()=>{Q.forEach((q,i)=>{q.level=GLScore.LV[Math.min(4,Math.floor(i*5/Math.max(1,Q.length)))]});markDirty('tests');scoringScreen()});
+  if($('#spt'))$('#spt').addEventListener('click',()=>{const P={A1:1,A2:1,B1:2,B2:2,C1:3};Q.forEach((q,i)=>{q.points=P[info[i].level]});markDirty('tests');scoringScreen()});
+  if($('#sorig'))$('#sorig').addEventListener('click',async()=>{if(!await ask('Вернуть первоначальную шкалу этого теста? Ваши настройки уйдут в «Прежние настройки». Нажмите «Сохранить», чтобы это дошло до сайта.'))return;if(T.scoring)delete T.scoring[l];scoreBad='';markDirty('tests');scoringScreen()});
+  app.querySelectorAll('[data-a=hback]').forEach(b=>b.addEventListener('click',()=>{const h=hist[+b.closest('.row').dataset.h];T.scoring=T.scoring||{};if(h.s)T.scoring[l]=clone(h.s);else delete T.scoring[l];scoreBad=h.s?GLScore.validate(h.s):'';markDirty('tests');scoringScreen()}));
+}
+/* before «Сохранить»: what was there until now goes into «Прежние настройки» of that test */
+function scoringHist(){const o=(DB.tests&&DB.tests.scoring)||{},n=(C.tests&&C.tests.scoring)||{},at=new Date().toISOString();
+  ['en','de'].forEach(l=>{if(JSON.stringify(o[l]||null)!==JSON.stringify(n[l]||null)){C.tests.scoring=C.tests.scoring||{};const H=C.tests.scoring.hist=C.tests.scoring.hist||{};H[l]=[{at,s:o[l]||null}].concat(H[l]||[]).slice(0,10)}})}
+
+
+
+/* ---------------- окна подтверждения в стиле приложения (вместо системных confirm/alert) ----------------
+   Опасные действия (удалить, выключить, заменить) — красная кнопка. Автотесты (navigator.webdriver) видят системные окна, как раньше. */
+const dlgq=document.getElementById('dlgq');
+function ask(msg,ok){if(navigator.webdriver&&!window.GL_UI_DIALOGS)return Promise.resolve(confirm(msg));
+  return new Promise(res=>{const w=(msg.match(/^[А-ЯЁа-яё]+/)||[''])[0].toLowerCase(),bad=/^(удалить|выключить)$/.test(w)||/без сохранения|поверх/i.test(msg),lbl=ok||({удалить:'Удалить',выключить:'Выключить',вернуть:'Вернуть',завершить:'Завершить'})[w]||(/без сохранения/i.test(msg)?'Выйти':/поверх/i.test(msg)?'Сохранить поверх':'Да');
+    dlgq.innerHTML='<div class="ask-ic'+(bad?' bad':'')+'">'+ico(bad?'trash':'help')+'</div><p class="ask-t">'+esc(msg)+'</p><div class="ask-b"><button class="btn ghost" type="button" data-r="0">Отмена</button><button class="btn'+(bad?' danger':'')+'" type="button" data-r="1">'+esc(lbl)+'</button></div>';
+    let r=false;dlgq.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>{r=b.dataset.r==='1';dlgq.close()}));
+    dlgq.addEventListener('close',()=>res(r),{once:true});dlgq.showModal();dlgq.querySelector('[data-r="0"]').focus()})}
+function say(msg){if(navigator.webdriver&&!window.GL_UI_DIALOGS){alert(msg);return Promise.resolve()}
+  return new Promise(res=>{dlgq.innerHTML='<div class="ask-ic">'+ico('help')+'</div><p class="ask-t">'+esc(msg)+'</p><div class="ask-b"><button class="btn" type="button">Понятно</button></div>';
+    dlgq.querySelector('button').addEventListener('click',()=>dlgq.close());dlgq.addEventListener('close',()=>res(),{once:true});dlgq.showModal()})}
+
+/* ---------------- навигация: главная, «Сайт», «Обучение», «Тесты», «Ещё» (вариант А) ----------------
+   Разделы и их функции не меняются: здесь только то, где они лежат. Новые кабинеты (преподаватели, ученики) потом добавятся группой сюда же. */
+const ICO={home:'M3 11l9-7 9 7M5 10v10h14V10',site:'M4 4h16v16H4zM4 9h16M9 9v11',learn:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',
+  tests:'M9 4h6v3H9zM7 5H5v16h14V5h-2M9 13l2 2 4-4',more:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',bell:'M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0',
+  globe:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',chev:'M9 6l6 6-6 6',pencil:'M4 20h4L20 8l-4-4L4 16z',plus:'M12 5v14M5 12h14',
+  teachers:'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 010 6M21 20c0-2.5-1.5-4-3.5-4.7',reviews:'M4 5h16v11H9l-5 4z',
+  faq:'M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9a2.5 2.5 0 015 0c0 2-2.5 2-2.5 4M12 17h.01',results:'M8 4h8v5a4 4 0 01-8 0zM12 13v4M8 21h8M8 6H5v2a3 3 0 003 3M16 6h3v2a3 3 0 01-3 3',
+  about:'M4 6h16M4 12h10M4 18h7',contacts:'M4 6l8 6 8-6M4 6h16v12H4z',courses:'M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11',intensives:'M13 3L5 14h6l-1 7 8-11h-6z',
+  groups:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',prices:'M3 12V4h8l10 10-8 8zM7.5 7.5h.01',scoring:'M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4',
+  history:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',settings:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  help:'M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9a2.5 2.5 0 015 0c0 2-2.5 2-2.5 4M12 17h.01',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z'};
+ICO.texts=ICO.site;ICO.tests_q=ICO.tests;ICO.notes=ICO.bell;
+const ico=n=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICO[n]||ICO.site)+'"/></svg>';
+const GROUPS=[{id:'site',title:'Сайт',items:['texts','about','contacts','faq','reviews','results']},
+  {id:'learn',title:'Обучение',items:['teachers','courses','intensives','groups','prices']},
+  {id:'tests',title:'Тесты',items:['tests','scoring']},
+  {id:'more',title:'Ещё',items:['notes','history','trash','settings','help']}];
+const NAMES={about:'Первый экран и «О школе»',faq:'Вопросы на главной',results:'Истории учеников',tests:'Вопросы тестов',scoring:'Оценивание',notes:'Уведомления',history:'История изменений',settings:'Безопасность и копия',help:'Помощь'};
+const groupOf=k=>(GROUPS.find(g=>g.items.includes(k))||{}).id;
+let navAt='home',cameFrom='home';
+function status(k){const v=a=>(a||[]).filter(x=>!x.hidden).length,T=C.tests||{};
+  return ({teachers:v(C.teachers)+' на сайте',reviews:v(C.reviews)+' · '+(C.reviews||[]).filter(r=>r.star&&!r.hidden).length+' на главной',faq:v(C.faq)+' вопросов',results:v(C.results)+' историй',
+    texts:'тексты, фото, вопросы страниц',about:'заголовок, фото, видео',contacts:((C.contacts||{}).telegram?'Telegram '+C.contacts.telegram:'Telegram, WhatsApp, Instagram'),
+    courses:'английский и немецкий',intensives:v(C.intensives)+' на сайте',groups:v(C.groups)+' открыто',prices:'форматы, клубы, экзамены',
+    tests:(T.en||[]).length+' + '+(T.de||[]).length+' вопросов',scoring:(T.scoring&&(T.scoring.en||T.scoring.de))?'ваши настройки':'первоначальная шкала',
+    notes:unread()?unread()+' новых':'история и настройки',history:'прежние версии текстов',trash:(C.trash||[]).length?(C.trash||[]).length+' в корзине':'пусто',settings:'пароль, двухфакторный вход, копия',help:'как пользоваться'})[k]||''}
+const count=k=>k==='notes'?(unread()||''):'';
+const row=k=>'<button class="tile" data-k="'+k+'"><span class="ti">'+ico(k)+'</span><span class="tx"><b>'+esc(NAMES[k]||(SECTIONS[k]||{}).title||k)+'</b><small>'+esc(status(k))+'</small></span><span class="n">'+count(k)+'</span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO.chev+'"/></svg></button>';
+const menu=g=>'<h3 class="grp">'+g.title+'</h3><div class="menu tiles">'+g.items.map(row).join('')+'</div>';
+function bindRows(){app.querySelectorAll('.tile[data-k]').forEach(b=>b.addEventListener('click',()=>{cameFrom=navAt;go(b.dataset.k)}))}
+async function go(k){if(k==='history'){if(!PG){try{PG=await (await fetch('data/pages.json',{cache:'no-cache'})).json()}catch(e){}}return histDlg(null)}open(k)}
+function navOn(at){navAt=at;document.body.classList.add('nav');const t=document.getElementById('tabs');t.hidden=false;
+  t.innerHTML=[['home','Главная']].concat(GROUPS.map(g=>[g.id,g.title])).map(([id,ti])=>'<button type="button" data-g="'+id+'"'+(at===id?' class="on" aria-current="page"':'')+'>'+ico(id==='site'?'site':id)+'<span>'+ti+'</span></button>').join('');
+  t.querySelectorAll('button').forEach(b=>b.addEventListener('click',async()=>{if(dirty&&!await ask('Есть несохранённые изменения. Выйти без сохранения?'))return;if(dirty){revert();clean()}b.dataset.g==='home'?home():hubScreen(b.dataset.g)}));
+  const hs=document.getElementById('hsite'),hb=document.getElementById('hbell');hs.hidden=false;hs.innerHTML=ico('globe');hb.hidden=false;hb.innerHTML=ico('bell')+(unread()?'<span class="dot"></span>':'');hb.onclick=()=>{cameFrom=navAt;go('notes')}}
+/* «Открыть сайт»: every tap gets a fresh address, so iPhone Safari does not just switch to an old open tab or a cached copy of index.html */
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="index.html"]');if(a&&app.contains(a)||a&&a.id==='hsite')a.href='index.html?app='+Date.now()},true);
+function navOff(){document.body.classList.remove('nav');['tabs','hsite','hbell'].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=true})}
+function hubScreen(id){const g=GROUPS.find(x=>x.id===id);navOn(id);clean();
+  app.innerHTML='<main><h1 class="dash" style="font-size:30px">'+g.title+'</h1>'+menu(g).replace('<h3 class="grp">'+g.title+'</h3>','<div style="height:16px"></div>')+'</main>';bindRows();scrollTo(0,0)}
+
+/* list: add, edit, hide, delete (with confirmation), move */
+function listScreen(k){
+  const s=SECTIONS[k],L=C[k];
+  const HINT={teachers:'Как это выглядит на сайте: если все карточки помещаются на экран, они стоят группой по центру. Когда карточек больше, лента листается, и по центру всегда стоит Даяна, остальные — слева и справа. Порядок в этом списке = порядок на сайте.',results:'Как это выглядит на сайте: если все истории помещаются на экран, они стоят группой по центру. Когда их больше, лента листается, по центру — средняя по списку история. Порядок в этом списке = порядок на сайте.',reviews:'На главной показываются отзывы со звёздочкой ★. Если они все помещаются на экран — стоят группой по центру; когда их больше — лента листается от средней карточки.'};
+  app.innerHTML='<main>'+head(k,'<button class="btn" id="add">+ Добавить '+s.one+'</button>')+(HINT[k]?'<p class="hint">'+HINT[k]+'</p>':'')+(L.length>12?'<input type="search" class="find" placeholder="Поиск по списку" aria-label="Поиск по списку" style="width:100%;box-sizing:border-box;padding:12px 16px;border:0;border-radius:14px;box-shadow:var(--press);margin:0 0 12px;font:inherit">':'')+'<div class="list">'
+   +L.map((x,i)=>'<div class="row'+(x.hidden?' off':'')+'" data-i="'+i+'">'+(s.img?'<img src="'+esc(src(x[s.img]))+'" alt="" loading="lazy">':'<span></span>')
+     +'<div class="t"><b><span class="tt">'+esc(s.name(x)||'Без названия')+'</span>'+(x.hidden?'<span class="badge">скрыт</span>':'')+(k==='reviews'&&x.star?'<span class="badge">★</span>':'')+'</b><small>'+esc(s.sub?s.sub(x):'')+'</small></div>'
+     +'<div class="acts"><button class="btn ghost sm" data-a="edit">Изменить</button><button class="btn ghost sm" data-a="hide">'+(x.hidden?'Показать':'Скрыть')+'</button>'
+     +(k==='intensives'&&x.status!=='finished'?'<button class="btn ghost sm" data-a="finish">Завершить</button>':'')
+     +'<button class="btn ghost sm" data-a="up" aria-label="Выше">↑</button><button class="btn ghost sm" data-a="down" aria-label="Ниже">↓</button><button class="btn bad sm" data-a="del">Удалить</button></div></div>').join('')
+   +'</div></main>';
+  bindBack();bindFind();$('#add').addEventListener('click',()=>editItem(k,-1));
+  app.querySelectorAll('.row').forEach(r=>r.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+r.dataset.i,a=b.dataset.a;
+    if(a==='edit')return editItem(k,i);
+    if(a==='hide')L[i].hidden=!L[i].hidden;
+    if(a==='finish'){if(!await ask('Завершить интенсив? Он исчезнет с сайта (вернуть можно сменой статуса).'))return;L[i].status='finished'}
+    if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];
+    if(a==='down'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];
+    if(a==='del'){if(!await ask('Удалить «'+(s.name(L[i])||'запись')+'»? Материал попадёт в «Корзину» на 30 дней — оттуда его можно вернуть.'))return;toTrash(k,L[i],s.name(L[i]));L.splice(i,1)}
+    markDirty(k);listScreen(k)}));
+}
+
+
+/* ---------------- фото и видео: предпросмотр, «Заменить», «Из загруженных», «Вернуть прежнее», без повторной загрузки с телефона ----------------
+   Прежние фото элемента хранятся в поле «<поле>Prev» (до двух), поэтому файл не удаляется из хранилища и его можно вернуть одним нажатием. */
+Object.assign(ICO,{upload:'M12 16V4M7 9l5-5 5 5M4 16v4h16v-4',photos:'M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4M15 9h.01',video:'M4 6h11v12H4zM15 10l5-3v10l-5-3'});
+const dlg2=document.getElementById('dlg2');
+const isImg=u=>/\.(jpe?g|png|webp|gif|heic|heif)(\?|$)/i.test(u||'');
+function picHTML(v,o){const changed=(v||'')!==(o||'');
+  return '<div class="pic"><div class="pic-prev">'+(v?'<img src="'+esc(src(v))+'" alt="">':'Нет фото')+'</div><div class="pic-side"><span class="pic-st'+(changed?' new':'')+'">'+(changed?(v?'Новое фото. На сайте появится после «Сохранить».':'Фото будет убрано после «Сохранить».'):(v?'Сейчас на сайте':'Фото не выбрано'))+'</span>'
+   +'<div class="pic-acts"><label class="btn ghost sm">'+ico('upload')+(v?'Заменить фото':'Загрузить фото')+'<input type="file" accept="image/*" hidden></label><button type="button" class="btn ghost sm" data-lib>'+ico('photos')+'Из загруженных</button>'
+   +(changed&&o?'<button type="button" class="btn ghost sm" data-undo>Вернуть прежнее</button>':'')+(v?'<button type="button" class="lnk-bad" data-rmimg>Убрать фото</button>':'')+'</div></div></div>'}
+/* box: element with data-v (current), data-o (when the form opened), data-prev (JSON list); onChange(v) is told every change */
+function wirePic(box,folder,say,onChange){
+  const draw=()=>{box.querySelector('.picw').innerHTML=picHTML(box.dataset.v,box.dataset.o)};
+  const set=(v,m)=>{box.dataset.v=v||'';draw();say(m);if(onChange)onChange(box.dataset.v)};
+  box.addEventListener('change',async e=>{const inp=e.target.closest('input[type=file]');if(!inp||!box.contains(inp))return;const f=inp.files&&inp.files[0];if(!f)return;say('Загружаю фото…');
+    try{const u=await upload(f,folder);inp.value='';set(u,'Новое фото загружено. Посмотрите его и нажмите «Готово».')}catch(er){say('Не загрузилось, прежнее фото осталось. '+fail(er),true)}});
+  box.addEventListener('click',async e=>{const b=e.target.closest('[data-rmimg],[data-undo],[data-lib]');if(!b||!box.contains(b))return;
+    if(b.hasAttribute('data-rmimg'))return set('','Фото убрано. Нажмите «Готово», затем «Сохранить».');
+    if(b.hasAttribute('data-undo'))return set(box.dataset.o,'Вернули прежнее фото.');
+    const u=await libDlg(box.dataset.v,JSON.parse(box.dataset.prev||'[]'),folder);if(u!=null)set(u,'Фото выбрано. Нажмите «Готово», затем «Сохранить».')});
+  draw()}
+/* «Из загруженных»: прежние фото этого места, всё, что загружали в приложение, и фото самого сайта */
+function libDlg(cur,prev,folder){return new Promise(async res=>{let done=false;const fin=v=>{if(done)return;done=true;if(dlg2.open)dlg2.close();res(v)};
+  dlg2.innerHTML='<h3>Выберите фото</h3><p class="msg" id="lbm">Загружаю список…</p><div id="lbx"></div><div class="foot"><button class="btn ghost" type="button" id="lbc">Отмена</button></div>';
+  dlg2.addEventListener('close',()=>fin(null),{once:true});dlg2.querySelector('#lbc').addEventListener('click',()=>fin(null));dlg2.showModal();
+  let up=[];try{up=(await mediaFiles()).filter(f=>isImg(f.p)).sort((a,b)=>b.t-a.t).slice(0,60).map(f=>sb.storage.from('media').getPublicUrl(f.p).data.publicUrl)}catch(e){}
+  const site=[...new Set((JSON.stringify(BASE).match(/img\/[^"]+?\.(?:jpe?g|png|webp)/gi)||[]))].filter(u=>folder!=='pages'&&(folder==='reviews'||!/\/reviews\//.test(u)));   /* a page photo must come from the storage */
+  const grid=(t,list)=>list.length?'<h3 class="grp" style="margin-top:14px">'+t+'</h3><div class="lib">'+list.map(u=>'<button type="button" data-u="'+esc(u)+'"'+(u===cur?' class="cur"':'')+' aria-label="Выбрать это фото"><img src="'+esc(src(u))+'" alt="" loading="lazy"></button>').join('')+'</div>':'';
+  dlg2.querySelector('#lbm').textContent='';
+  dlg2.querySelector('#lbx').innerHTML=grid('Прежние фото',(prev||[]).filter(Boolean))+grid('Загруженные в приложение',up)+grid('Фото сайта',site)||'<p class="msg">Пока нет загруженных фото.</p>';
+  dlg2.querySelector('#lbx').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)fin(b.dataset.u)})})}
+/* video: a tidy upload button instead of the bare file field; the link stays editable */
+const vidHTML=(v,label)=>'<div class="upl"><label class="btn ghost sm">'+ico('video')+(label||'Загрузить видео')+'<input type="file" accept="video/*" hidden></label><small>'+(v?'есть видео':'видео нет')+'</small></div>';
+const keepPrev=(o,n,prev)=>o&&o!==n?[o].concat((prev||[]).filter(u=>u&&u!==o&&u!==n)).slice(0,2):(prev||[]).filter(u=>u&&u!==n).slice(0,2);
+
+/* one item form */
+const dlg=document.getElementById('dlg');
+function field(f,v){
+  const id='f_'+f.k;
+  if(f.type==='pair'||f.type==='pairarea'){const tag=f.type==='pair'?(x,l)=>'<input type="text" data-l="'+l+'" value="'+esc(x)+'">':(x,l)=>'<textarea data-l="'+l+'">'+esc(x)+'</textarea>';v=v||{};
+    return '<div class="f" data-k="'+f.k+'" data-t="pair"><span>'+f.label+'</span><div class="pair"><label><i>РУС</i>'+tag(v.ru||'','ru')+'</label><label><i>УКР</i>'+tag(v.uk||'','uk')+'</label></div></div>'}
+  if(f.type==='text'||f.type==='number')return '<label class="f" data-k="'+f.k+'" data-t="'+f.type+'"><span>'+f.label+'</span><input type="'+(f.type==='number'?'number':'text')+'" value="'+esc(v)+'"></label>';
+  if(f.type==='area')return '<label class="f" data-k="'+f.k+'" data-t="area"><span>'+f.label+'</span><textarea>'+esc(v)+'</textarea></label>';
+  if(f.type==='select')return '<label class="f" data-k="'+f.k+'" data-t="select"><span>'+f.label+'</span><select>'+f.opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===(v||'')?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';
+  if(f.type==='check')return '<div class="f chk" data-k="'+f.k+'" data-t="check"><label><input type="checkbox"'+(v?' checked':'')+'>'+f.label+'</label></div>';
+  if(f.type==='langs')return '<div class="f" data-k="'+f.k+'" data-t="langs"><span>'+f.label+'</span><div class="chk">'+[['en','Английский'],['de','Немецкий']].map(([c,t])=>'<label><input type="checkbox" value="'+c+'"'+((v||[]).includes(c)?' checked':'')+'>'+t+'</label>').join('')+'</div></div>';
+  if(f.type==='times')return '<div class="f" data-k="'+f.k+'" data-t="langs"><span>'+f.label+'</span><div class="chk">'+[['morning','Утро'],['day','День'],['evening','Вечер']].map(([c,t])=>'<label><input type="checkbox" value="'+c+'"'+((v||[]).includes(c)?' checked':'')+'>'+t+'</label>').join('')+'</div></div>';
+  if(f.type==='image')return '<div class="f" data-k="'+f.k+'" data-t="image" data-v="'+esc(v||'')+'" data-o="'+esc(v||'')+'"><span>'+f.label+'</span><div class="picw"></div></div>';
+  if(f.type==='images')return '<div class="f" data-k="'+f.k+'" data-t="images" data-v="'+esc(JSON.stringify(v||[]))+'"><span>'+f.label+'</span><div class="imgs">'+(v||[]).map((u,i)=>'<figure><img src="'+esc(src(u))+'" alt=""><button type="button" data-rm="'+i+'" aria-label="Убрать">×</button></figure>').join('')+'</div><div class="upl"><label class="btn ghost sm">'+ico('upload')+'Добавить файлы<input type="file" accept="image/*" multiple hidden></label></div></div>';
+  if(f.type==='video')return '<div class="f" data-k="'+f.k+'" data-t="video"><span>'+f.label+'</span><input type="text" value="'+esc(v||'')+'" placeholder="Ссылка на видео или загрузите файл">'+vidHTML(v)+'</div>';
+}
+function editItem(k,i){
+  const s=SECTIONS[k],x=i<0?s.blank():clone(C[k][i]);
+  const media=f=>/^(image|images|video)$/.test(f.type),long=f=>f.type==='pairarea'||f.type==='area',wide=innerWidth>=700;
+  const groups=s.fields.length>6?[['Основное',s.fields.filter(f=>!media(f)&&!long(f)),true],['Фото и видео',s.fields.filter(media),wide],['Тексты на сайте',s.fields.filter(long),wide]].filter(g=>g[1].length):null;
+  const body=groups?groups.map(([t,fs,op])=>'<details class="grp-f"'+(op?' open':'')+'><summary>'+t+'</summary>'+fs.map(f=>field(f,x[f.k])).join('')+'</details>').join(''):s.fields.map(f=>field(f,x[f.k])).join('');
+  dlg.innerHTML='<h3>'+(i<0?'Новый '+s.one:'Изменить '+s.one)+'</h3><form id="ef">'+body+'<p class="msg" id="em"></p><div class="foot"><button class="btn ghost" type="button" value="cancel">Отмена</button><button class="btn" type="submit">Готово</button></div></form>';
+  const ef=dlg.querySelector('#ef'),em=dlg.querySelector('#em');
+  dlg.querySelector('[value=cancel]').addEventListener('click',()=>dlg.close());
+  const say=(m,bad)=>{em.className='msg'+(bad?' err':'');em.textContent=m||''};
+  ef.querySelectorAll('.f[data-t=image]').forEach(box=>{box.dataset.prev=JSON.stringify(x[box.dataset.k+'Prev']||[]);wirePic(box,k,say)});
+  ef.querySelectorAll('.f[data-t=images]').forEach(box=>{const draw=()=>{const a=JSON.parse(box.dataset.v);box.querySelector('.imgs').innerHTML=a.map((u,j)=>'<figure><img src="'+esc(src(u))+'" alt=""><button type="button" data-rm="'+j+'" aria-label="Убрать">×</button></figure>').join('')};
+    box.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const a=JSON.parse(box.dataset.v);a.splice(+b.dataset.rm,1);box.dataset.v=JSON.stringify(a);draw()});
+    box.querySelector('input[type=file]').addEventListener('change',async e=>{const files=[...e.target.files];em.className='msg';em.textContent='Загружаю…';
+      try{const a=JSON.parse(box.dataset.v);for(const f of files)a.push(await upload(f,k+'-certs'));box.dataset.v=JSON.stringify(a);draw();em.textContent='Загружено'}catch(er){em.className='msg err';em.textContent='Не загрузилось. '+fail(er)}})});
+  ef.querySelectorAll('.f[data-t=video] input[type=file]').forEach(inp=>inp.addEventListener('change',async()=>{const file=inp.files[0];if(!file)return;em.className='msg';em.textContent='Загружаю видео…';
+    try{const u=await upload(file,'video');inp.closest('.f').querySelector('input[type=text]').value=u;inp.closest('.upl').querySelector('small').textContent='новое видео загружено';inp.value='';em.textContent='Видео загружено'}catch(e){em.className='msg err';em.textContent='Не загрузилось. '+fail(e)}}));
+  ef.addEventListener('submit',e=>{e.preventDefault();
+    ef.querySelectorAll('.f[data-k]').forEach(b=>{const key=b.dataset.k,t=b.dataset.t;
+      if(t==='pair')x[key]={ru:b.querySelector('[data-l=ru]').value.trim(),uk:b.querySelector('[data-l=uk]').value.trim()};
+      else if(t==='text'||t==='area')x[key]=(b.querySelector('input,textarea').value||'').trim();
+      else if(t==='number'){const v=b.querySelector('input').value;x[key]=v===''?'':+v}
+      else if(t==='select')x[key]=b.querySelector('select').value;
+      else if(t==='check')x[key]=b.querySelector('input').checked;
+      else if(t==='langs')x[key]=[...b.querySelectorAll('input:checked')].map(c=>c.value);
+      else if(t==='image'){x[key]=b.dataset.v||'';const pv=keepPrev(b.dataset.o,x[key],x[key+'Prev']);if(pv.length)x[key+'Prev']=pv;else delete x[key+'Prev']}
+      else if(t==='images')x[key]=JSON.parse(b.dataset.v);
+      else if(t==='video')x[key]=b.querySelector('input[type=text]').value.trim()});
+    const nm=s.name(x);if(!nm&&k!=='reviews'&&k!=='groups'){em.className='msg err';em.textContent='Заполните название или имя (РУС).';return}
+    if(k==='groups'&&(!x.level||!(x.times||[]).length)){em.className='msg err';em.textContent='Укажите уровень и хотя бы одно время.';return}
+    if(k==='teachers'&&!(x.langs||[]).length){em.className='msg err';em.textContent='Выберите хотя бы один язык.';return}
+    if(k==='reviews'&&!x.shot&&!x.q){em.className='msg err';em.textContent='Загрузите скриншот или напишите цитату.';return}
+    if(i<0)C[k].unshift(x);else C[k][i]=x;dlg.close();markDirty(k);listScreen(k)});
+  dlg.showModal();
+}
+
+/* prices: per language, clubs, the price on the language cards */
+function pricesScreen(){
+  const P=C.prices,F=[['group','Группа'],['pair','В паре'],['ind','Индивидуально'],['club','Разговорный клуб'],['exam','Экзамены']];
+  P.en=P.en||{};P.de=P.de||{};P.cardFrom=P.cardFrom||{};P.clubs=P.clubs||{en:[],de:[]};
+  const num=(path,v)=>'<input type="number" min="0" step="1" data-p="'+path+'" value="'+esc(v)+'">';
+  const club=(lg,c,i)=>'<div class="card" style="margin-top:12px" data-club="'+lg+':'+i+'"><div class="pair"><label><i>Название РУС</i><input type="text" data-c="name.ru" value="'+esc(c.name.ru)+'"></label><label><i>Название УКР</i><input type="text" data-c="name.uk" value="'+esc(c.name.uk)+'"></label></div>'
+    +'<div class="grid2" style="margin-top:8px"><label class="f"><span>Уровни</span><input type="text" data-c="lv" value="'+esc(c.lv)+'"></label><label class="f"><span>Цена занятия, €</span><input type="number" data-c="price" value="'+esc(c.price)+'"></label><label class="f"><span>Абонемент на 4, €</span><input type="number" data-c="pack" value="'+esc(c.pack)+'"></label></div>'
+    +'<div class="pair" style="margin-top:8px"><label><i>Когда и как, РУС</i><textarea data-c="when.ru">'+esc((c.when||{}).ru)+'</textarea></label><label><i>Когда и как, УКР</i><textarea data-c="when.uk">'+esc((c.when||{}).uk)+'</textarea></label></div>'
+    +'<p style="margin:12px 0 0"><button class="btn bad sm" type="button" data-delclub="'+lg+':'+i+'">Удалить клуб</button></p></div>';
+  app.innerHTML='<main>'+head('prices')+'<div class="card"><h3>Цены «от», € за урок</h3><table class="ptab"><tr><th></th><th>Английский</th><th>Немецкий</th></tr>'
+   +F.map(([k,t])=>'<tr><td>'+t+'</td><td>'+num('en.'+k,P.en[k])+'</td><td>'+num('de.'+k,P.de[k])+'</td></tr>').join('')
+   +'<tr><td>На карточках языков на главной</td><td>'+num('cardFrom.en',P.cardFrom.en)+'</td><td>'+num('cardFrom.de',P.cardFrom.de)+'</td></tr></table>'
+   +'<p style="color:var(--ink2);font-size:14px">Цена меняется на всех страницах: главная, «Цены», страницы языков, экзамены.</p></div>'
+   +['en','de'].map(lg=>'<div class="card" style="margin-top:16px"><h3>Разговорные клубы · '+(lg==='en'?'английский':'немецкий')+'</h3>'+(P.clubs[lg]||[]).map((c,i)=>club(lg,c,i)).join('')+'<p style="margin:12px 0 0"><button class="btn ghost sm" type="button" data-addclub="'+lg+'">+ Добавить клуб</button></p></div>').join('')
+   +'</main>';
+  bindBack();
+  app.querySelectorAll('[data-p]').forEach(inp=>inp.addEventListener('input',()=>{const [a,b]=inp.dataset.p.split('.');P[a][b]=inp.value===''?'':+inp.value;markDirty('prices')}));
+  app.querySelectorAll('[data-club]').forEach(box=>{const [lg,i]=box.dataset.club.split(':'),c=P.clubs[lg][+i];box.querySelectorAll('[data-c]').forEach(inp=>inp.addEventListener('input',()=>{const [a,b]=inp.dataset.c.split('.');
+    if(b){c[a]=c[a]||{};c[a][b]=inp.value}else c[a]=inp.type==='number'?(inp.value===''?'':+inp.value):inp.value;markDirty('prices')}))});
+  app.querySelectorAll('[data-addclub]').forEach(b=>b.addEventListener('click',()=>{const lg=b.dataset.addclub;(P.clubs[lg]=P.clubs[lg]||[]).push({id:'c'+Date.now(),name:{ru:'Новый клуб',uk:'Новий клуб'},lv:'',price:'',pack:'',when:{ru:'',uk:''}});markDirty('prices');pricesScreen()}));
+  app.querySelectorAll('[data-delclub]').forEach(b=>b.addEventListener('click',async()=>{const [lg,i]=b.dataset.delclub.split(':');if(!await ask('Удалить клуб «'+P.clubs[lg][+i].name.ru+'»?'))return;P.clubs[lg].splice(+i,1);markDirty('prices');pricesScreen()}));
+}
+function contactsScreen(){
+  const c=C.contacts;const inp=(k,l,ph)=>'<label class="f"><span>'+l+'</span><input type="text" data-k="'+k+'" value="'+esc(c[k]||'')+'" placeholder="'+ph+'"></label>';
+  app.innerHTML='<main>'+head('contacts')+'<div class="card">'+inp('telegram','Telegram (основной)','Green_Languages')+inp('whatsapp','WhatsApp (номер, только цифры)','4915161730335')+inp('instagram','Instagram','green__languages')+inp('email','Почта','school@…')
+   +'<p style="color:var(--ink2);font-size:14px;margin-top:16px">Ссылки на Telegram, WhatsApp и Instagram меняются на всех страницах. Если WhatsApp пустой — его кнопки скрываются.</p></div></main>';
+  bindBack();app.querySelectorAll('[data-k]').forEach(i=>i.addEventListener('input',()=>{c[i.dataset.k]=i.value.trim();markDirty('contacts')}));
+}
+function aboutScreen(){
+  const a=C.about;['eyebrow','title','sub'].forEach(k=>a[k]=a[k]||{ru:'',uk:''});
+  const pr=(k,l,area)=>'<div class="f"><span>'+l+'</span><div class="pair"><label><i>РУС</i>'+(area?'<textarea':'<input type="text"')+' data-k="'+k+'" data-l="ru"'+(area?'>'+esc(a[k].ru)+'</textarea>':' value="'+esc(a[k].ru)+'">')+'</label><label><i>УКР</i>'+(area?'<textarea':'<input type="text"')+' data-k="'+k+'" data-l="uk"'+(area?'>'+esc(a[k].uk)+'</textarea>':' value="'+esc(a[k].uk)+'">')+'</label></div></div>';
+  app.innerHTML='<main>'+head('about')+'<div class="card">'+pr('eyebrow','Строка над заголовком')+pr('title','Заголовок (перенос строки — Enter)',true)+pr('sub','Текст под заголовком',true)
+   +'<label class="f"><span>Число учеников</span><input type="text" data-one="students" value="'+esc(a.students||'')+'" placeholder="600+"></label>'
+   +'<div class="f" id="aph" data-v="'+esc(a.photo||'')+'" data-o="'+esc((DB.about||{}).photo||a.photo||'')+'"><span>Фото Даяны (первый экран)</span><div class="picw"></div></div>'
+   +'<div class="f"><span>Видео-знакомство</span><input type="text" data-one="video" value="'+esc(a.video||'')+'">'+vidHTML(a.video).replace('type="file"','type="file" id="avf"')+'</div><p class="msg" id="am"></p></div></main>';
+  bindBack();const am=$('#am');
+  app.querySelectorAll('[data-k]').forEach(i=>i.addEventListener('input',()=>{a[i.dataset.k][i.dataset.l]=i.value;markDirty('about')}));
+  app.querySelectorAll('[data-one]').forEach(i=>i.addEventListener('input',()=>{a[i.dataset.one]=i.value.trim();markDirty('about')}));
+  const aph=$('#aph');aph.dataset.prev=JSON.stringify(a.photoPrev||[]);
+  wirePic(aph,'about',(m,bad)=>{am.className='msg'+(bad?' err':'');am.textContent=m||''},v=>{const o=aph.dataset.o;a.photo=v;const pv=keepPrev(o,v,a.photoPrev);if(pv.length)a.photoPrev=pv;else delete a.photoPrev;markDirty('about')});
+  $('#avf').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;am.className='msg';am.textContent='Загружаю видео…';try{a.video=await upload(f,'video');app.querySelector('[data-one=video]').value=a.video;am.textContent='Видео загружено';markDirty('about')}catch(er){am.className='msg err';am.textContent='Не загрузилось. '+fail(er)}});
+}
+
+/* Курсы: texts of the language pages */
+function coursesScreen(){
+  const K=C.courses;['en','de'].forEach(lg=>{K[lg]=K[lg]||{};['sub','ind','pair','group'].forEach(f=>K[lg][f]=K[lg][f]||{ru:'',uk:''})});
+  const L2={sub:'Текст в начале страницы',ind:'Индивидуально — описание',pair:'В паре — описание',group:'Группа — описание'};
+  app.innerHTML='<main>'+head('courses')+['en','de'].map(lg=>'<div class="card" style="margin-bottom:16px"><h3>'+(lg==='en'?'Английский с нуля до C2':'Немецкий с нуля до C2')+'</h3>'
+     +Object.keys(L2).map(f=>'<div class="f"><span>'+L2[f]+'</span><div class="pair"><label><i>РУС</i><textarea data-c="'+lg+'.'+f+'.ru">'+esc(K[lg][f].ru)+'</textarea></label><label><i>УКР</i><textarea data-c="'+lg+'.'+f+'.uk">'+esc(K[lg][f].uk)+'</textarea></label></div></div>').join('')+'</div>').join('')
+   +'<p style="color:var(--ink2);font-size:14px">Цены форматов — в разделе «Цены».</p></main>';
+  bindBack();app.querySelectorAll('[data-c]').forEach(t=>t.addEventListener('input',()=>{const [lg,f,l]=t.dataset.c.split('.');K[lg][f][l]=t.value;markDirty('courses')}));
+}
+
+/* Тесты: questions, four options, the right one, audio; the scale of levels is fixed in the site code */
+let testLang='en';
+function testsScreen(){
+  const T=C.tests;T.en=T.en||[];T.de=T.de||[];const Q=T[testLang];
+  app.innerHTML='<main>'+head('tests','<button class="btn" id="addq">+ Вопрос</button>')
+   +'<div class="chk" style="margin-bottom:16px"><label><input type="radio" name="tl" value="en"'+(testLang==='en'?' checked':'')+'>Английский ('+T.en.length+')</label><label><input type="radio" name="tl" value="de"'+(testLang==='de'?' checked':'')+'>Немецкий ('+T.de.length+')</label></div>'
+   +'<div class="banner" style="margin:0 0 16px">Шкала уровней защищена: 90% правильных и больше — C1, от 75% — B2, от 60% — B1, от 40% — A2, меньше — A1. Если добавить или убрать вопросы, шкала пересчитается в процентах.</div>'
+   +(Q.length>12?'<input type="search" class="find" placeholder="Поиск по списку" aria-label="Поиск по списку" style="width:100%;box-sizing:border-box;padding:12px 16px;border:0;border-radius:14px;box-shadow:var(--press);margin:0 0 12px;font:inherit">':'')+'<div class="list">'+Q.map((q,i)=>'<div class="row" data-i="'+i+'"><span style="font-weight:600;color:var(--od);text-align:center">'+(i+1)+'</span><div class="t"><b><span class="tt">'+esc(q.text)+'</span>'+(q.audio?'<span class="badge">аудио</span>':'')+'</b><small>✓ '+esc((q.options||[])[q.correctIndex])+'</small></div>'
+     +'<div class="acts"><button class="btn ghost sm" data-a="edit">Изменить</button><button class="btn ghost sm" data-a="up">↑</button><button class="btn ghost sm" data-a="down">↓</button><button class="btn bad sm" data-a="del">Удалить</button></div></div>').join('')+'</div></main>';
+  bindBack();bindFind();
+  app.querySelectorAll('input[name=tl]').forEach(r=>r.addEventListener('change',()=>{testLang=r.value;testsScreen()}));
+  $('#addq').addEventListener('click',()=>editQ(-1));
+  app.querySelectorAll('.row').forEach(r=>r.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+r.dataset.i,a=b.dataset.a;
+    if(a==='edit')return editQ(i);
+    if(a==='up'&&i>0)[Q[i-1],Q[i]]=[Q[i],Q[i-1]];
+    if(a==='down'&&i<Q.length-1)[Q[i+1],Q[i]]=[Q[i],Q[i+1]];
+    if(a==='del'){if(!await ask('Удалить вопрос '+(i+1)+'? Он попадёт в «Корзину» на 30 дней.'))return;toTrash('tests',Q[i],(Q[i].text||'').slice(0,60),testLang);Q.splice(i,1)}
+    markDirty('tests');testsScreen()}));
+}
+function editQ(i){
+  const Q=C.tests[testLang],q=i<0?{text:'',options:['','','',''],correctIndex:0,audio:''}:clone(Q[i]);
+  dlg.innerHTML='<h3>'+(i<0?'Новый вопрос':'Вопрос '+(i+1))+'</h3><form id="qf"><label class="f"><span>Задание (на '+(testLang==='en'?'английском':'немецком')+')</span><textarea name="text">'+esc(q.text)+'</textarea></label>'
+   +'<div class="f"><span>Варианты (отметьте правильный)</span>'+[0,1,2,3].map(j=>'<label class="chk" style="margin-top:8px"><input type="radio" name="ok" value="'+j+'"'+(q.correctIndex===j?' checked':'')+'><input type="text" name="o'+j+'" value="'+esc((q.options||[])[j]||'')+'" style="flex:1"></label>').join('')+'</div>'
+   +'<div class="f"><span>Аудио для аудирования (необязательно)</span><input type="text" name="audio" value="'+esc(q.audio||'')+'" placeholder="ссылка или загрузите файл"><input type="file" accept="audio/*" id="qa"></div>'
+   +'<p class="msg" id="qm"></p><div class="foot"><button class="btn ghost" type="button" value="cancel">Отмена</button><button class="btn" type="submit">Готово</button></div></form>';
+  const f=dlg.querySelector('#qf'),m=dlg.querySelector('#qm');dlg.querySelector('[value=cancel]').addEventListener('click',()=>dlg.close());
+  dlg.querySelector('#qa').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;m.className='msg';m.textContent='Загружаю аудио…';try{f.audio.value=await upload(file,'audio');m.textContent='Аудио загружено'}catch(er){m.className='msg err';m.textContent='Не загрузилось. '+fail(er)}});
+  f.addEventListener('submit',e=>{e.preventDefault();const o=[0,1,2,3].map(j=>f['o'+j].value.trim());
+    if(!f.text.value.trim()||o.some(x=>!x)){m.className='msg err';m.textContent='Нужны задание и все четыре варианта.';return}
+    const x={text:f.text.value.trim(),options:o,correctIndex:+f.ok.value};if(f.audio.value.trim())x.audio=f.audio.value.trim();
+    if(i<0)Q.push(x);else Q[i]=x;dlg.close();markDirty('tests');testsScreen()});
+  dlg.showModal();
+}
+
+/* Настройки: own password, who can edit, links */
+async function settingsScreen(){
+  const {data:adm}=await sb.from('admins').select('email');
+  app.innerHTML='<main>'+head('settings')+'<div class="grid2"><div class="card"><h3>Сменить пароль</h3><form id="cp"><label class="f"><span>Новый пароль</span><input type="password" name="pw" autocomplete="new-password" minlength="8"></label>'
+   +'<label class="f"><span>Ещё раз</span><input type="password" name="pw2" autocomplete="new-password" minlength="8"></label><p class="msg" id="cm"></p><button class="btn" type="submit">Сохранить пароль</button></form></div>'
+   +'<div class="card"><h3>Доступ</h3><p>Вы вошли как <b>'+esc(user&&user.email)+'</b>.</p><p style="color:var(--ink2);font-size:14px">Редактировать сайт могут только адреса из списка администраторов. Добавить человека — через Карину.</p>'
+   +'<p><a href="index.html" target="_blank" rel="noopener">Открыть сайт ↗</a></p></div>'
+   +'<div class="card"><h3>Файлы</h3><p id="usage" style="margin:0 0 8px;font-weight:600">Считаю занятое место…</p><p style="color:var(--ink2);font-size:14px">Фото, которые больше нигде на сайте не используются (например, после замены), можно удалить, чтобы не занимать место. Файлы младше суток не трогаются.</p><button class="btn ghost" id="scan" type="button">Найти неиспользуемые</button><p class="msg" id="scm"></p></div>'
+   +'<div class="card"><h3>Двухфакторный вход</h3><div id="mfa"><p class="msg">Проверяю…</p></div></div>'
+   +'<div class="card"><h3>Копия и восстановление</h3><p style="color:var(--ink2);font-size:14px">Файл со всеми текстами, ценами, тестами и корзиной — на случай ошибки. Фото в него не входят, они лежат в хранилище.</p><button class="btn ghost" id="bk" type="button">Скачать копию</button> <label class="btn ghost" style="cursor:pointer">Восстановить из копии<input type="file" id="rs" accept="application/json,.json" hidden></label><p class="msg" id="bkm"></p></div>'
+   +'<div class="card"><h3>Приложение</h3><p>Версия <b>'+APP_VERSION+'</b></p><p style="color:var(--ink2);font-size:14px">Уведомления: пока не подключены (нужна серверная часть, см. документацию).</p><button class="btn ghost" id="chk" type="button">Проверить обновление</button><p class="msg" id="chm"></p></div></div></main>';
+  bindBack();
+  mfaCard();
+  checkStorage().then(r=>{const u=$('#usage');if(u)u.textContent='Занято в хранилище: '+(r.used/1e6).toFixed(1)+' МБ из 1024 МБ ('+r.pct+'%)'}).catch(e=>{const u=$('#usage');if(u)u.textContent='Не удалось посчитать место. '+fail(e)});
+  $('#bk').addEventListener('click',()=>{const rows={};Object.keys(SECTIONS).forEach(k=>{if(!SECTIONS[k].local)rows[k]=C[k]});
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'green-languages',format:1,at:new Date().toISOString(),version:APP_VERSION,rows},null,1)],{type:'application/json'}));
+    a.download='green-languages-copy-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+    const m=$('#bkm');m.className='msg';m.textContent='Копия скачана.'+(dirty?' В неё вошли и несохранённые правки.':'')});
+  const applyRows=async(rows,msg)=>{const m=$('#bkm'),keys=Object.keys(rows||{}).filter(k=>SECTIONS[k]&&!SECTIONS[k].local);if(!keys.length)throw new Error('В копии нет разделов.');
+    for(const k of keys){const v=rows[k];if(SECTIONS[k].list||SECTIONS[k].arr?!Array.isArray(v):(typeof v!=='object'||v===null||Array.isArray(v)))throw new Error('Раздел «'+SECTIONS[k].title+'» в копии повреждён, ничего не изменено.')}
+    const snap={};keys.forEach(k=>snap[k]=clone(C[k]));lsSet('gl-before-restore',{at:new Date().toISOString(),rows:snap});
+    for(const k of keys){C[k]=clone(rows[k]);await saveKey(k)}m.className='msg';m.innerHTML=msg(keys.length)+' <button class="btn ghost sm" id="unrs" type="button">Отменить</button>';
+    $('#unrs').addEventListener('click',async()=>{const b=lsGet('gl-before-restore',null);if(!b)return;try{for(const k of Object.keys(b.rows)){C[k]=clone(b.rows[k]);await saveKey(k)}m.textContent='Возвращено как было до восстановления.'}catch(e){m.className='msg err';m.textContent=fail(e)}})};
+  $('#rs').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('#bkm');m.className='msg';
+    if(dirty){m.className='msg err';m.textContent='Сначала сохраните или отмените текущие правки.';return}
+    try{const j=JSON.parse(await f.text());if(j.app!=='green-languages'||!j.rows||typeof j.rows!=='object')throw new Error('Это не копия Green Languages.');
+      const ks=Object.keys(j.rows).filter(k=>SECTIONS[k]&&!SECTIONS[k].local);
+      if(!await ask('Вернуть из копии от '+String(j.at||'').slice(0,10)+' разделы: '+ks.map(k=>SECTIONS[k].title).join(', ')+'? Сохранённое сейчас в этих разделах будет заменено (кнопка «Отменить» останется на экране).'))return;
+      m.textContent='Восстанавливаю…';await applyRows(j.rows,n=>'Восстановлено разделов: '+n+'.')}
+    catch(er){m.className='msg err';m.textContent=er.message&&!isNet(why(er))?er.message:fail(er)}});
+  $('#chk').addEventListener('click',async()=>{const m=$('#chm');m.textContent='Проверяю…';const v=await newVersion();m.textContent=v?'Есть новая версия '+v+'.':'Установлена последняя версия.';if(v)offerUpdate(v)});
+  $('#scan').addEventListener('click',async()=>{const m=$('#scm'),b=$('#scan');m.className='msg';m.textContent='Ищу…';b.disabled=true;
+    try{const {files,unused,size}=await unusedFiles();b.disabled=false;
+      if(!unused.length){m.textContent='Все '+files+' файлов используются.';return}
+      m.innerHTML='Не используются: '+unused.length+' из '+files+' ('+(size/1e6).toFixed(1)+' МБ). <button class="btn bad sm" id="del" type="button">Удалить</button>';
+      $('#del').addEventListener('click',async()=>{if(!await ask('Удалить '+unused.length+' неиспользуемых файлов? Вернуть их будет нельзя.'))return;m.textContent='Удаляю…';
+        let n=0;for(let i=0;i<unused.length;i+=100){const {error}=await sb.storage.from('media').remove(unused.slice(i,i+100));if(error){m.className='msg err';m.textContent='Не удалилось. '+fail(error);return}n+=Math.min(100,unused.length-i)}
+        m.textContent='Удалено файлов: '+n+'.'})}
+    catch(e){b.disabled=false;m.className='msg err';m.textContent=fail(e)}});
+  $('#cp').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,cm=$('#cm');
+    if(f.pw.value.length<8||f.pw.value!==f.pw2.value){cm.className='msg err';cm.textContent=f.pw.value.length<8?'Минимум 8 символов.':'Пароли не совпадают.';return}
+    const {error}=await sb.auth.updateUser({password:f.pw.value});cm.className=error?'msg err':'msg';cm.textContent=error?error.message:'Пароль изменён.';if(!error){f.reset();note('security','Пароль изменён','Пароль для входа в приложение сменили на этом устройстве.','pw-'+Date.now())}});
+}
+
+/* ---------------- two-step sign-in (authenticator app) ---------------- */
+async function mfaLoginScreen(msg){navOff();
+  const {data,error}=await sb.auth.mfa.listFactors();if(error)return netScreen(error,mfaLoginScreen);
+  const f=((data||{}).totp||[]).find(x=>x.status==='verified');if(!f){mfaOk=true;return home()}
+  app.innerHTML='<div class="login card"><h1>Код из приложения</h1><p style="color:var(--ink2);margin:0">Откройте приложение-аутентификатор на телефоне и введите 6 цифр для Green Languages.</p>'
+   +'<form id="mf"><label class="f"><span>Код</span><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><p class="msg" id="mm"></p><button class="btn" type="submit" style="width:100%">Войти</button></form>'
+   +'<p style="margin-top:16px"><button class="link" id="mfaout" type="button">Выйти</button></p></div>';
+  const mm=$('#mm');if(msg){mm.className='msg err';mm.textContent=msg}
+  $('#mfaout').addEventListener('click',()=>sb.auth.signOut());
+  $('#mf').addEventListener('submit',async e=>{e.preventDefault();mm.className='msg';mm.textContent='Проверяю…';
+    try{const c=await sb.auth.mfa.challenge({factorId:f.id});if(c.error)throw c.error;const v=await sb.auth.mfa.verify({factorId:f.id,challengeId:c.data.id,code:e.target.code.value.trim()});if(v.error)throw v.error;mfaOk=true;home()}
+    catch(er){mm.className='msg err';mm.textContent=isNet(why(er))?fail(er):'Неверный код. Проверьте, что время на телефоне стоит по сети, и введите новый код.'}})}
+async function mfaCard(){
+  const box=$('#mfa');if(!box)return;const {data,error}=await sb.auth.mfa.listFactors();if(error){box.textContent='Не удалось проверить. '+fail(error);return}
+  const on=((data||{}).totp||[]).filter(x=>x.status==='verified');
+  if(on.length){box.innerHTML='<p>Включён. При входе приложение спрашивает код из приложения-аутентификатора.</p><button class="btn bad sm" id="mfaoff" type="button">Выключить</button><p class="msg" id="mfam"></p>';
+    $('#mfaoff').addEventListener('click',async()=>{if(!await ask('Выключить двухфакторный вход? Защита аккаунта станет слабее.'))return;const r=await sb.auth.mfa.unenroll({factorId:on[0].id});if(r.error){$('#mfam').className='msg err';$('#mfam').textContent=fail(r.error);return}note('security','Двухфакторный вход выключен','Выключили на этом устройстве.','mfaoff-'+Date.now());mfaCard()});return}
+  box.innerHTML='<p style="color:var(--ink2);font-size:14px">Кроме пароля, при входе нужен код из приложения на телефоне (Google Authenticator, Microsoft Authenticator, 1Password и подобные). Это защищает сайт, даже если пароль узнают.</p><button class="btn" id="mfaon" type="button">Включить</button><p class="msg" id="mfam"></p>';
+  $('#mfaon').addEventListener('click',async()=>{const m=$('#mfam');m.className='msg';m.textContent='Готовлю…';
+    const r=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'Green Languages '+new Date().toISOString().slice(0,10)});
+    if(r.error){m.className='msg err';m.textContent=/disabled|not enabled|enroll/i.test(r.error.message||'')?'Двухфакторный вход ещё не включён в Supabase. Напишите Карине.':fail(r.error);return}
+    const t=r.data.totp;box.innerHTML='<p>1. Откройте приложение-аутентификатор и добавьте аккаунт по этому QR-коду (или введите ключ вручную).</p><p><img src="'+esc(t.qr_code)+'" alt="QR-код" width="180" height="180"></p><p style="font-size:13px;word-break:break-all">Ключ: <b>'+esc(t.secret)+'</b></p>'
+      +'<p>2. Введите 6 цифр из приложения.</p><form id="mfv"><label class="f"><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="btn" type="submit">Подтвердить</button></form><p class="msg" id="mfam"></p>';
+    $('#mfv').addEventListener('submit',async e=>{e.preventDefault();const mm=$('#mfam');mm.className='msg';mm.textContent='Проверяю…';
+      try{const c=await sb.auth.mfa.challenge({factorId:r.data.id});if(c.error)throw c.error;const v=await sb.auth.mfa.verify({factorId:r.data.id,challengeId:c.data.id,code:e.target.code.value.trim()});if(v.error)throw v.error;
+        mfaOk=true;note('security','Двухфакторный вход включён','При входе нужен код из приложения.','mfaon-'+Date.now());mfaCard()}
+      catch(er){mm.className='msg err';mm.textContent=isNet(why(er))?fail(er):'Код не подошёл. Введите новый.'}})})}
+
+/* ---------------- unused files: everything in the bucket that no section refers to, older than a day ---------------- */
+async function mediaFiles(){
+  const all=[],walk=async pre=>{for(let off=0;;off+=1000){const {data,error}=await sb.storage.from('media').list(pre,{limit:1000,offset:off});if(error)throw error;
+    for(const x of data||[]){const p=(pre?pre+'/':'')+x.name;if(x.id===null||!x.metadata)await walk(p);else all.push({p,size:(x.metadata||{}).size||0,t:Date.parse(x.created_at||0)})}if(!data||data.length<1000)break}};
+  await walk('');return all}
+async function unusedFiles(){
+  const all=await mediaFiles(),used=new Set([...mediaPaths(C),...mediaPaths(DB),...mediaPaths(BASE)]),day=Date.now()-864e5;
+  const un=all.filter(f=>!used.has(f.p)&&f.t&&f.t<day);return {files:all.length,unused:un.map(f=>f.p),size:un.reduce((a,f)=>a+f.size,0)}}
+/* the free plan holds 1 GB of files; the app tells when it is getting full */
+const FREE_STORAGE=1024e6;
+async function checkStorage(){const used=(await mediaFiles()).reduce((a,f)=>a+f.size,0),pct=Math.round(used/FREE_STORAGE*100);
+  if(pct>=80)note('storage','Хранилище заполнено на '+pct+'%','Удалите ненужное в «Настройки → Найти неиспользуемые» или сожмите видео.','stor-'+new Date().toISOString().slice(0,10));return {used,pct}}
+
+/* ---------------- notifications: history on this device, categories, unread ---------------- */
+const NOTE_KINDS={update:['Новая версия приложения',true],connection:['Проблемы со связью',true],storage:['Место в хранилище',true],security:['Важное о безопасности',true],orders:['Новые заявки (пока не подключено)',false],payments:['Оплаты (пока не подключено)',false]};
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const noteOn=kd=>{const p=lsGet('gl-note-prefs',{});return kd in p?p[kd]:NOTE_KINDS[kd][1]};
+const unread=()=>lsGet('gl-notes',[]).filter(n=>!n.read).length;
+function note(kind,title,body,once){if(!NOTE_KINDS[kind]||!noteOn(kind))return;const L=lsGet('gl-notes',[]);if(once&&L.some(n=>n.once===once))return;
+  L.unshift({id:Date.now()+Math.random().toString(36).slice(2,5),t:new Date().toISOString(),kind,title,body:body||'',read:false,once:once||undefined});lsSet('gl-notes',L.slice(0,100));
+  const b=document.querySelector('.tile[data-k=notes] .n');if(b)b.textContent=unread()||''}
+function notesScreen(){
+  const L=lsGet('gl-notes',[]),fresh=new Set(L.filter(n=>!n.read).map(n=>n.id));
+  app.innerHTML='<main>'+head('notes','<button class="btn ghost sm" id="clr" type="button">Очистить историю</button>')
+   +'<div class="card"><h3>Что показывать</h3>'+Object.entries(NOTE_KINDS).map(([k,v])=>'<div class="f chk"><label><input type="checkbox" data-nk="'+k+'"'+(noteOn(k)?' checked':'')+'>'+v[0]+'</label></div>').join('')
+   +'<p class="hint">Уведомления хранятся на этом устройстве. Заявки и оплаты появятся, когда будут подключены.</p></div>'
+   +'<div class="card" style="margin-top:16px"><h3>На телефон, когда приложение закрыто</h3><p style="color:var(--ink2);font-size:14px">'+(VAPID_PUBLIC_KEY?'':'Пока не подключено: для этого нужен серверный ключ (см. инструкцию). ')+'На iPhone такие уведомления работают, только если приложение добавлено «На экран Домой» (iOS 16.4 и новее). На Android — в Chrome.</p><button class="btn" id="pushon" type="button"'+(VAPID_PUBLIC_KEY?'':' disabled')+'>Включить на этом телефоне</button><p class="msg" id="pushm"></p></div>'
+   +'<h3 style="margin:24px 0 8px">История</h3>'+(L.length?'<div class="list">'+L.map(n=>'<div class="row" style="'+(fresh.has(n.id)?'font-weight:600':'')+'"><span>'+(fresh.has(n.id)?'●':'')+'</span><div class="t"><b><span class="tt">'+esc(n.title)+'</span></b><small>'+esc(n.body)+' · '+new Date(n.t).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</small></div><span></span></div>').join('')+'</div>':'<p class="msg">Пока ничего нет.</p>')+'</main>';
+  bindBack();lsSet('gl-notes',L.map(n=>Object.assign(n,{read:true})));
+  app.querySelectorAll('[data-nk]').forEach(i=>i.addEventListener('change',()=>{const p=lsGet('gl-note-prefs',{});p[i.dataset.nk]=i.checked;lsSet('gl-note-prefs',p)}));
+  $('#clr').addEventListener('click',()=>{lsSet('gl-notes',[]);notesScreen()});
+  const pb=$('#pushon');if(pb)pb.addEventListener('click',async()=>{const m=$('#pushm');try{const sub=await enablePush();m.className='msg';m.textContent=sub?'Включено: уведомления будут приходить на этот телефон.':'Не удалось включить.'}catch(e){m.className='msg err';m.textContent=fail(e)}})
+}
+
+/* ---------------- trash: deleted materials for 30 days ---------------- */
+function trashScreen(){
+  const T=C.trash=(C.trash||[]).filter(x=>Date.now()-Date.parse(x.at)<TRASH_DAYS*864e5),title=k=>k==='tests'?'Тесты':(SECTIONS[k]&&SECTIONS[k].title)||k;
+  app.innerHTML='<main>'+head('trash')+'<p class="hint">Удалённое лежит здесь 30 дней. «Вернуть» кладёт материал на своё место, потом нажмите «Сохранить». Через 30 дней он исчезает насовсем вместе с лишними файлами.</p>'
+   +(T.length?'<div class="list">'+T.map((x,i)=>'<div class="row" data-i="'+i+'"><span></span><div class="t"><b><span class="tt">'+esc(x.name)+'</span></b><small>'+esc(title(x.k))+(x.sub?' · '+esc(x.sub.toUpperCase()):'')+' · удалено '+new Date(x.at).toLocaleDateString('ru')+'</small></div><div class="acts"><button class="btn ghost sm" data-a="back">Вернуть</button><button class="btn bad sm" data-a="gone">Удалить насовсем</button></div></div>').join('')+'</div>':'<p class="msg">В корзине пусто.</p>')+'</main>';
+  bindBack();
+  app.querySelectorAll('.row').forEach(r=>r.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+r.dataset.i,x=T[i];
+    if(b.dataset.a==='gone'){if(dirty&&dirty!=='trash'){say('Сначала нажмите «Сохранить» — потом можно удалять из корзины.');return}
+      if(!await ask('Удалить «'+x.name+'» насовсем? Вернуть будет нельзя.'))return;T.splice(i,1);C.trash=T;markDirty('trash');return trashScreen()}
+    if(dirty&&dirty!==x.k){say('Сначала нажмите «Сохранить» — потом можно вернуть материал из другого раздела.');return}
+    const dest=x.k==='tests'?(C.tests[x.sub]=C.tests[x.sub]||[]):C[x.k];if(!Array.isArray(dest))return;
+    dest.unshift(x.item);T.splice(i,1);C.trash=T;TD=true;markDirty(x.k);trashScreen()}));
+}
+
+/* ---------------- help ---------------- */
+function helpScreen(){
+  const Q=[['Как добавить или изменить материал','Откройте раздел, нажмите «+ Добавить» или «Изменить», заполните поля, нажмите «Готово», затем внизу «Сохранить». Сайт обновляется сразу, ничего больше делать не нужно.'],
+   ['Я нажала «Сохранить», но передумала','До «Сохранить» можно нажать «Отменить» — всё вернётся как было. После сохранения вернуть прежнюю версию можно только вручную (удалённое — из «Корзины»).'],
+   ['Я случайно удалила материал','Откройте «Корзину»: удалённое лежит там 30 дней. Нажмите «Вернуть», затем «Сохранить».'],
+   ['Как загрузить фото или видео','В окне изменения нажмите на поле фото и выберите файл. Фото приложение уменьшает само. Видео — до 50 МБ; для длинных лучше вставить ссылку на YouTube. Фото убирается крестиком.'],
+   ['Как поменять порядок карточек','Кнопки ↑ и ↓ у каждой строки. Порядок в списке — порядок на сайте.'],
+   ['Как скрыть, а не удалять','Кнопка «Скрыть»: материал остаётся в приложении, но с сайта пропадает. «Показать» возвращает его.'],
+   ['Нет интернета','Ничего не потеряется: правка остаётся на экране. Когда связь вернётся, нажмите «Сохранить» ещё раз.'],
+   ['Как сохранить копию','«Настройки» → «Скачать копию». Хорошо делать раз в месяц и после больших изменений. Файл храните у себя.'],
+   ['Появилась плашка «Доступна новая версия»','Сохраните то, что редактируете, и нажмите «Обновить сейчас». Вход сохранится.'],
+   ['Что-то не работает','Сделайте снимок экрана и отправьте Карине, указав, что вы нажимали.']];
+  app.innerHTML='<main>'+head('help')+Q.map(([a,b])=>'<details class="card" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:600">'+esc(a)+'</summary><p style="margin:10px 0 0;color:var(--ink2)">'+esc(b)+'</p></details>').join('')+'<p class="hint">Версия приложения: '+APP_VERSION+'</p></main>';
+  bindBack();
+}
+
+/* ---------------- version, updates, offline shell ---------------- */
+const APP_VERSION='2026.12.03-5';
+async function newVersion(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VERSION='([^']+)'/);return m&&m[1]!==APP_VERSION?m[1]:null}catch(e){return null}}
+let offered=null;
+function offerUpdate(v){if(offered===v||document.querySelector('.upd'))return;offered=v;note('update','Доступна новая версия '+v,'Нажмите «Обновить сейчас» внизу экрана или в «Настройках».','upd-'+v);const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');
+  d.innerHTML='<span>Доступна новая версия приложения ('+esc(v)+').</span><button class="go" type="button">Обновить сейчас</button><button class="later" type="button">Позже</button>';
+  d.querySelector('.later').addEventListener('click',()=>d.remove());
+  /* the session lives in the browser, so a reload keeps Dayana signed in; unsaved edits are saved first */
+  d.querySelector('.go').addEventListener('click',()=>{if(dirty){say('Сначала сохраните изменения — потом обновите.');return}location.reload()});document.body.appendChild(d)}
+const checkUpdate=async()=>{const v=await newVersion();if(v)offerUpdate(v)};
+addEventListener('focus',checkUpdate);setInterval(checkUpdate,30*60e3);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('admin-sw.js',{scope:'./admin.html'}).catch(()=>{});
+/* push: the service worker already shows notifications it receives; subscribing needs a public VAPID key and a server
+   function that sends them (see docs/ARCHITECTURE.md) — until then nothing asks Dayana for permission */
+const VAPID_PUBLIC_KEY='';
+async function enablePush(){if(!VAPID_PUBLIC_KEY||!('PushManager' in window))return null;
+  if(window.Notification&&Notification.permission==='denied')throw new Error('Уведомления запрещены в настройках телефона для этого приложения. Разрешите их там и повторите.');
+  const r=await navigator.serviceWorker.ready;const pad='='.repeat((4-VAPID_PUBLIC_KEY.length%4)%4);
+  const k=Uint8Array.from(atob((VAPID_PUBLIC_KEY+pad).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});const j=sub.toJSON();
+  /* the server keeps the device's address, so the push function can reach it; the table is proposed in supabase/proposed-notifications.sql */
+  const {error}=await sb.from('push_subscriptions').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,kinds:Object.keys(NOTE_KINDS).filter(noteOn)});
+  if(error){await sub.unsubscribe();throw /push_subscriptions|PGRST205|42P01/.test((error.message||'')+(error.code||''))?new Error('На сервере ещё не подключены уведомления (нет таблицы подписок). Напишите Карине.'):error}
+  return sub}
+
+/* ---------------- auth flow ---------------- */
+const outBtn=document.getElementById('out'),who=document.getElementById('who');
+outBtn.addEventListener('click',async()=>{if(dirty&&!await ask('Есть несохранённые изменения. Выйти?'))return;clean();await sb.auth.signOut()});
+const wantsPassword=()=>/type=(recovery|invite)/.test(location.hash)||/type=(recovery|invite)/.test(location.search);
+let inside=false; // the app is open: token refreshes must not throw Dayana back to the start mid-edit
+sb.auth.onAuthStateChange((ev,session)=>{user=session&&session.user;who.textContent=user?user.email:'';outBtn.hidden=!user;
+  setTimeout(()=>{ // supabase-js asks not to call it again inside this callback
+    if(ev==='PASSWORD_RECOVERY'){inside=true;return setPasswordScreen()}
+    if(ev==='SIGNED_OUT'||!user){inside=false;mfaOk=false;return loginScreen()}
+    if(inside)return;inside=true;wantsPassword()?setPasswordScreen():home()},0)});
+})();
+</script>
+</body>
+</html>
