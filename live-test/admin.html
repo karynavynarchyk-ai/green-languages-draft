@@ -198,6 +198,7 @@ async function saveKey(k){
   const now=q.data&&q.data[0]&&q.data[0].updated_at;
   if(now&&STAMP[k]&&now!==STAMP[k]&&!confirm('Этот раздел недавно сохранили на другом устройстве. Сохранить вашу версию поверх?'))throw new Error('Сохранение отменено. Откройте раздел заново, чтобы увидеть свежую версию.');
   const {data,error,status}=await sb.from('content').upsert({key:k,data:C[k]}).select('updated_at');if(error)throw err(error,status);
+  if(!data||!data.length)throw new Error('База не подтвердила сохранение, изменения НЕ сохранены. Попробуйте ещё раз или напишите Карине.');
   STAMP[k]=data&&data[0]&&data[0].updated_at||STAMP[k];DB[k]=clone(C[k])}
 /* photos: long side at most 2400 px, JPEG quality 0.86 (no visible loss on the site); a phone photo of 4–8 MB becomes 0.3–0.8 MB.
    A PNG with transparency stays PNG. If the result is not smaller, the original is kept. */
@@ -236,7 +237,7 @@ let editTick=0;   /* counts edits: the «Сохранено» message may only c
 function markDirty(k){dirty=k;editTick++;bar.hidden=false;st.textContent='Есть несохранённые изменения'}
 function clean(){dirty=null;bar.hidden=true}
 document.getElementById('save').addEventListener('click',async()=>{if(!dirty)return;const b=document.getElementById('save');b.disabled=true;st.textContent='Сохраняю…';
-  try{const tk=editTick,k=dirty,before=clone(DB[k]);if(TD){await saveKey('trash');TD=false}await saveKey(k);st.textContent='Сохранено — уже на сайте';setTimeout(()=>{if(editTick===tk)clean()},1200);dropUnused(before)}catch(e){st.textContent='Не сохранилось. '+fail(e)+(isNet(why(e))?' Нажмите «Сохранить» ещё раз — или дождитесь связи, сохраню сама.':'');if(isNet(why(e)))retryNet=()=>{if(dirty)b.click()}}b.disabled=false});
+  try{const tk=editTick,k=dirty,before=DB[k]===undefined?null:clone(DB[k]);   /* a section never saved before has nothing to compare with */if(TD){await saveKey('trash');TD=false}await saveKey(k);st.textContent='Сохранено — уже на сайте';setTimeout(()=>{if(editTick===tk)clean()},1200);dropUnused(before)}catch(e){st.textContent='Не сохранилось. '+fail(e)+(isNet(why(e))?' Нажмите «Сохранить» ещё раз — или дождитесь связи, сохраню сама.':'');if(isNet(why(e)))retryNet=()=>{if(dirty)b.click()}}b.disabled=false});
 document.getElementById('undo').addEventListener('click',()=>{if(!dirty)return;const k=dirty;revert();clean();open(k)});
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 
@@ -584,7 +585,7 @@ function helpScreen(){
 }
 
 /* ---------------- version, updates, offline shell ---------------- */
-const APP_VERSION='2026.12.01-4';
+const APP_VERSION='2026.12.02-2';
 async function newVersion(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VERSION='([^']+)'/);return m&&m[1]!==APP_VERSION?m[1]:null}catch(e){return null}}
 let offered=null;
 function offerUpdate(v){if(offered===v||document.querySelector('.upd'))return;offered=v;note('update','Доступна новая версия '+v,'Нажмите «Обновить сейчас» внизу экрана или в «Настройках».','upd-'+v);const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');
