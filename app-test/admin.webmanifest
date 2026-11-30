@@ -1,6 +1,6 @@
 {
-  "name": "Green Languages",
-  "short_name": "Green Languages",
+  "name": "GL ТЕСТ · тестовая база",
+  "short_name": "GL ТЕСТ",
   "description": "Приложение Green Languages: управление сайтом школы",
   "lang": "ru",
   "start_url": "admin.html",
