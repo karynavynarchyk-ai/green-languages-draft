@@ -1381,7 +1381,7 @@ dialog.buy .x{position:absolute;right:16px;top:16px;width:40px;height:40px;borde
         <label class="af af-wide"><span class="af-l"><span data-l="ru">Комментарий или вопрос</span><span data-l="uk">Коментар або питання</span></span><textarea name="note" rows="4"></textarea></label>
         <label class="af-ok af-wide"><input type="checkbox" name="consent" required><span><span data-l="ru">Согласен(на) на обработку данных (<a href="datenschutz.html">Datenschutz</a>)</span><span data-l="uk">Погоджуюся на обробку даних (<a href="datenschutz.html">Datenschutz</a>)</span></span></label>
         <p class="af-msg" id="afmsg" role="status" aria-live="polite"></p>
-        <div class="af af-wide af-via"><span class="af-l"><span data-l="ru">Куда отправить заявку</span><span data-l="uk">Куди надіслати заявку</span></span><div class="seg" role="radiogroup"><label><input type="radio" name="via" value="tg" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z M9 13l9-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Telegram</span></label><label><input type="radio" name="via" value="wa"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>WhatsApp</span></label></div><small class="via-note" data-for="tg"><span data-l="ru">Откроется чат с Даяной, текст заявки уже будет скопирован: останется вставить и отправить.</span><span data-l="uk">Відкриється чат із Даяною, текст заявки вже буде скопійовано: залишиться вставити й надіслати.</span></small><small class="via-note" data-for="wa" hidden><span data-l="ru">Откроется WhatsApp с готовым текстом заявки: останется нажать «Отправить».</span><span data-l="uk">Відкриється WhatsApp із готовим текстом заявки: залишиться натиснути «Надіслати».</span></small></div>
+        <div class="af af-wide af-via"><span class="af-l"><span data-l="ru">Куда отправить заявку</span><span data-l="uk">Куди надіслати заявку</span></span><div class="seg" role="radiogroup"><label><input type="radio" name="via" value="tg" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z M9 13l9-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Telegram</span></label><label><input type="radio" name="via" value="wa"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>WhatsApp</span></label></div><small class="via-note" data-for="tg"><span data-l="ru">Откроется чат с Даяной. Текст заявки подставится сам, а если нет — он уже скопирован: останется вставить и отправить.</span><span data-l="uk">Відкриється чат із Даяною. Текст заявки підставиться сам, а якщо ні — він уже скопійований: залишиться вставити й надіслати.</span></small><small class="via-note" data-for="wa" hidden><span data-l="ru">Откроется WhatsApp с готовым текстом заявки: останется нажать «Отправить».</span><span data-l="uk">Відкриється WhatsApp із готовим текстом заявки: залишиться натиснути «Надіслати».</span></small></div>
         <div class="af-send af-wide"><button class="btn btn-lg" type="submit" data-via="tg"><span data-for="tg"><span data-l="ru">Отправить заявку в Telegram</span><span data-l="uk">Надіслати заявку в Telegram</span></span><span data-for="wa" hidden><span data-l="ru">Отправить заявку в WhatsApp</span><span data-l="uk">Надіслати заявку у WhatsApp</span></span></button></div>
       </form></div></section>
   </main>
@@ -1431,7 +1431,7 @@ root.classList.toggle('scrolled',scrollY>8);
   b.addEventListener('click',e=>{e.stopPropagation();set(!dd.classList.contains('open'))});document.addEventListener('click',e=>{if(!dd.contains(e.target))set(false)});
   addEventListener('keydown',e=>{if(e.key==='Escape')set(false)})}
 })();
-/* ---- application form: builds a message and opens WhatsApp, or copies it and opens Telegram (Telegram cannot prefill a chat) ---- */
+/* ---- application form: Telegram is the main channel (the chat opens with the text in the message field where Telegram supports it, and the text is also copied); WhatsApp is the second way ---- */
 (()=>{const f=document.getElementById('aform');if(!f)return;
   const T={fmt:[['Группа','Група'],['В паре','У парі'],['Индивидуально','Індивідуально'],['Разговорный клуб','Розмовний клуб'],['Подготовка к экзамену','Підготовка до іспиту'],['Пока не знаю','Поки не знаю']],
     lvl:[['С нуля','З нуля'],['A1','A1'],['A2','A2'],['B1','B1'],['B2','B2'],['C1','C1'],['C2','C2'],['Не знаю','Не знаю']]};
@@ -1447,10 +1447,15 @@ root.classList.toggle('scrolled',scrollY>8);
     const c=(d.get('contact')||'').trim();if(c)lines.push((U?'Контакт: ':'Контакт: ')+c);
     lines.push((U?'Мова: ':'Язык: ')+lang,(U?'Формат: ':'Формат: ')+d.get('format'),(U?'Рівень: ':'Уровень: ')+d.get('level'));
     const n=(d.get('note')||'').trim();if(n)lines.push((U?'Коментар: ':'Комментарий: ')+n);const text=lines.join('\n');
-    if(via==='wa'){window.open('https://wa.me/4915161730335?text='+encodeURIComponent(text),'_blank','noopener');say('Открываем WhatsApp: осталось нажать «Отправить».','Відкриваємо WhatsApp: залишилося натиснути «Надіслати».');return}
-    let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(_){}
-    window.open('https://t.me/Green_Languages','_blank','noopener');
-    say(ok?'Текст заявки скопирован: вставьте его в чат Telegram.':'Откройте чат Telegram и напишите нам, текст ниже можно скопировать.',ok?'Текст заявки скопійовано: вставте його в чат Telegram.':'Відкрийте чат Telegram і напишіть нам.')})})();
+    /* the contacts come from the app (Dayana changes them there): the form follows */
+    const C=window.GL_CONTACTS||{},tgU=C.tg||'Green_Languages',waN=C.wa||'4915161730335';msg.style.whiteSpace='';
+    if(via==='wa'){window.open('https://wa.me/'+waN+'?text='+encodeURIComponent(text),'_blank','noopener');say('Открываем WhatsApp: осталось нажать «Отправить».','Відкриваємо WhatsApp: залишилося натиснути «Надіслати».');return}
+    /* copy first (the page must still be in front), open the chat in the same click so the browser allows it */
+    const cp=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(text).then(()=>true,()=>false):Promise.resolve(false);
+    window.open('https://t.me/'+tgU+'?text='+encodeURIComponent(text),'_blank','noopener');
+    const ok=await cp;
+    if(ok)say('Открываем Telegram. Если текста заявки нет в поле сообщения, вставьте его: он скопирован.','Відкриваємо Telegram. Якщо тексту заявки немає в полі повідомлення, вставте його: він скопійований.');
+    else{say('Открываем Telegram. Если текст не подставился, скопируйте заявку отсюда и вставьте в чат:\n\n'+text,'Відкриваємо Telegram. Якщо текст не підставився, скопіюйте заявку звідси й вставте в чат:\n\n'+text);msg.style.whiteSpace='pre-wrap'}})})();
 
 /* where the request goes: the choice above the button sets its text and what happens */
 (()=>{const f=document.getElementById('aform'),b=f&&f.querySelector('.btn[type=submit]');if(!b)return;f.addEventListener('change',e=>{if(e.target.name!=='via')return;const w=e.target.value;b.dataset.via=w;f.querySelectorAll('[data-for]').forEach(x=>x.hidden=x.dataset.for!==w)})})();

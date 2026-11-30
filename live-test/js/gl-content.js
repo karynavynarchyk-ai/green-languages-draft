@@ -124,6 +124,8 @@
     $$('a[href*="wa.me/"]').forEach(a => { if (wa) a.href = 'https://wa.me/' + wa; else a.hidden = true; });
     $$('a[href*="instagram.com/"]').forEach(a => { if (ig) a.href = 'https://www.instagram.com/' + ig + '/'; });
     window.GL_CONTACTS = { tg, wa };
+    /* no WhatsApp number in the app: the second way of sending a request disappears, Telegram stays */
+    $$('input[name=via][value=wa]').forEach(r => { const l = r.closest('label'); if (l) l.hidden = !wa; });
   }
 
   /* ---------- intensives list ---------- */
@@ -132,6 +134,16 @@
     const I = visible(c.intensives).filter(i => i.status !== 'finished'); if (!I.length) { box.innerHTML = '<p class="lead">' + L({ ru: 'Новые интенсивы появятся здесь.', uk: 'Нові інтенсиви з’являться тут.' }) + '</p>'; return; }
     box.innerHTML = I.map(i => '<div class="card icard" style="margin-top:24px">' + (i.img ? '<img src="' + esc(img(i.img)) + '" alt="" loading="lazy">' : '') + '<div><span class="badge">' + L(i.status === 'record' ? { ru: 'Запись', uk: 'Запис' } : { ru: 'Скоро старт', uk: 'Незабаром старт' }) + '</span><h3 style="margin-top:12px">' + L(i.title) + '</h3><p>' + L(i.desc) + '</p>'
       + '<span class="sum">' + esc(eur(i.price)) + '</span>' + (i.url ? '<a class="btn btn-lg" href="' + esc(safeUrl(i.url)) + '">' + L({ ru: 'Подробнее', uk: 'Докладніше' }) + '</a>' : '') + '</div></div>').join('');
+  }
+
+  /* ---------- the intensive's own page: price comes from the app (the page was written with 39 €) ---------- */
+  function renderIntensivePage(c) {
+    const file = (location.pathname.split('/').pop() || '').toLowerCase();
+    const it = (c.intensives || []).find(i => i && i.url && String(i.url).toLowerCase() === file); if (!it) return;
+    window.GL_INTENSIVE = it;
+    if (it.price == null || it.price === '' || isNaN(+it.price)) return;
+    const price = (+it.price) + ' €';
+    $$('[data-buy] [data-l], .card .sum, .pg-hero .sub [data-l]').forEach(n => { n.textContent = n.textContent.replace(/\d+(?:[.,]\d+)?\s*€/, price); });
   }
 
   /* ---------- first screen: line above, title, text, number of students, photo and video of Dayana ---------- */
@@ -204,7 +216,7 @@
   function apply(c) {
     const s = JSON.stringify(c); if (s === drawn) return; drawn = s;
     window.GL_CONTENT = c;
-    [renderTeachers, renderPrices, renderReviews, renderFaq, renderContacts, renderIntensives, renderAbout, renderResults, renderCourses, renderGroups, renderTests].forEach(f => { try { f(c); } catch (e) { console.warn('content', f.name, e); } });
+    [renderTeachers, renderPrices, renderReviews, renderFaq, renderContacts, renderIntensives, renderIntensivePage, renderAbout, renderResults, renderCourses, renderGroups, renderTests].forEach(f => { try { f(c); } catch (e) { console.warn('content', f.name, e); } });
     document.dispatchEvent(new CustomEvent('gl-content', { detail: c }));
   }
   /* shown once the content and the fonts are in, so no text re-wraps in front of the reader (the timer in <head> still caps the wait) */
