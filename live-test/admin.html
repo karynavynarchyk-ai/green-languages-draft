@@ -551,7 +551,7 @@ function notesScreen(){
   bindBack();lsSet('gl-notes',L.map(n=>Object.assign(n,{read:true})));
   app.querySelectorAll('[data-nk]').forEach(i=>i.addEventListener('change',()=>{const p=lsGet('gl-note-prefs',{});p[i.dataset.nk]=i.checked;lsSet('gl-note-prefs',p)}));
   $('#clr').addEventListener('click',()=>{lsSet('gl-notes',[]);notesScreen()});
-  const pb=$('#pushon');if(pb)pb.addEventListener('click',async()=>{const m=$('#pushm');try{const sub=await enablePush();m.textContent=sub?'Включено. Подписка готова к отправке на сервер.':'Не удалось включить.'}catch(e){m.className='msg err';m.textContent=fail(e)}})
+  const pb=$('#pushon');if(pb)pb.addEventListener('click',async()=>{const m=$('#pushm');try{const sub=await enablePush();m.className='msg';m.textContent=sub?'Включено: уведомления будут приходить на этот телефон.':'Не удалось включить.'}catch(e){m.className='msg err';m.textContent=fail(e)}})
 }
 
 /* ---------------- trash: deleted materials for 30 days ---------------- */
@@ -585,7 +585,7 @@ function helpScreen(){
 }
 
 /* ---------------- version, updates, offline shell ---------------- */
-const APP_VERSION='2026.12.02-2';
+const APP_VERSION='2026.12.02-3';
 async function newVersion(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VERSION='([^']+)'/);return m&&m[1]!==APP_VERSION?m[1]:null}catch(e){return null}}
 let offered=null;
 function offerUpdate(v){if(offered===v||document.querySelector('.upd'))return;offered=v;note('update','Доступна новая версия '+v,'Нажмите «Обновить сейчас» внизу экрана или в «Настройках».','upd-'+v);const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');
@@ -599,8 +599,15 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('admin-sw.js',{
 /* push: the service worker already shows notifications it receives; subscribing needs a public VAPID key and a server
    function that sends them (see docs/ARCHITECTURE.md) — until then nothing asks Dayana for permission */
 const VAPID_PUBLIC_KEY='';
-async function enablePush(){if(!VAPID_PUBLIC_KEY||!('PushManager' in window))return null;const r=await navigator.serviceWorker.ready;
-  const k=Uint8Array.from(atob(VAPID_PUBLIC_KEY.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k})}
+async function enablePush(){if(!VAPID_PUBLIC_KEY||!('PushManager' in window))return null;
+  if(window.Notification&&Notification.permission==='denied')throw new Error('Уведомления запрещены в настройках телефона для этого приложения. Разрешите их там и повторите.');
+  const r=await navigator.serviceWorker.ready;const pad='='.repeat((4-VAPID_PUBLIC_KEY.length%4)%4);
+  const k=Uint8Array.from(atob((VAPID_PUBLIC_KEY+pad).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});const j=sub.toJSON();
+  /* the server keeps the device's address, so the push function can reach it; the table is proposed in supabase/proposed-notifications.sql */
+  const {error}=await sb.from('push_subscriptions').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,kinds:Object.keys(NOTE_KINDS).filter(noteOn)});
+  if(error){await sub.unsubscribe();throw /push_subscriptions|PGRST205|42P01/.test((error.message||'')+(error.code||''))?new Error('На сервере ещё не подключены уведомления (нет таблицы подписок). Напишите Карине.'):error}
+  return sub}
 
 /* ---------------- auth flow ---------------- */
 const outBtn=document.getElementById('out'),who=document.getElementById('who');
