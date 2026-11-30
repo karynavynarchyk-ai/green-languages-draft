@@ -136,6 +136,97 @@
       + '<span class="sum">' + esc(eur(i.price)) + '</span>' + (i.url ? '<a class="btn btn-lg" href="' + esc(safeUrl(i.url)) + '">' + L({ ru: 'Подробнее', uk: 'Докладніше' }) + '</a>' : '') + '</div></div>').join('');
   }
 
+  /* ---------- prices written inside texts: one number in the app, everywhere on the site (<span data-price="en.exam">30</span>) ---------- */
+  function priceOf(c, k) {
+    const P = c.prices || {}, it = c.intensives || [];
+    if (k === 'exam.min') { const v = ['en', 'de'].map(l => +((P[l] || {}).exam)).filter(x => x > 0); return v.length ? Math.min.apply(null, v) : null; }
+    const m = k.split('.'); if (m[0] === 'intensive') { const i = it.find(x => x && x.id === m[1]); return i ? +i.price : null; }
+    return +((P[m[0]] || {})[m[1]]);
+  }
+  function renderPriceMarks(c) {
+    $$('[data-price]').forEach(n => { const v = priceOf(c, n.getAttribute('data-price')); if (v > 0 && v < 100000) n.textContent = String(v).replace('.', ','); });
+  }
+
+  /* ---------- texts of the pages edited in the app: row «texts» = { key: {ru, uk} }; only plain text (textContent), never HTML.
+     {цена:en.exam} inside a text is replaced by the number from «Цены». An empty text keeps the one written in the page. ---------- */
+  /* text with a little markup, written in the app as «**жирный**», «[текст ссылки](адрес)» and a new line; built from DOM nodes, so no HTML or script can get in.
+     Links: https://, mailto:, tel:, a page of the site (name.html) or #anchor; anything else stays plain text. */
+  const RICH_RE = /\*\*([^*\n]+)\*\*|\[([^\]\n]+)\]\(([^)\s]+)\)|\n/g;
+  const okHref = u => /^(https?:\/\/|mailto:|tel:)/i.test(u) || /^[a-z0-9][a-z0-9-]*\.html(#[\w-]*)?$/i.test(u) || /^#[\w-]+$/.test(u);
+  function richNodes(v, cls) {
+    const out = []; let last = 0, m; RICH_RE.lastIndex = 0;
+    while ((m = RICH_RE.exec(v))) {
+      if (m.index > last) out.push(document.createTextNode(v.slice(last, m.index)));
+      if (m[0] === '\n') out.push(document.createElement('br'));
+      else if (m[1] !== undefined) { const b = document.createElement('b'); b.textContent = m[1]; out.push(b); }
+      else if (okHref(m[3])) { const a = document.createElement('a'); a.textContent = m[2]; a.setAttribute('href', m[3]); if (cls) a.className = cls; if (/^https?:/i.test(m[3])) { a.target = '_blank'; a.rel = 'noopener'; } out.push(a); }
+      else out.push(document.createTextNode(m[2]));
+      last = RICH_RE.lastIndex;
+    }
+    if (last < v.length) out.push(document.createTextNode(v.slice(last)));
+    return out;
+  }
+  function renderTexts(c) {
+    const T = c.texts && typeof c.texts === 'object' ? c.texts : {};
+    $$('[data-k]').forEach(n => {
+      const rich = n.hasAttribute('data-rich');
+      if (n.__d === undefined) { n.__d = rich ? n.innerHTML : n.textContent; const a0 = rich && n.querySelector('a'); n.__ac = a0 ? a0.className : ''; }   /* what is written in the page: «reset» returns to it */
+      const t = T[n.getAttribute('data-k')], lang = n.getAttribute('data-l'); let v = t && typeof t === 'object' ? t[lang] : null;
+      if (t && typeof t === 'object' && (typeof v !== 'string' || !v.trim()) && lang === 'uk') v = t.ru;   /* no Ukrainian yet: the Russian one is shown */
+      if (typeof v !== 'string' || !v.trim()) { if (n.__cur) { if (rich) n.innerHTML = n.__d; else n.textContent = n.__d; n.__cur = false; } return; }
+      const out = v.slice(0, 2000).replace(/\{цена:([a-z0-9.]+)\}/gi, (m, k) => { const p = priceOf(c, k); return p > 0 ? String(p).replace('.', ',') : m; });
+      if (rich) n.replaceChildren.apply(n, richNodes(out, n.__ac)); else n.textContent = out;
+      n.__cur = true;
+    });
+  }
+
+  /* questions of a page (language, club, exam, intensive pages): row «texts», key «~faq.<page>» = [{q:{ru,uk}, a:{ru,uk}, hidden}] */
+  function renderPageFaq(c) {
+    const T = c.texts && typeof c.texts === 'object' ? c.texts : {};
+    $$('[data-pagefaq]').forEach(box => {
+      if (box.__d === undefined) box.__d = box.innerHTML;
+      const list = T['~faq.' + box.getAttribute('data-pagefaq')], items = Array.isArray(list) ? list.filter(x => x && !x.hidden && x.q && x.a && (x.q.ru || '').trim() && (x.a.ru || '').trim()) : null;
+      if (!items) { if (box.__cur) { box.innerHTML = box.__d; box.__cur = false; } return; }
+      const pr = (par, o, rich) => ['ru', 'uk'].forEach(l => { const s = document.createElement('span'); s.setAttribute('data-l', l); const v = String(((o || {})[l] || '').trim() ? o[l] : (l === 'uk' ? o.ru : '')).slice(0, 2000); if (rich) s.append.apply(s, richNodes(v)); else s.textContent = v; par.appendChild(s); });
+      const nodes = items.map(x => { const d = document.createElement('details'), sm = document.createElement('summary'), sp = document.createElement('span'), i = document.createElement('i'), p = document.createElement('p');
+        pr(sp, x.q, false); i.setAttribute('aria-hidden', 'true'); sm.append(sp, i); pr(p, x.a, true); d.append(sm, p); return d; });
+      box.replaceChildren.apply(box, nodes); box.__cur = true;
+    });
+  }
+
+  /* replaced photos: «~img.<slot>» = {src}; only pictures from the school's own storage */
+  function renderSlots(c) {
+    const T = c.texts && typeof c.texts === 'object' ? c.texts : {};
+    $$('img[data-slot]').forEach(n => {
+      if (n.__s === undefined) { n.__s = n.getAttribute('src'); n.__ss = n.getAttribute('srcset'); }
+      const o = T['~img.' + n.getAttribute('data-slot')], u = o && typeof o.src === 'string' ? o.src : '';
+      if (/^https:\/\/[^/]+\/storage\/v1\/object\/public\/media\//.test(u)) { if (n.getAttribute('src') !== u) { n.removeAttribute('srcset'); n.setAttribute('src', u); } }
+      else if (n.getAttribute('src') !== n.__s) { n.setAttribute('src', n.__s); if (n.__ss) n.setAttribute('srcset', n.__ss); }
+    });
+  }
+
+  /* ---------- hiding optional sections: texts row, key «~hide.<page>.<section>» = {hide:true}. Never the first screen, the form, the languages,
+     the teachers, the prices or any block with a form or a buy button. ---------- */
+  const PAGE = (location.pathname.split('/').pop() || '').replace(/\.html$/, '').replace(/^index-.*/, 'index') || 'index';
+  function renderVisibility(c) {
+    const T = c.texts && typeof c.texts === 'object' ? c.texts : {};
+    $$('section').forEach((s, i) => {
+      const id = s.id || 's' + i, v = T['~hide.' + PAGE + '.' + id];
+      const off = !!(v && v.hide === true) && !['hero', 'langs', 'team', 'prices', 'book'].includes(id) && !(PAGE !== 'index' && i === 0) && !s.querySelector('form,[data-buy]');
+      if (off) { s.style.display = 'none'; s.setAttribute('data-gl-off', ''); } else if (s.hasAttribute('data-gl-off')) { s.style.display = ''; s.removeAttribute('data-gl-off'); }
+      if (s.id) $$('a[href="#' + s.id + '"]').forEach(a => { const li = a.closest('li') || a; if (off) { li.style.display = 'none'; li.setAttribute('data-gl-off', ''); } else if (li.hasAttribute('data-gl-off')) { li.style.display = ''; li.removeAttribute('data-gl-off'); } });
+    });
+  }
+
+  /* preview from the app (same origin only): the texts typed but not yet saved are shown on the real page */
+  addEventListener('message', e => {
+    const d = e.data; if (e.origin !== location.origin || !d || typeof d.glPreview !== 'object' || !d.glPreview) return;
+    window.GL_PREVIEW = d.glPreview;
+    const c = Object.assign({}, window.GL_CONTENT || {}, { texts: d.glPreview });
+    renderPriceMarks(c); renderTexts(c); renderSlots(c); renderPageFaq(c); renderVisibility(c);
+    if (d.focus) { const n = document.querySelector('[data-k="' + String(d.focus).replace(/"/g, '') + '"]'); const b = n && (n.closest('section') || n.parentElement); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'start' }); }
+  });
+
   /* ---------- the intensive's own page: price comes from the app (the page was written with 39 €) ---------- */
   function renderIntensivePage(c) {
     const file = (location.pathname.split('/').pop() || '').toLowerCase();
@@ -214,9 +305,10 @@
   /* draw only when the content differs from what is on screen */
   let drawn = '';
   function apply(c) {
+    if (window.GL_PREVIEW) c = Object.assign({}, c, { texts: window.GL_PREVIEW });   /* the app's preview wins over what the database says */
     const s = JSON.stringify(c); if (s === drawn) return; drawn = s;
     window.GL_CONTENT = c;
-    [renderTeachers, renderPrices, renderReviews, renderFaq, renderContacts, renderIntensives, renderIntensivePage, renderAbout, renderResults, renderCourses, renderGroups, renderTests].forEach(f => { try { f(c); } catch (e) { console.warn('content', f.name, e); } });
+    [renderTeachers, renderPrices, renderReviews, renderFaq, renderContacts, renderIntensives, renderIntensivePage, renderAbout, renderResults, renderCourses, renderGroups, renderTests, renderPriceMarks, renderTexts, renderSlots, renderPageFaq, renderVisibility].forEach(f => { try { f(c); } catch (e) { console.warn('content', f.name, e); } });
     document.dispatchEvent(new CustomEvent('gl-content', { detail: c }));
   }
   /* shown once the content and the fonts are in, so no text re-wraps in front of the reader (the timer in <head> still caps the wait) */

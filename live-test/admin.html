@@ -75,6 +75,13 @@ main{padding:24px 0 120px;padding-left:env(safe-area-inset-left);padding-right:e
 .chk{display:flex;flex-wrap:wrap;gap:16px;margin-top:4px}
 .chk label{display:flex;align-items:center;gap:8px;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--od)}
+.meth{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:12px;margin-top:8px;padding:12px;border-radius:14px;cursor:pointer}
+.meth input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--od)}
+.meth:has(input:checked){background:var(--hi);box-shadow:var(--press)}
+input.badf{box-shadow:0 0 0 2px var(--bad)!important;background:#FBEDE8}
+.warnbox{margin:0 0 16px;padding:12px 16px;border-radius:14px;background:#F6E1DB;color:var(--bad);font-weight:600}
+.warnbox:empty{display:none}
+details.sq>summary{cursor:pointer;font-weight:600;padding:12px 0;list-style-position:inside}
 .imgs{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .imgs figure{position:relative;margin:0}
 .imgs img{width:88px;height:88px;object-fit:cover;border-radius:12px;box-shadow:var(--raise)}
@@ -108,6 +115,7 @@ dialog .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margi
   new MutationObserver(sync).observe(document.getElementById('dlg'),{attributes:true,attributeFilter:['open']})})();
 </script>
 
+<script src="js/gl-scoring.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 /* Green Languages · приложение Даяны: вход по почте, правка содержимого сайта на РУС и УКР.
@@ -143,9 +151,12 @@ const SECTIONS={
   groups:{title:'Набор групп',one:'группу',list:true,name:g=>({en:'Английский',de:'Немецкий'}[g.lang]||'')+' · '+(g.level||''),sub:g=>(g.times||[]).map(t=>({morning:'утро',day:'день',evening:'вечер'}[t])).join(', '),
     fields:[{k:'lang',label:'Язык',type:'select',opts:[['en','Английский'],['de','Немецкий']]},{k:'level',label:'Уровень (например A2)',type:'text'},{k:'times',label:'Время',type:'times'},pair('note','Примечание (необязательно)')],
     blank:()=>({id:'g'+Date.now(),lang:'en',level:'',times:['evening'],note:{ru:'',uk:''},hidden:false})},
+  texts:{title:'Страницы сайта',custom:true},
+  texthistory:{title:'История текстов',custom:true,hide:true,arr:true},
   prices:{title:'Цены',custom:true},
   courses:{title:'Курсы',custom:true},
   tests:{title:'Тесты',custom:true},
+  scoring:{title:'Настройки оценивания',custom:true,local:true},
   contacts:{title:'Контакты',custom:true},
   about:{title:'О школе',custom:true},
   trash:{title:'Корзина',custom:true,arr:true},
@@ -193,6 +204,26 @@ const TRASH_DAYS=30,TRASH_MAX=100;
 function toTrash(k,item,name,sub){C.trash=C.trash||[];C.trash.unshift({tid:'x'+Date.now()+Math.random().toString(36).slice(2,6),k,sub:sub||'',name:name||'без названия',at:new Date().toISOString(),item:clone(item)});C.trash=C.trash.slice(0,TRASH_MAX);TD=true}
 const revert=()=>{if(dirty){C[dirty]=clone(DB[dirty]!==undefined?DB[dirty]:BASE[dirty]);}if(TD){C.trash=clone(DB.trash||[]);TD=false}};
 let STAMP={};   /* when each section was last saved, as read from the database: a newer one means another device saved meanwhile */
+/* two people edit «Страницы сайта» at once (owner and helper): before saving, what the other saved meanwhile is read and kept —
+   texts key by key (only the keys I changed are put on top of the other's version), history entries are joined. Nothing the other did is overwritten. */
+async function mergeRemote(k){
+  if(k!=='texts'&&k!=='texthistory'&&k!=='tests')return false;
+  const q=await sb.from('content').select('data,updated_at').eq('key',k);if(q.error)throw err(q.error,q.status);
+  const r=q.data&&q.data[0];if(!r||r.updated_at===STAMP[k])return false;
+  const rem=r.data;
+  if(k==='texts'){const base=DB.texts&&typeof DB.texts==='object'&&!Array.isArray(DB.texts)?DB.texts:{},mine=C.texts||{},out=clone(rem&&typeof rem==='object'&&!Array.isArray(rem)?rem:{});
+    new Set(Object.keys(base).concat(Object.keys(mine))).forEach(x=>{if(JSON.stringify(base[x]===undefined?null:base[x])===JSON.stringify(mine[x]===undefined?null:mine[x]))return;if(mine[x]===undefined)delete out[x];else out[x]=mine[x]});C.texts=out}
+  else if(k==='tests'){/* questions of each language and the scoring of each language are merged separately; hist entries are joined */
+    const J=x=>JSON.stringify(x===undefined?null:x),base=DB.tests||{},mine=C.tests||{},out=clone(rem&&typeof rem==='object'?rem:{});
+    ['en','de'].forEach(l=>{if(J(base[l])!==J(mine[l]))out[l]=mine[l]});
+    const bs=base.scoring||{},ms=mine.scoring||{},os=out.scoring=out.scoring||{};
+    ['en','de'].forEach(l=>{if(J(bs[l])!==J(ms[l])){if(ms[l]===undefined)delete os[l];else os[l]=ms[l]}});
+    const bh=bs.hist||{},mh=ms.hist||{},oh=os.hist=os.hist||{};
+    ['en','de'].forEach(l=>{const have=new Set((oh[l]||[]).concat(bh[l]||[]).map(e=>e.at));oh[l]=(mh[l]||[]).filter(e=>!have.has(e.at)).concat(oh[l]||[]).sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:0).slice(0,10)});
+    C.tests=out}
+  else{const R=Array.isArray(rem)?rem:[],B=Array.isArray(DB.texthistory)?DB.texthistory:[],id=e=>e.at+'|'+e.k,have=new Set(R.map(id).concat(B.map(id)));
+    C.texthistory=(C.texthistory||[]).filter(e=>!have.has(id(e))).concat(R).sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:0).slice(0,300)}
+  DB[k]=clone(rem);STAMP[k]=r.updated_at;return true}
 async function saveKey(k){
   const q=await sb.from('content').select('updated_at').eq('key',k);if(q.error)throw err(q.error,q.status);
   const now=q.data&&q.data[0]&&q.data[0].updated_at;
@@ -225,8 +256,8 @@ async function upload(file,folder){
   else if(AUD_T.test(file.type)||/\.(mp3|m4a|wav|ogg)$/i.test(file.name)){if(file.size>MAX_AUD)throw new Error('Аудио больше 20 МБ — сократите запись.')}
   else throw new Error('Такой файл не подходит. Можно фото JPG, PNG, WebP, HEIC, видео MP4, MOV, WebM и аудио MP3, M4A, WAV, OGG.');
   const ext=(file.type.split('/')[1]||file.name.split('.').pop()||'jpg').toLowerCase().replace('jpeg','jpg').replace('quicktime','mov').replace('mpeg','mp3').replace('x-m4a','m4a').replace('x-wav','wav').replace(/[^a-z0-9]/g,''),path=folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;
-  /* every upload gets a new name, so browsers may keep it for a year */
-  const {error}=await sb.storage.from('media').upload(path,file,{cacheControl:'31536000',upsert:false,contentType:file.type||undefined});if(error)throw error;
+  /* every upload gets a new name; kept in caches for 24 hours only, so a deleted file stops opening by its old address within a day (GDPR requests) */
+  const {error}=await sb.storage.from('media').upload(path,file,{cacheControl:'86400',upsert:false,contentType:file.type||undefined});if(error)throw error;
   return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
 }
 const src=s=>s?(/^https?:/.test(s)?s:s):'';
@@ -237,7 +268,7 @@ let editTick=0;   /* counts edits: the «Сохранено» message may only c
 function markDirty(k){dirty=k;editTick++;bar.hidden=false;st.textContent='Есть несохранённые изменения'}
 function clean(){dirty=null;bar.hidden=true}
 document.getElementById('save').addEventListener('click',async()=>{if(!dirty)return;const b=document.getElementById('save');b.disabled=true;st.textContent='Сохраняю…';
-  try{const tk=editTick,k=dirty,before=DB[k]===undefined?null:clone(DB[k]);   /* a section never saved before has nothing to compare with */if(TD){await saveKey('trash');TD=false}await saveKey(k);st.textContent='Сохранено — уже на сайте';setTimeout(()=>{if(editTick===tk)clean()},1200);dropUnused(before)}catch(e){st.textContent='Не сохранилось. '+fail(e)+(isNet(why(e))?' Нажмите «Сохранить» ещё раз — или дождитесь связи, сохраню сама.':'');if(isNet(why(e)))retryNet=()=>{if(dirty)b.click()}}b.disabled=false});
+  try{const tk=editTick,k=dirty,before=DB[k]===undefined?null:clone(DB[k]);   /* a section never saved before has nothing to compare with */if(TD){await saveKey('trash');TD=false}if(k==='tests'&&scoreBad)throw new Error('Исправьте настройки оценивания: '+scoreBad);if(k==='tests'){await mergeRemote('tests');scoringHist()}if(k==='texts'){await mergeRemote('texts');const h=diffHistory();if(h.length){C.texthistory=h.concat(C.texthistory||[]).slice(0,300);await mergeRemote('texthistory');await saveKey('texthistory')}}await saveKey(k);if(k==='texts')REF();if(k==='tests'&&REF===scoringScreen)scoringScreen();st.textContent='Сохранено — уже на сайте';if(editTick===tk)dirty=null;   /* saved: leaving or reloading now must not ask «leave without saving?» */setTimeout(()=>{if(editTick===tk)clean()},1200);dropUnused(before)}catch(e){st.textContent='Не сохранилось. '+fail(e)+(isNet(why(e))?' Нажмите «Сохранить» ещё раз — или дождитесь связи, сохраню сама.':'');if(isNet(why(e)))retryNet=()=>{if(dirty)b.click()}}b.disabled=false});
 document.getElementById('undo').addEventListener('click',()=>{if(!dirty)return;const k=dirty;revert();clean();open(k)});
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 
@@ -279,7 +310,7 @@ async function home(){
    +(empty?'<div class="banner"><b>База пока пустая.</b> Сайт показывает свои исходные данные. Нажмите, чтобы перенести их сюда и начать редактировать.<p style="margin:12px 0 0"><button class="btn" id="seed">Перенести данные сайта</button></p><p class="msg" id="sm"></p></div>':'')
    +(!empty&&missing.length?'<p style="color:var(--ink2);font-size:14px;margin:12px 0 0">Новые разделы ('+missing.map(k=>SECTIONS[k].title).join(', ')+') пока показывают исходные данные сайта — после первого «Сохранить» они тоже будут в базе.</p>':'')
    +'<div class="tiles">'
-   +Object.entries(SECTIONS).map(([k,s])=>'<button class="tile" data-k="'+k+'"><span class="n">'+(s.list?n(k):k==='tests'?tn():k==='trash'?(C.trash||[]).length:k==='notes'?(unread()||''):'')+'</span><b>'+s.title+'</b><small>'+(s.list?(k==='reviews'?C[k].filter(r=>r.star&&!r.hidden).length+' на главной':'на сайте'):({trash:'вернуть удалённое',notes:'история и настройки',help:'как пользоваться'})[k]||'изменить')+'</small></button>').join('')
+   +Object.entries(SECTIONS).filter(([k,s])=>!s.hide).map(([k,s])=>'<button class="tile" data-k="'+k+'"><span class="n">'+(s.list?n(k):k==='tests'?tn():k==='trash'?(C.trash||[]).length:k==='texts'?(Object.keys(C.texts||{}).length||''):k==='notes'?(unread()||''):'')+'</span><b>'+s.title+'</b><small>'+(s.list?(k==='reviews'?C[k].filter(r=>r.star&&!r.hidden).length+' на главной':'на сайте'):({scoring:'как считается уровень',texts:'тексты и разделы страниц',trash:'вернуть удалённое',notes:'история и настройки',help:'как пользоваться'})[k]||'изменить')+'</small></button>').join('')
    +SOON.map(t=>'<div class="tile soon"><span class="n"></span><b>'+t+'</b><small>следующий этап</small></div>').join('')+'</div></main>';
   app.querySelectorAll('.tile[data-k]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.k)));
   const sd=$('#seed');if(sd)sd.addEventListener('click',async()=>{sd.disabled=true;const sm=$('#sm');sm.textContent='Переношу…';
@@ -289,7 +320,208 @@ function head(k,extra){return '<div class="bar"><button class="btn ghost sm" id=
 /* a search box for long lists (76 reviews, 50 questions): hides the rows that do not contain the words */
 function bindFind(){const f=app.querySelector('.find');if(!f)return;f.addEventListener('input',()=>{const q=f.value.trim().toLowerCase();app.querySelectorAll('.list .row').forEach(r=>{r.style.display=!q||r.textContent.toLowerCase().includes(q)?'':'none'})})}
 function bindBack(){$('#back').addEventListener('click',()=>{if(dirty&&!confirm('Есть несохранённые изменения. Выйти без сохранения?'))return;if(dirty){revert();clean()}home()})}
-function open(k){const s=SECTIONS[k];if(s.list)listScreen(k);else({prices:pricesScreen,contacts:contactsScreen,about:aboutScreen,courses:coursesScreen,tests:testsScreen,settings:settingsScreen,trash:trashScreen,notes:notesScreen,help:helpScreen})[k]()}
+function open(k){const s=SECTIONS[k];if(s.list)listScreen(k);else({scoring:scoringScreen,texts:pagesScreen,prices:pricesScreen,contacts:contactsScreen,about:aboutScreen,courses:coursesScreen,tests:testsScreen,settings:settingsScreen,trash:trashScreen,notes:notesScreen,help:helpScreen})[k]()}
+
+/* ---------------- «Страницы сайта»: тексты страниц по ключам, предпросмотр до сохранения, скрытие необязательных разделов ----------------
+   Строка texts: { "<ключ>": {ru, uk}, "~hide.<страница>.<раздел>": {hide:true} }. Список страниц, разделов и текстов по умолчанию — data/pages.json
+   (его строит tools/build_manifest.py из самих страниц). Только простой текст: ни HTML, ни ссылок, ни стилей. Пустой текст = как на странице. */
+let PG=null;
+const PRICE_TOKENS=()=>[['en.ind','Англ.: индивидуально'],['en.pair','Англ.: пара'],['en.group','Англ.: группа'],['en.club','Англ.: клуб'],['en.exam','Англ.: экзамен'],
+  ['de.ind','Нем.: индивидуально'],['de.pair','Нем.: пара'],['de.group','Нем.: группа'],['de.club','Нем.: клуб'],['de.exam','Нем.: экзамен']]
+  .concat((C.intensives||[]).filter(i=>i&&i.id).map(i=>['intensive.'+i.id,'Интенсив: '+((i.title||{}).ru||i.id).slice(0,30)]));
+const TX=()=>C.texts=(C.texts&&typeof C.texts==='object'&&!Array.isArray(C.texts))?C.texts:{};
+const allSecs=()=>[{id:'common',title:'Общее на всех страницах (форма записи, окно оплаты)',common:true,sections:[{id:'common',title:'Подписи, которые одинаковы на всех страницах',hide:false,texts:PG.common}]}].concat(PG.pages);
+const snip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s};
+const changed=d=>{const o=TX()[d.k];return !!o&&((o.ru!==undefined&&o.ru!==d.ru)||(o.uk!==undefined&&o.uk!==d.uk))};
+function setText(d,l,v){const T=TX();let o=T[d.k]||{ru:d.ru,uk:d.uk};o[l]=v.slice(0,2000);if(o.ru===d.ru&&o.uk===d.uk)delete T[d.k];else T[d.k]=o;markDirty('texts')}
+async function pagesScreen(){
+  if(!PG){try{PG=await (await fetch('data/pages.json',{cache:'no-cache'})).json()}catch(e){app.innerHTML='<main>'+head('texts')+'<div class="card"><p>Не удалось загрузить список страниц. Проверьте интернет и попробуйте ещё раз.</p></div></main>';bindBack();return}}
+  REF=()=>pagesScreen();const P=allSecs(),T=TX(),nch=p=>p.sections.reduce((a,s)=>a+s.texts.filter(changed).length,0)+Object.keys(T).filter(k=>(k.startsWith('~hide.'+p.id+'.')&&T[k].hide)||k.startsWith('~img.'+p.id+'.')||k==='~faq.'+p.id).length;
+  app.innerHTML='<main>'+head('texts','<button class="btn ghost" id="hist">История изменений</button>')+'<p class="hint">Здесь меняются тексты, фото и вопросы страниц сайта. Выберите страницу, затем раздел. Перед «Сохранить» можно посмотреть, как это выглядит на сайте. Цены из раздела «Цены» подставляются сами. Ссылки, меню и юридические тексты здесь не меняются.</p>'
+   +'<input type="search" class="find" id="pfind" placeholder="Найти текст на любой странице" aria-label="Найти текст" style="width:100%;box-sizing:border-box;padding:12px 16px;border:0;border-radius:14px;box-shadow:var(--press);margin:0 0 12px;font:inherit"><div class="list" id="plist">'
+   +P.map(p=>'<div class="row" data-p="'+p.id+'" role="button" tabindex="0"><span></span><div class="t"><b><span class="tt">'+esc(p.title)+'</span>'+(nch(p)?'<span class="badge">изменено: '+nch(p)+'</span>':'')+'</b><small>'+p.sections.length+' разд. · '+p.sections.reduce((a,s)=>a+s.texts.length,0)+' текстов</small></div></div>').join('')+'</div></main>';
+  bindBack();$('#hist').addEventListener('click',()=>histDlg(null));
+  const open1=e=>{const r=e.target.closest('[data-p]');if(r)pageScreen(r.dataset.p);const s=e.target.closest('[data-s]');if(s)textsScreen(s.dataset.pp,s.dataset.s)};
+  $('#plist').addEventListener('click',open1);$('#plist').addEventListener('keydown',e=>{if(e.key==='Enter')open1(e)});
+  $('#pfind').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase(),box=$('#plist');
+    if(!q){pagesScreen();return}
+    const hits=[];P.forEach(p=>p.sections.forEach(s=>s.texts.forEach(d=>{const o=T[d.k]||{};if([d.ru,d.uk,o.ru,o.uk].some(x=>x&&String(x).toLowerCase().includes(q)))hits.push([p,s,d,o])})));
+    box.innerHTML=hits.slice(0,40).map(([p,s,d,o])=>'<div class="row" data-pp="'+p.id+'" data-s="'+s.id+'" role="button" tabindex="0"><span></span><div class="t"><b><span class="tt">'+esc(snip(o.ru||d.ru,70))+'</span></b><small>'+esc(p.title+' · '+s.title)+'</small></div></div>').join('')||'<p class="msg">Ничего не найдено.</p>'})}
+function upHead(title,extra,upId){return '<div class="bar"><button class="btn ghost sm" id="up">← Назад</button><h2>'+esc(title)+'</h2>'+(extra||'')+'</div>'}
+let REF=()=>{};   /* redraws the screen that is open (after «Вернуть эту версию») */
+const RICH_HINT='Можно: **жирный**, [текст ссылки](адрес), перенос строки. Адрес: https://…, mailto:…, tel:…, страница сайта (имя.html) или #якорь. Другое работать не будет.';
+const okHref=u=>/^(https?:\/\/|mailto:|tel:)/i.test(u)||/^[a-z0-9][a-z0-9-]*\.html(#[\w-]*)?$/i.test(u)||/^#[\w-]+$/.test(u);
+const badLinks=v=>{const o=[];String(v).replace(/\]\(([^)\s]*)\)/g,(m,u)=>{if(!okHref(u))o.push(u)});return o};
+/* the key → what it is, for the history */
+const keyInfo=k=>{if(k.startsWith('~img.')){let r=null;PG.pages.forEach(p=>p.sections.forEach(s=>(s.imgs||[]).forEach(i=>{if('~img.'+i.k===k)r={t:'Фото: '+(i.alt||''),p:p.title}})));return r||{t:'Фото',p:''}}
+  if(k.startsWith('~faq.')){const p=PG.pages.find(x=>x.id===k.slice(5));return {t:'Вопросы и ответы',p:p?p.title:''}}
+  let r=null;allSecs().forEach(p=>p.sections.forEach(s=>s.texts.forEach(d=>{if(d.k===k)r={t:snip(d.ru,60),p:p.title+' · '+s.title}})));return r||{t:k,p:''}};
+function diffHistory(){const o=DB.texts&&typeof DB.texts==='object'?DB.texts:{},n=TX(),out=[],at=new Date().toISOString();
+  new Set(Object.keys(o).concat(Object.keys(n))).forEach(k=>{if(k.startsWith('~hide.'))return;const a=JSON.stringify(o[k]===undefined?null:o[k]),b=JSON.stringify(n[k]===undefined?null:n[k]);if(a!==b)out.push({at,k,prev:o[k]===undefined?null:o[k]})});return out}
+function histDlg(only){
+  const L=(C.texthistory||[]).filter(e=>!only||e.k===only).slice(0,60),fmt=a=>new Date(a).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  dlg.innerHTML='<h3>'+(only?'Прежние версии':'История изменений')+'</h3><p class="hint" style="margin:0 0 12px">Здесь то, что было до каждого сохранения. «Вернуть» кладёт старую версию обратно, потом нажмите «Сохранить».</p>'
+   +(L.length?'<div class="list">'+L.map((e,i)=>{const inf=keyInfo(e.k),pv=e.prev,what=pv===null?'как было на странице':e.k.startsWith('~img.')?'прежнее фото':e.k.startsWith('~faq.')?'список: '+(pv||[]).length+' вопросов':snip(pv.ru,80)+(pv.uk?' / '+snip(pv.uk,60):'');
+      return '<div class="row" data-i="'+i+'"><span></span><div class="t"><b><span class="tt">'+esc(inf.t)+'</span></b><small>'+esc(fmt(e.at)+' · '+inf.p)+'</small><small>Было: '+esc(what)+'</small></div><div class="acts"><button class="btn ghost sm" data-a="back">Вернуть</button></div></div>'}).join('')+'</div>':'<p class="msg">Пока ничего не менялось (история пишется при каждом «Сохранить»).</p>')
+   +'<div class="foot"><button class="btn" id="hx">Закрыть</button></div>';
+  dlg.querySelector('#hx').addEventListener('click',()=>dlg.close());
+  dlg.querySelectorAll('[data-a=back]').forEach(b=>b.addEventListener('click',()=>{const e=L[+b.closest('.row').dataset.i],T=TX();if(e.prev===null)delete T[e.k];else T[e.k]=clone(e.prev);markDirty('texts');dlg.close();REF()}));
+  dlg.showModal()}
+/* choose the area of a photo: a frame of the right proportions is moved and resized; the part inside the frame is what the page shows */
+function cropDlg(file,ratio){return new Promise(async res=>{
+  const url=URL.createObjectURL(file);let done=false;const fin=v=>{if(done)return;done=true;URL.revokeObjectURL(url);if(dlg.open)dlg.close();res(v)};
+  dlg.innerHTML='<h3>Выберите область фото</h3><p class="hint" style="margin:0 0 12px">Двигайте рамку, ползунок меняет её размер. На странице будет видно то, что внутри рамки.</p>'
+   +'<div id="cst" style="position:relative;overflow:hidden;touch-action:none;border-radius:12px;background:#222;width:fit-content;max-width:100%;margin:0 auto"><img id="csi" alt="" style="display:block;max-width:100%;max-height:50dvh;user-select:none;-webkit-user-drag:none"><div id="csf" style="position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move;box-sizing:border-box"></div></div>'
+   +'<label class="f"><span>Размер рамки</span><input type="range" id="csz" min="25" max="100" value="100" aria-label="Размер рамки"></label><p class="msg err" id="cse"></p><div class="foot"><button class="btn ghost" id="cso" type="button">Отмена</button><button class="btn" id="csk" type="button">Применить</button></div>';
+  const im=dlg.querySelector('#csi'),fr=dlg.querySelector('#csf'),z=dlg.querySelector('#csz');
+  dlg.addEventListener('close',()=>fin(null),{once:true});dlg.showModal();
+  await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=url});
+  if(!im.naturalWidth){fin(null);alert('Этот браузер не открывает такое фото. Сохраните его как JPEG и попробуйте ещё раз.');return}
+  const W=im.clientWidth,H=im.clientHeight,r=ratio>0.2&&ratio<5?ratio:1,maxW=Math.min(W,H*r);let x=0,y=0,w=maxW,h=w/r;
+  const put=()=>{w=maxW*(+z.value)/100;h=w/r;x=Math.max(0,Math.min(W-w,x));y=Math.max(0,Math.min(H-h,y));Object.assign(fr.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})};
+  x=(W-maxW)/2;y=(H-maxW/r)/2;put();z.addEventListener('input',()=>{const cx=x+w/2,cy=y+h/2;w=maxW*(+z.value)/100;h=w/r;x=cx-w/2;y=cy-h/2;put()});
+  let drag=null;fr.addEventListener('pointerdown',e=>{drag={px:e.clientX,py:e.clientY,x,y};fr.setPointerCapture(e.pointerId);e.preventDefault()});
+  fr.addEventListener('pointermove',e=>{if(!drag)return;x=drag.x+e.clientX-drag.px;y=drag.y+e.clientY-drag.py;put()});fr.addEventListener('pointerup',()=>{drag=null});
+  dlg.querySelector('#cso').addEventListener('click',()=>fin(null));
+  dlg.querySelector('#csk').addEventListener('click',()=>{const k=im.naturalWidth/W,ow=Math.max(1,Math.min(1600,Math.round(w*k))),oh=Math.max(1,Math.round(ow/r)),c=document.createElement('canvas');c.width=ow;c.height=oh;
+    c.getContext('2d').drawImage(im,x*k,y*k,w*k,h*k,0,0,ow,oh);c.toBlob(b=>{if(!b){dlg.querySelector('#cse').textContent='Не удалось обрезать фото.';return}fin(new File([b],'crop.jpg',{type:'image/jpeg'}))},'image/jpeg',.88)})})}
+async function pickPhoto(file,im,card){const m=card.querySelector('.stt');
+  try{const f=await cropDlg(file,im.ratio||1);if(!f)return;m.textContent='Загружаю…';const url=await upload(f,'pages');TX()['~img.'+im.k]={src:url};markDirty('texts');REF()}
+  catch(e){m.textContent='';alert(fail(e))}}
+function pageScreen(pid){
+  REF=()=>pageScreen(pid);
+  const p=allSecs().find(x=>x.id===pid),T=TX();
+  app.innerHTML='<main>'+upHead(p.title,p.common?'':'<button class="btn ghost" id="pv">Как выглядит на сайте</button>')
+   +'<div class="list">'+p.sections.map(s=>{const off=(T['~hide.'+pid+'.'+s.id]||{}).hide===true,n=s.texts.filter(changed).length+(s.imgs||[]).filter(i=>T['~img.'+i.k]).length+(s.faq&&Array.isArray(T['~faq.'+s.faq])?1:0);
+     return '<div class="row'+(off?' off':'')+'" data-sid="'+esc(s.id)+'"><span></span><div class="t"><b><span class="tt">'+esc(s.title)+'</span>'+(off?'<span class="badge">скрыт</span>':'')+(n?'<span class="badge">изменено: '+n+'</span>':'')+'</b><small>'+s.texts.length+' текстов'+((s.imgs||[]).length?' · '+s.imgs.length+' фото':'')+(s.hide?'':' · раздел обязательный')+'</small></div>'
+      +'<div class="acts">'+(s.texts.length||(s.imgs||[]).length?'<button class="btn ghost sm" data-a="edit">Изменить тексты'+((s.imgs||[]).length?' и фото':'')+'</button>':'')+(s.faq?'<button class="btn ghost sm" data-a="faq">Вопросы и ответы</button>':'')+(s.hide?'<button class="btn ghost sm" data-a="hide">'+(off?'Показать на сайте':'Скрыть на сайте')+'</button>':'')+'</div></div>'}).join('')+'</div></main>';
+  $('#up').addEventListener('click',pagesScreen);
+  if($('#pv'))$('#pv').addEventListener('click',()=>previewDlg(p,null));
+  app.querySelectorAll('.row').forEach(r=>r.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const sid=r.dataset.sid;
+    if(b.dataset.a==='edit')return textsScreen(pid,sid);
+    if(b.dataset.a==='faq')return faqScreen(pid);
+    const k='~hide.'+pid+'.'+sid;if((T[k]||{}).hide)delete T[k];else T[k]={hide:true};markDirty('texts');pageScreen(pid)}));
+}
+function textsScreen(pid,sid){
+  REF=()=>textsScreen(pid,sid);
+  const p=allSecs().find(x=>x.id===pid),s=p.sections.find(x=>x.id===sid),T=TX(),tok=PRICE_TOKENS(),imgs=s.imgs||[];
+  app.innerHTML='<main>'+upHead(s.title,p.common?'':'<button class="btn ghost" id="pv">Как выглядит на сайте</button>')+'<p class="hint">'+esc(p.title)+'. Пустое поле УКР: на украинской версии покажется русский текст. «Вернуть как было» возвращает текст страницы.</p>'
+   +imgs.map((im,i)=>{const o=T['~img.'+im.k];return '<div class="card" data-im="'+i+'" style="padding:16px;margin-bottom:12px"><div style="display:flex;gap:12px;align-items:center"><img src="'+esc(o?o.src:im.src)+'" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:12px;background:var(--hi);flex:none"><div style="min-width:0"><b>Фото: '+esc(im.alt||'без подписи')+'</b>'+(o?' <span class="badge">заменено</span>':'')+'<small style="display:block;color:var(--ink2)">Вы выберете область под форму этого места на странице.</small></div></div>'
+      +'<div class="acts" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center"><label class="btn ghost sm" style="cursor:pointer">Заменить фото<input type="file" accept="image/*" hidden></label>'+(o?'<button class="btn ghost sm" data-a="imreset">Вернуть как было</button><button class="btn ghost sm" data-a="hist" data-k="~img.'+esc(im.k)+'">История</button>':'')+'<span class="stt" role="status" style="color:var(--ink2);font-size:14px"></span></div></div>'}).join('')
+   +'<div class="list" id="tl">'
+   +s.texts.map((d,i)=>{const o=T[d.k]||{},ru=o.ru!==undefined?o.ru:d.ru,uk=o.uk!==undefined?o.uk:d.uk,long=d.rich||ru.length>70||uk.length>70||/\n/.test(ru);
+     const tag=l=>long?'<textarea data-l="'+l+'" style="min-height:72px" maxlength="2000">'+esc(l==='ru'?ru:uk)+'</textarea>':'<input type="text" data-l="'+l+'" maxlength="2000" value="'+esc(l==='ru'?ru:uk)+'">';
+     const hasH=(C.texthistory||[]).some(e=>e.k===d.k);
+     return '<div class="card" data-i="'+i+'" style="padding:16px;margin-bottom:12px"><div class="pair"><label><i>РУС</i>'+tag('ru')+'</label><label><i>УКР</i>'+tag('uk')+'</label></div>'+(d.rich?'<p class="hint" style="margin:8px 0 0">'+esc(RICH_HINT)+'</p><p class="msg err" data-bad></p>':'')
+      +'<div class="acts" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center"><span class="badge" data-ch'+(changed(d)?'':' hidden')+'>изменено</span><button class="btn ghost sm" data-a="reset"'+(changed(d)?'':' hidden')+'>Вернуть как было</button>'+(hasH?'<button class="btn ghost sm" data-a="hist" data-k="'+esc(d.k)+'">История</button>':'')
+      +'<select data-a="price" aria-label="Вставить цену" style="width:auto;min-height:36px;padding:6px 10px"><option value="">+ цена из «Цен»</option>'+tok.map(t=>'<option value="'+esc(t[0])+'">'+esc(t[1])+'</option>').join('')+'</select></div></div>'}).join('')+'</div></main>';
+  $('#up').addEventListener('click',()=>pageScreen(pid));
+  if($('#pv'))$('#pv').addEventListener('click',()=>previewDlg(p,(s.texts[0]&&s.texts[0].k)||(imgs[0]&&('~img.'+imgs[0].k))));
+  const sync=card=>{const d=s.texts[+card.dataset.i],ch=changed(d);card.querySelector('[data-ch]').hidden=!ch;card.querySelector('[data-a=reset]').hidden=!ch;
+    const b=card.querySelector('[data-bad]');if(b){const bad=badLinks((card.querySelector('[data-l=ru]').value)+' '+(card.querySelector('[data-l=uk]').value));b.textContent=bad.length?'Ссылка не будет работать: '+bad.join(', '):''}};
+  app.querySelectorAll('#tl .card').forEach(sync);
+  $('#tl').addEventListener('input',e=>{const l=e.target.dataset.l,card=e.target.closest('.card');if(!l)return;setText(s.texts[+card.dataset.i],l,e.target.value);sync(card)});
+  $('#tl').addEventListener('change',e=>{if(e.target.dataset.a!=='price'||!e.target.value)return;const card=e.target.closest('.card'),d=s.texts[+card.dataset.i],f=card.querySelector('[data-l=ru]');
+    const a=f.selectionStart==null?f.value.length:f.selectionStart,ins='{цена:'+e.target.value+'}'+(a===0&&f.value?' ':'');f.value=f.value.slice(0,a)+ins+f.value.slice(a);e.target.value='';setText(d,'ru',f.value);
+    const u=card.querySelector('[data-l=uk]');if(u&&!/\{цена:/.test(u.value)){u.value=u.value+(u.value?' ':'')+ins;setText(d,'uk',u.value)}sync(card)});
+  app.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+    if(b.dataset.a==='reset'){const card=b.closest('.card'),d=s.texts[+card.dataset.i];delete TX()[d.k];markDirty('texts');textsScreen(pid,sid)}
+    if(b.dataset.a==='imreset'){delete TX()['~img.'+imgs[+b.closest('[data-im]').dataset.im].k];markDirty('texts');textsScreen(pid,sid)}
+    if(b.dataset.a==='hist')histDlg(b.dataset.k)});
+  app.querySelectorAll('[data-im] input[type=file]').forEach(inp=>inp.addEventListener('change',()=>{const f=inp.files&&inp.files[0],card=inp.closest('[data-im]');inp.value='';if(f)pickPhoto(f,imgs[+card.dataset.im],card)}));
+}
+/* questions and answers of a language / club / exam / intensive page: a list kept in the texts row («~faq.<page>»); the first change copies the page's own list */
+function faqScreen(pid){
+  REF=()=>faqScreen(pid);
+  const p=PG.pages.find(x=>x.id===pid),T=TX(),key='~faq.'+pid,cur=()=>Array.isArray(T[key])?T[key]:p.faq,own=()=>Array.isArray(T[key])?T[key]:(T[key]=clone(p.faq)),L=cur();
+  app.innerHTML='<main>'+upHead('Вопросы: '+p.title,'<button class="btn" id="fadd">+ Добавить вопрос</button>')+'<p class="hint">Вопросы этой страницы. Главная страница берёт вопросы из раздела «Вопросы» на главном экране приложения.'+(Array.isArray(T[key])?' Список изменён.':'')+'</p><div class="list">'
+   +L.map((x,i)=>'<div class="row'+(x.hidden?' off':'')+'" data-i="'+i+'"><span></span><div class="t"><b><span class="tt">'+esc((x.q||{}).ru||'Без названия')+'</span>'+(x.hidden?'<span class="badge">скрыт</span>':'')+'</b><small>'+esc(snip((x.a||{}).ru,90))+'</small></div><div class="acts"><button class="btn ghost sm" data-a="edit">Изменить</button><button class="btn ghost sm" data-a="hide">'+(x.hidden?'Показать':'Скрыть')+'</button><button class="btn ghost sm" data-a="up" aria-label="Выше">↑</button><button class="btn ghost sm" data-a="down" aria-label="Ниже">↓</button><button class="btn bad sm" data-a="del">Удалить</button></div></div>').join('')+'</div>'
+   +(Array.isArray(T[key])?'<p style="margin-top:16px"><button class="btn ghost" id="frs">Вернуть список как на странице</button></p>':'')+'</main>';
+  $('#up').addEventListener('click',()=>pageScreen(pid));$('#fadd').addEventListener('click',()=>faqEdit(pid,-1));
+  const rs=$('#frs');if(rs)rs.addEventListener('click',()=>{if(!confirm('Вернуть вопросы, которые написаны на странице? Ваши правки списка пропадут (в «Истории» их можно найти).'))return;delete T[key];markDirty('texts');faqScreen(pid)});
+  app.querySelectorAll('.row').forEach(r=>r.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+r.dataset.i,a=b.dataset.a;if(a==='edit')return faqEdit(pid,i);
+    const A=own();if(a==='hide')A[i].hidden=!A[i].hidden;if(a==='up'&&i>0)[A[i-1],A[i]]=[A[i],A[i-1]];if(a==='down'&&i<A.length-1)[A[i+1],A[i]]=[A[i],A[i+1]];
+    if(a==='del'){if(!confirm('Удалить вопрос «'+snip((A[i].q||{}).ru,60)+'»? Он пропадёт со страницы (вернуть можно из «Истории» или кнопкой возврата списка).'))return;A.splice(i,1)}
+    markDirty('texts');faqScreen(pid)}));
+}
+function faqEdit(pid,i){
+  const p=PG.pages.find(x=>x.id===pid),T=TX(),key='~faq.'+pid,cur=Array.isArray(T[key])?T[key]:p.faq,x=i<0?{q:{ru:'',uk:''},a:{ru:'',uk:''},hidden:false}:clone(cur[i]);
+  dlg.innerHTML='<h3>'+(i<0?'Новый вопрос':'Вопрос')+'</h3><div class="f"><span>Вопрос</span><div class="pair"><label><i>РУС</i><input type="text" id="fqr" maxlength="300" value="'+esc(x.q.ru)+'"></label><label><i>УКР</i><input type="text" id="fqu" maxlength="300" value="'+esc(x.q.uk)+'"></label></div></div>'
+   +'<div class="f"><span>Ответ</span><div class="pair"><label><i>РУС</i><textarea id="far" maxlength="2000">'+esc(x.a.ru)+'</textarea></label><label><i>УКР</i><textarea id="fau" maxlength="2000">'+esc(x.a.uk)+'</textarea></label></div></div><p class="hint" style="margin:8px 0 0">'+esc(RICH_HINT)+'</p><p class="msg err" id="fe"></p>'
+   +'<div class="foot"><button class="btn ghost" id="fc" type="button">Отмена</button><button class="btn" id="fo" type="button">Готово</button></div>';
+  dlg.querySelector('#fc').addEventListener('click',()=>dlg.close());
+  dlg.querySelector('#fo').addEventListener('click',()=>{const g=id=>dlg.querySelector(id).value.trim(),q={ru:g('#fqr'),uk:g('#fqu')},a={ru:g('#far'),uk:g('#fau')},bad=badLinks(a.ru+' '+a.uk);
+    if(!q.ru||!a.ru){dlg.querySelector('#fe').textContent='Заполните вопрос и ответ на русском.';return}if(bad.length){dlg.querySelector('#fe').textContent='Ссылка не будет работать: '+bad.join(', ');return}
+    const A=Array.isArray(T[key])?T[key]:(T[key]=clone(p.faq));const it={q,a,hidden:x.hidden||false};if(i<0)A.push(it);else A[i]=it;markDirty('texts');dlg.close();faqScreen(pid)});
+  dlg.showModal();
+}
+/* what the real page looks like with the typed texts (not yet saved): the page itself, shown in a frame, receives them by message */
+function previewDlg(p,focus){
+  dlg.innerHTML='<h3>Как это выглядит на сайте</h3><p class="hint" style="margin:0 0 12px">Это настоящая страница с вашими несохранёнными правками. Пока вы не нажали «Сохранить», на сайте ничего не изменилось.</p>'
+   +'<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn ghost sm" data-pl="ru">РУС</button><button class="btn ghost sm" data-pl="uk">УКР</button></div>'
+   +'<iframe id="pvf" title="Предпросмотр страницы" src="'+esc(p.file)+'" style="width:100%;height:60dvh;border:0;border-radius:16px;background:#fff"></iframe><div class="foot"><button class="btn" id="pvx">Закрыть</button></div>';
+  const f=dlg.querySelector('#pvf'),send=()=>{try{f.contentWindow.postMessage({glPreview:clone(TX()),focus:focus||''},location.origin)}catch(e){}},timers=[];
+  f.addEventListener('load',()=>{send();[1200,3000].forEach(t=>timers.push(setTimeout(send,t)))});
+  dlg.querySelectorAll('[data-pl]').forEach(b=>b.addEventListener('click',()=>{try{f.contentDocument.documentElement.setAttribute('data-lang',b.dataset.pl)}catch(e){}}));
+  dlg.querySelector('#pvx').addEventListener('click',()=>dlg.close());dlg.addEventListener('close',()=>timers.forEach(clearTimeout),{once:true});dlg.showModal();
+}
+
+/* ---------------- «Настройки оценивания»: как результат теста превращается в уровень (отдельно для английского и немецкого) ----------------
+   Хранится в строке tests: tests.scoring.en / .de (настройки), tests.scoring.hist.en / .de (прежние); у вопросов поля type, level, points.
+   Пока Даяна ничего не сохранила, действует первоначальная шкала. Расчёт один и тот же на сайте и здесь: js/gl-scoring.js. */
+let scoreLang='en',scoreBad='',scoreQOpen=false;
+/* which inputs to paint red: numbers out of range, a boundary not above the previous one, all weights zero */
+const badFields=o=>{const out=new Set(),b=o.bounds,L=['A2','B1','B2','C1'],n=v=>v===''||v==null?NaN:+v;L.forEach((k,i)=>{const v=n(b[k]);if(!isFinite(v)||v<1||v>99)out.add('b'+k);else if(i&&isFinite(n(b[L[i-1]]))&&v<=n(b[L[i-1]])){out.add('b'+k);out.add('b'+L[i-1])}});const p=n(o.pass);if(!isFinite(p)||p<1||p>100)out.add('pass');GLScore.TYPES.forEach(t=>{const w=n(o.weights[t]);if(!isFinite(w)||w<0||w>5)out.add('w'+t)});if(o.method==='points'&&GLScore.TYPES.every(t=>!(n(o.weights[t])>0)))GLScore.TYPES.forEach(t=>out.add('w'+t));return out};
+const TYPE_RU={grammar:'Грамматика',vocab:'Лексика',listening:'Аудирование',reading:'Чтение'};
+const METHODS=[['percent','По проценту верных ответов','Считаем, сколько процентов вопросов человек ответил верно, и сравниваем с границами ниже. Так тест работает сейчас.'],
+  ['points','По баллам','У каждого вопроса свои баллы, у каждого типа заданий свой вес. Уровень зависит от доли набранных баллов. Удобно, если сложные вопросы должны «стоить» больше.'],
+  ['levels','По результатам отдельных уровней','Каждый вопрос относится к уровню от A1 до C1. Уровень человека — самый высокий, где он верно ответил на нужную долю вопросов этого уровня, а все уровни ниже тоже пройдены.']];
+const scoreOf=(T,l)=>(T.scoring&&T.scoring[l])||null;
+const lvText=(S,n)=>{const o=GLScore.settings(S),b=o.bounds;return 'A1 — до '+b.A2+'%, A2 — '+b.A2+'–'+(b.B1-1)+'%, B1 — '+b.B1+'–'+(b.B2-1)+'%, B2 — '+b.B2+'–'+(b.C1-1)+'%, C1 — от '+b.C1+'%'};
+function scoringScreen(){
+  REF=scoringScreen;
+  const T=C.tests;T.en=T.en||[];T.de=T.de||[];const l=scoreLang,Q=T[l],cur=scoreOf(T,l),W=GLScore.settings(cur),saved=scoreOf(DB.tests||{},l),hist=((T.scoring||{}).hist||{})[l]||[];
+  scoreBad=GLScore.validate(cur);const BF=cur?badFields(GLScore.settings(cur)):new Set();
+  const ch=(path,v)=>{T.scoring=T.scoring||{};const o=clone(GLScore.settings(T.scoring[l]));path(o,v);T.scoring[l]=o;scoreBad=GLScore.validate(o);markDirty('tests')};
+  const info=Q.map((q,i)=>GLScore.qInfo(q,i,Q.length));
+  const examples=()=>{const n=Q.length,mk=f=>Q.map((q,i)=>f(i,info[i])?q.correctIndex:(q.correctIndex+1)%4),h=Math.max(1,Math.round(n/2)),
+    L=(a,b)=>(i,f)=>GLScore.LV.indexOf(f.level)>=GLScore.LV.indexOf(a)&&GLScore.LV.indexOf(f.level)<=GLScore.LV.indexOf(b);
+    return [['Все ответы верные',mk(()=>true)],['Верны только вопросы A1–A2',mk(L('A1','A2'))],['Верны вопросы A1–B1',mk(L('A1','B1'))],['Верны вопросы A1–B2',mk(L('A1','B2'))],['Верна половина вопросов подряд, с начала',mk(i=>i<h)],['Верен каждый второй вопрос',mk(i=>i%2===0)],['Верны только сложные вопросы (B2–C1)',mk(L('B2','C1'))],['Все ответы неверные',mk(()=>false)]]};
+  app.innerHTML='<main>'+head('scoring')+'<p class="hint">Здесь вы решаете, как результат теста превращается в уровень. Пока вы ничего не сохранили, тест считает по прежней шкале. Английский и немецкий настраиваются отдельно. Изменения попадут на сайт только после «Сохранить».</p>'
+   +'<div class="bar" style="margin-bottom:12px"><button class="btn'+(l==='en'?'':' ghost')+'" data-l="en">Английский</button><button class="btn'+(l==='de'?'':' ghost')+'" data-l="de">Немецкий</button></div>'
+   +'<p class="warnbox" id="sbad" role="alert">'+esc(scoreBad)+'</p>'
+   +'<div class="card"><h3>1. Как считать уровень</h3>'+METHODS.map(m=>'<label class="meth"><input type="radio" name="meth" value="'+m[0]+'"'+(W.method===m[0]?' checked':'')+'><span><b>'+m[1]+'</b><br><small style="color:var(--ink2)">'+m[2]+'</small></span></label>').join('')
+   +'<p class="hint" style="margin:16px 0 0">Сейчас в этом тесте: '+(cur?'ваши настройки':'первоначальная шкала')+'. Вопросов: <b>'+Q.length+'</b>'+(W.method==='points'?', максимум баллов: <b>'+(Math.round(GLScore.maxPoints(Q,W)*100)/100)+'</b>':'')+'. Если вы добавите или удалите вопросы, проценты и баллы пересчитаются сами.</p></div>'
+   +(W.method==='levels'
+     ?'<div class="card" style="margin-top:16px"><h3>2. Сколько верных ответов нужно на каждом уровне</h3><label class="f"><span>Верных ответов среди вопросов уровня, %</span><input type="number" min="1" max="100" step="1" data-p="pass"'+(BF.has('pass')?' class="badf" aria-invalid="true"':'')+' value="'+esc(W.pass)+'"></label><p class="hint" style="margin:12px 0 0">Например, 60%: чтобы получить B1, нужно верно ответить минимум на 60% вопросов A1, A2 и B1. Уровни вопросов задаются в таблице ниже.</p></div>'
+     :'<div class="card" style="margin-top:16px"><h3>2. Границы уровней</h3><p class="hint" style="margin:0 0 4px">С какой доли '+(W.method==='points'?'набранных баллов':'верных ответов')+' человек получает уровень. A1 — всё, что ниже границы A2. Границы должны идти по возрастанию.</p>'
+      +['A2','B1','B2','C1'].map(L=>'<label class="f"><span>Уровень '+L+' начинается с, %</span><input type="number" min="1" max="99" step="1" data-b="'+L+'"'+(BF.has('b'+L)?' class="badf" aria-invalid="true"':'')+' value="'+esc(W.bounds[L])+'"></label>').join('')+'<p style="margin:12px 0 0;color:var(--ink2);font-size:14px">'+(scoreBad?'Исправьте поля, выделенные красным.':esc(lvText(W)))+'</p></div>')
+   +(W.method==='points'?'<div class="card" style="margin-top:16px"><h3>3. Вес типов заданий</h3><p class="hint" style="margin:0 0 4px">Во сколько раз задания этого типа важнее обычных. 1 — как обычно, 2 — вдвое важнее, 0 — не учитывать.</p><div class="pair">'+GLScore.TYPES.map(t=>'<label class="f" style="margin-top:8px"><span>'+TYPE_RU[t]+'</span><input type="number" min="0" max="5" step="0.5" data-w="'+t+'"'+(BF.has('w'+t)?' class="badf" aria-invalid="true"':'')+' value="'+esc(W.weights[t])+'"></label>').join('')+'</div></div>':'')
+   +'<div class="card" style="margin-top:16px"><h3>'+(W.method==='points'?'4':W.method==='levels'?'3':'3')+'. Вопросы: тип, уровень и баллы</h3><p class="hint" style="margin:0 0 12px">Уровень нужен для метода «по уровням», баллы — для метода «по баллам», тип — для веса заданий. Для вопросов с аудио тип «Аудирование» ставится сам. Звук к вопросу добавляется в разделе «Тесты».</p>'
+   +'<div class="acts" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"><button class="btn ghost sm" id="slv">Распределить уровни по порядку</button><button class="btn ghost sm" id="spt">Баллы по сложности: A1–A2 = 1, B1–B2 = 2, C1 = 3</button></div>'
+   +'<details class="sq" id="sqd"'+(scoreQOpen?' open':'')+'><summary>Показать все вопросы ('+Q.length+')</summary><div class="list" id="sq">'+Q.map((q,i)=>{const f=info[i];return '<div class="row" data-i="'+i+'" style="grid-template-columns:36px 1fr"><span style="font-weight:600;text-align:center">'+(i+1)+'</span><div class="t"><b><span class="tt">'+esc(q.text)+'</span></b></div>'
+     +'<div class="acts" style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><select data-q="type" aria-label="Тип">'+GLScore.TYPES.map(t=>'<option value="'+t+'"'+(f.type===t?' selected':'')+'>'+TYPE_RU[t]+'</option>').join('')+'</select><select data-q="level" aria-label="Уровень">'+GLScore.LV.map(v=>'<option'+(f.level===v?' selected':'')+'>'+v+'</option>').join('')+'</select><label style="display:flex;align-items:center;gap:6px;font-size:14px">баллы <input type="number" min="0.5" max="20" step="0.5" data-q="points" value="'+f.points+'" style="width:84px"></label></div></div>'}).join('')+'</div></details></div>'
+   +'<div class="card" style="margin-top:16px"><h3>Проверка на примерах</h3><p class="hint" style="margin:0 0 12px">Что получит человек с такими ответами: слева — как считает сайт сейчас, справа — как будет по настройкам выше.</p><div class="list">'
+   +examples().map(([t,a])=>{const o=GLScore.level(Q,a,saved),nw=GLScore.level(Q,a,scoreBad?saved:cur);return '<div class="row" style="grid-template-columns:1fr auto"><div class="t"><b><span class="tt" style="white-space:normal">'+esc(t)+'</span></b></div><span><span class="badge">'+o+'</span> → <span class="badge" style="background:'+(o===nw?'var(--hi)':'#F2E2C6')+'">'+nw+'</span></span></div>'}).join('')+'</div></div>'
+   +'<div class="card" style="margin-top:16px"><h3>Вернуть прежнее</h3><div class="acts" style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn ghost" id="sorig"'+(cur?'':' disabled')+'>Вернуть первоначальную шкалу</button></div>'
+   +(hist.length?'<p class="hint" style="margin:16px 0 8px">Прежние настройки (по одной записи на каждое «Сохранить»):</p><div class="list">'+hist.slice(0,10).map((h,i)=>'<div class="row" data-h="'+i+'" style="grid-template-columns:1fr auto"><div class="t"><b><span class="tt">'+new Date(h.at).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'</span></b><small>'+(h.s?esc(({percent:'по проценту',points:'по баллам',levels:'по уровням'})[h.s.method]||'')+' · '+esc(lvText(h.s)):'первоначальная шкала')+'</small></div><button class="btn ghost sm" data-a="hback">Вернуть</button></div>').join('')+'</div>':'<p class="hint" style="margin:16px 0 0">Прежние настройки появятся здесь после первого «Сохранить».</p>')+'</div></main>';
+  bindBack();
+  app.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{scoreLang=b.dataset.l;scoreBad='';scoringScreen()}));
+  app.querySelectorAll('input[name=meth]').forEach(r=>r.addEventListener('change',()=>{ch((o,v)=>{o.method=v},r.value);scoringScreen()}));
+  const upd=()=>{const b=$('#sbad');b.textContent=scoreBad;return scoringScreen};
+  app.querySelectorAll('[data-b]').forEach(i=>i.addEventListener('change',()=>{ch((o,v)=>{o.bounds[i.dataset.b]=v},i.value===''?NaN:+i.value);scoringScreen()}));
+  app.querySelectorAll('[data-p]').forEach(i=>i.addEventListener('change',()=>{ch((o,v)=>{o.pass=v},i.value===''?NaN:+i.value);scoringScreen()}));
+  app.querySelectorAll('[data-w]').forEach(i=>i.addEventListener('change',()=>{ch((o,v)=>{o.weights[i.dataset.w]=v},i.value===''?NaN:+i.value);scoringScreen()}));
+  $('#sqd').addEventListener('toggle',()=>{scoreQOpen=$('#sqd').open});
+  $('#sq').addEventListener('change',e=>{const k=e.target.dataset.q;if(!k)return;const i=+e.target.closest('.row').dataset.i;let v=e.target.value;if(k==='points'){v=+v;if(!(v>0&&v<=20)){e.target.value=info[i].points;return}}Q[i][k]=v;markDirty('tests');scoringScreen()});
+  $('#slv').addEventListener('click',()=>{Q.forEach((q,i)=>{q.level=GLScore.LV[Math.min(4,Math.floor(i*5/Math.max(1,Q.length)))]});markDirty('tests');scoringScreen()});
+  $('#spt').addEventListener('click',()=>{const P={A1:1,A2:1,B1:2,B2:2,C1:3};Q.forEach((q,i)=>{q.points=P[info[i].level]});markDirty('tests');scoringScreen()});
+  $('#sorig').addEventListener('click',()=>{if(!confirm('Вернуть первоначальную шкалу этого теста? Ваши настройки уйдут в «Прежние настройки». Нажмите «Сохранить», чтобы это дошло до сайта.'))return;if(T.scoring)delete T.scoring[l];scoreBad='';markDirty('tests');scoringScreen()});
+  app.querySelectorAll('[data-a=hback]').forEach(b=>b.addEventListener('click',()=>{const h=hist[+b.closest('.row').dataset.h];T.scoring=T.scoring||{};if(h.s)T.scoring[l]=clone(h.s);else delete T.scoring[l];scoreBad=h.s?GLScore.validate(h.s):'';markDirty('tests');scoringScreen()}));
+}
+/* before «Сохранить»: what was there until now goes into «Прежние настройки» of that test */
+function scoringHist(){const o=(DB.tests&&DB.tests.scoring)||{},n=(C.tests&&C.tests.scoring)||{},at=new Date().toISOString();
+  ['en','de'].forEach(l=>{if(JSON.stringify(o[l]||null)!==JSON.stringify(n[l]||null)){C.tests.scoring=C.tests.scoring||{};const H=C.tests.scoring.hist=C.tests.scoring.hist||{};H[l]=[{at,s:o[l]||null}].concat(H[l]||[]).slice(0,10)}})}
 
 /* list: add, edit, hide, delete (with confirmation), move */
 function listScreen(k){
@@ -585,7 +817,7 @@ function helpScreen(){
 }
 
 /* ---------------- version, updates, offline shell ---------------- */
-const APP_VERSION='2026.12.02-3';
+const APP_VERSION='2026.12.02-9';
 async function newVersion(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VERSION='([^']+)'/);return m&&m[1]!==APP_VERSION?m[1]:null}catch(e){return null}}
 let offered=null;
 function offerUpdate(v){if(offered===v||document.querySelector('.upd'))return;offered=v;note('update','Доступна новая версия '+v,'Нажмите «Обновить сейчас» внизу экрана или в «Настройках».','upd-'+v);const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');
