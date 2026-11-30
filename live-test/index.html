@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://oogwxvcbjpyspoiuxkyd.supabase.co" crossorigin>
+<script>/* content first: Dayana's saved content is asked for right here, and the page stays hidden until js/gl-content.js has drawn it (at most 1.5 s), so blocks never change size in front of the reader */
+(function(){var H=document.documentElement;if(H.getAttribute('data-edit')==='1')return;H.classList.add('gl-wait');
+var U='https://oogwxvcbjpyspoiuxkyd.supabase.co/rest/v1/content?select=key,data&apikey=sb_publishable_ROraU3g_C8onjVmDRIplSA_1uhGPH7X';
+window.GL_EARLY={rows:fetch(U,{cache:'no-store',priority:'high'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),
+base:fetch('data/content.json',{cache:'no-cache',priority:'high'}).then(function(r){return r.json()}).catch(function(){return {}})};
+/* the safety timer starts once the page itself has arrived: on a slow line the HTML alone can take longer than any fixed wait */
+var go=function(){window.GL_PARSED=performance.now();setTimeout(function(){H.classList.remove('gl-wait')},1500)};
+if(document.readyState!=='loading')go();else document.addEventListener('readystatechange',function f(){if(document.readyState!=='loading'){document.removeEventListener('readystatechange',f);go()}})})();
+</script>
+<link rel="preload" href="js/gl-content.js?v=4" as="script" fetchpriority="high">
+<style>html.gl-wait body{visibility:hidden}</style>
 <title>Английский и немецкий онлайн | Green Languages</title>
 <meta name="description" content="Онлайн-школа Даяны: английский и немецкий в Zoom/Teams с нуля до C2. Для учёбы, работы и жизни в Европе. Первое занятие бесплатно.">
 <meta name="theme-color" content="#E6D8CF">
@@ -1449,7 +1461,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
     +'<div><button type="button" class="btn btn-ghost" data-ck="no"><span data-l="ru">Отказать</span><span data-l="uk">Відмовити</span></button><button type="button" class="btn" data-ck="yes"><span data-l="ru">Принять</span><span data-l="uk">Прийняти</span></button></div>';
   b.addEventListener('click',e=>{const k=e.target.closest('[data-ck]');if(!k)return;try{localStorage.setItem('gl-cookie',k.dataset.ck)}catch(_){}b.remove()});document.body.appendChild(b)})();
 /* photos further down start loading once the page itself is in (iPhone Safari waits too long with loading=lazy, so frames showed up empty while scrolling); cards laid in later from the app are caught by the second pass */
-addEventListener('load',()=>{const go=()=>document.querySelectorAll('img[loading="lazy"]').forEach(i=>{i.loading='eager'});setTimeout(go,800);setTimeout(go,4000)});
+addEventListener('load',()=>{const go=()=>document.querySelectorAll('img[loading="lazy"]:not(#gallery img)').forEach(i=>{i.loading='eager'});/* the 76 screenshots in «Все отзывы» (6 MB) load when that window opens, not for every visitor */setTimeout(go,800);setTimeout(go,4000)});
 addEventListener('scroll',()=>{if(document.body.style.position!=='fixed')root.classList.toggle('scrolled',scrollY>8)},{passive:true});
 /* back to top: shows after the first screen; steps aside while the request form or the footer is on screen, so it never covers a field or a link */
 (()=>{const b=document.createElement('button');b.type='button';b.className='totop';b.setAttribute('aria-label','Наверх');b.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 14V4M4.5 8.5 9 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(b);b.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));const near=new Set(),tick=()=>{if(document.body.style.position==='fixed')return;b.classList.toggle('on',scrollY>innerHeight*.9&&!near.size)};addEventListener('scroll',tick,{passive:true});if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?near.add(e.target):near.delete(e.target));tick()});document.querySelectorAll('#aform,footer').forEach(el=>io.observe(el))}tick()})();
@@ -2051,6 +2063,6 @@ const RMQ2=matchMedia('(prefers-reduced-motion: reduce)').matches;document.query
 (()=>{const ss=document.querySelectorAll('main section');if(!('IntersectionObserver' in window)){ss.forEach(x=>x.classList.add('cord-on'));return}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('cord-on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -15% 0px'});ss.forEach(x=>io.observe(x))})();
 </script>
-<script src="js/gl-content.js?v=3" defer></script>
+<script src="js/gl-content.js?v=4" defer></script>
 </body>
 </html>

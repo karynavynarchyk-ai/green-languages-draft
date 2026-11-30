@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://oogwxvcbjpyspoiuxkyd.supabase.co" crossorigin>
+<script>/* content first: Dayana's saved content is asked for right here, and the page stays hidden until js/gl-content.js has drawn it (at most 1.5 s), so blocks never change size in front of the reader */
+(function(){var H=document.documentElement;if(H.getAttribute('data-edit')==='1')return;H.classList.add('gl-wait');
+var U='https://oogwxvcbjpyspoiuxkyd.supabase.co/rest/v1/content?select=key,data&apikey=sb_publishable_ROraU3g_C8onjVmDRIplSA_1uhGPH7X';
+window.GL_EARLY={rows:fetch(U,{cache:'no-store',priority:'high'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),
+base:fetch('data/content.json',{cache:'no-cache',priority:'high'}).then(function(r){return r.json()}).catch(function(){return {}})};
+/* the safety timer starts once the page itself has arrived: on a slow line the HTML alone can take longer than any fixed wait */
+var go=function(){window.GL_PARSED=performance.now();setTimeout(function(){H.classList.remove('gl-wait')},1500)};
+if(document.readyState!=='loading')go();else document.addEventListener('readystatechange',function f(){if(document.readyState!=='loading'){document.removeEventListener('readystatechange',f);go()}})})();
+</script>
+<link rel="preload" href="js/gl-content.js?v=4" as="script" fetchpriority="high">
+<style>html.gl-wait body{visibility:hidden}</style>
 <title>Преподаватель | Green Languages</title>
 <meta name="description" content="Профиль преподавателя онлайн-школы Даяны.">
 <meta name="theme-color" content="#E6D8CF">
@@ -1255,7 +1267,7 @@ html:not([data-edit="1"]) :is(.gcord,.hcord,.lvls,canvas.conn){display:none!impo
 .pg-ph .pc-nm{top:88%}
 .pc-nm small{display:block;margin-top:.45em;font-family:var(--sans,Manrope),system-ui,sans-serif;font-size:max(3.4cqw,9px);line-height:1.2;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
 </style>
-<script src="js/gl-content.js?v=3" defer></script>
+<script src="js/gl-content.js?v=4" defer></script>
 
 <style>
 .flt{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--s5)}
@@ -1467,12 +1479,14 @@ root.classList.toggle('scrolled',scrollY>8);
  /* drawn once from the page data, then again when the app's content arrives (gl-content.js calls GL_profile) */
  const draw=D=>{const t=D[id]||D.daiana||Object.values(D)[0];if(!t)return;
   const two=(el,v)=>{el.innerHTML='';['ru','uk'].forEach((l,i)=>{const s=document.createElement('span');s.dataset.l=l;s.textContent=v[i];el.appendChild(s)})};
-  $('pf-img').src=t.abs||('img/'+t.img);$('pf-img').alt=t.name[0];two($('pf-nm'),t.name);two($('pf-name'),t.name);two($('pf-lang'),[t.lang[0]+' · '+t.lv,t.lang[1]+' · '+t.lv]);
+  const ph=t.abs||(t.img?'img/'+t.img:'');if(ph)$('pf-img').src=ph;else $('pf-img').removeAttribute('src');$('pf-img').alt=t.name[0];two($('pf-nm'),t.name);two($('pf-name'),t.name);two($('pf-lang'),[t.lang[0]+' · '+t.lv,t.lang[1]+' · '+t.lv]);
   two($('pf-exp'),t.exp);two($('pf-spec'),t.spec);two($('pf-bio'),t.bio);document.title=t.name[0]+' | Green Languages';
-  $('pf-video').innerHTML=t.video?'<video src="'+t.video+'" controls playsinline preload="none"></video>':'';if(!t.video)two($('pf-video'),['Видео-знакомство появится позже.','Відео-знайомство з’явиться пізніше.']);
-  const z=$('pf-zoom');$('pf-certs').innerHTML='';$('pf-nocert').hidden=t.certs.length>0;t.certs.forEach(src=>{const b=document.createElement('button');b.type='button';b.innerHTML='<img src="'+src+'" alt="Сертификат" loading="lazy">';
+  /* built from elements, not from text: an address from the app can never become markup */
+  const okUrl=u=>/^(https?:\/\/|img\/|media\/)/i.test(String(u||''));
+  $('pf-video').innerHTML='';if(okUrl(t.video)){const v=document.createElement('video');v.src=t.video;v.controls=true;v.playsInline=true;v.preload='none';$('pf-video').appendChild(v)}else two($('pf-video'),['Видео-знакомство появится позже.','Відео-знайомство з’явиться пізніше.']);
+  const z=$('pf-zoom');$('pf-certs').innerHTML='';$('pf-nocert').hidden=t.certs.filter(okUrl).length>0;t.certs.filter(okUrl).forEach(src=>{const b=document.createElement('button');b.type='button';const im=document.createElement('img');im.src=src;im.alt='Сертификат';im.loading='lazy';b.appendChild(im);
     b.addEventListener('click',()=>{z.querySelector('img').src=src;z.showModal()});$('pf-certs').appendChild(b)});
-  const b=$('book');if(b){b.dataset.lang=t.langs[0];const r=document.querySelector('#aform input[name=lang][value='+t.langs[0]+']');if(r)r.checked=true}};
+  const lg=['en','de'].includes(t.langs[0])?t.langs[0]:'en',b=$('book');if(b){b.dataset.lang=lg;const r=document.querySelector('#aform input[name=lang][value='+lg+']');if(r)r.checked=true}};
  draw(JSON.parse($('pf-data').textContent));window.GL_profile=draw;$('pf-zoom').addEventListener('click',()=>$('pf-zoom').close())})();
 
 }
