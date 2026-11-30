@@ -19,7 +19,7 @@
   async function load() {
     const E = window.GL_EARLY || {
       base: fetch('data/content.json', { cache: 'no-cache', priority: 'high' }).then(r => r.json()).catch(() => ({})),
-      rows: fetch(SB_URL + '/rest/v1/content?select=key,data&key=neq.trash&apikey=' + SB_KEY, { cache: 'no-store', priority: 'high' }).then(r => r.ok ? r.json() : null).catch(() => null) };
+      rows: fetch(SB_URL + '/rest/v1/content?select=key,data&key=not.in.(trash,texthistory)&apikey=' + SB_KEY, { cache: 'no-store', priority: 'high' }).then(r => r.ok ? r.json() : null).catch(() => null) };
     let base = (await E.base) || {};
     const rows = await E.rows;
     try {

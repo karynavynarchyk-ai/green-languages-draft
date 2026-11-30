@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://oogwxvcbjpyspoiuxkyd.supabase.co" crossorigin>
 <script>/* content first: Dayana's saved content is asked for right here, and the page stays hidden until js/gl-content.js has drawn it (at most 1.5 s), so blocks never change size in front of the reader */
 (function(){var H=document.documentElement;if(H.getAttribute('data-edit')==='1')return;H.classList.add('gl-wait');
-var U='https://oogwxvcbjpyspoiuxkyd.supabase.co/rest/v1/content?select=key,data&key=neq.trash&apikey=sb_publishable_ROraU3g_C8onjVmDRIplSA_1uhGPH7X';
+var U='https://oogwxvcbjpyspoiuxkyd.supabase.co/rest/v1/content?select=key,data&key=not.in.(trash,texthistory)&apikey=sb_publishable_ROraU3g_C8onjVmDRIplSA_1uhGPH7X';
 window.GL_EARLY={rows:fetch(U,{cache:'no-store',priority:'high'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),
 base:fetch('data/content.json',{cache:'no-cache',priority:'high'}).then(function(r){return r.json()}).catch(function(){return {}})};
 /* the safety timer starts once the page itself has arrived: on a slow line the HTML alone can take longer than any fixed wait */
