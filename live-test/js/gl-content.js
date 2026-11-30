@@ -9,7 +9,9 @@
   const L = (o, fb) => { o = o || {}; return '<span data-l="ru">' + esc(o.ru || fb || '') + '</span><span data-l="uk">' + esc(o.uk || o.ru || fb || '') + '</span>'; };
   const eur = n => (n == null || n === '' ? '' : n + ' €');
   const FROM = n => L({ ru: 'от ' + eur(n), uk: 'від ' + eur(n) });
-  const img = s => (/^https?:/.test(s) ? s : s); // uploaded photos are full URLs, the starting ones are relative
+  /* pictures saved in the app before the lossless WebP versions existed still name the PNG: the PNG stays in the repository, the lighter WebP is shown */
+  const WEBP = { 'img/intensive-de.png': 'img/intensive-de.webp' };
+  const img = s => (/^https?:/.test(s) ? s : (WEBP[s] || s)); // uploaded photos are full URLs, the starting ones are relative
   /* a link written in the app may only lead to a web page, a file of the site, mail or phone — never «javascript:» or other schemes */
   const safeUrl = u => { u = String(u == null ? '' : u).trim(); return /^(https?:|mailto:|tel:)/i.test(u) || (u && !/^[a-z][\w+.-]*:/i.test(u) && !/^\/\//.test(u)) ? u : '#'; };
 
@@ -17,7 +19,7 @@
   async function load() {
     const E = window.GL_EARLY || {
       base: fetch('data/content.json', { cache: 'no-cache', priority: 'high' }).then(r => r.json()).catch(() => ({})),
-      rows: fetch(SB_URL + '/rest/v1/content?select=key,data&apikey=' + SB_KEY, { cache: 'no-store', priority: 'high' }).then(r => r.ok ? r.json() : null).catch(() => null) };
+      rows: fetch(SB_URL + '/rest/v1/content?select=key,data&key=neq.trash&apikey=' + SB_KEY, { cache: 'no-store', priority: 'high' }).then(r => r.ok ? r.json() : null).catch(() => null) };
     let base = (await E.base) || {};
     const rows = await E.rows;
     try {
@@ -43,7 +45,7 @@
   function teacherCard(t, i) {
     const lang = t.lang || {};
     return '<button class="tcard t' + i + '" type="button" aria-pressed="false" data-id="' + esc(t.id) + '"><span class="swing"><span class="flip"><span class="front"><span class="pc">'
-      + '<img class="pc-ph"' + (t.img ? ' src="' + esc(img(t.img)) + '"' : '') + ' alt="' + esc((t.name || {}).ru) + ', преподаватель" loading="lazy"><img class="pc-fr" src="img/kit/frame.png" alt="" aria-hidden="true" loading="lazy">'
+      + '<img class="pc-ph"' + (t.img ? ' src="' + esc(img(t.img)) + '"' : '') + ' alt="' + esc((t.name || {}).ru) + ', преподаватель" loading="lazy"><img class="pc-fr" src="img/kit/frame.webp" alt="" aria-hidden="true" loading="lazy">'
       + '<span class="pc-nm">' + L(t.name) + '</span></span></span><span class="back"><span><b>' + L(t.name) + '</b><i>' + L(lang) + '</i>' + L(t.short) + '</span></span></span></span></button>';
   }
   function renderTeachers(c) {
@@ -52,10 +54,10 @@
     const tl = $('#tline');
     if (tl) { $$('.tcard', tl).forEach(n => n.remove()); tl.insertAdjacentHTML('beforeend', T.map(teacherCard).join('')); window.GL_decorate && window.GL_decorate(); }
     const tg = $('#tg');
-    if (tg) tg.innerHTML = T.map(t => '<a href="prepodavatel.html?id=' + encodeURIComponent(t.id) + '" data-langs="' + esc((t.langs || []).join(' ')) + '"><span class="pc"><img class="pc-ph"' + (t.img ? ' src="' + esc(img(t.img)) + '"' : '') + ' alt="' + esc(t.name.ru) + '" loading="lazy"><img class="pc-fr" src="img/kit/frame.png" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">' + L(t.name) + '</span></span><small>' + L(t.lang) + '</small></a>').join('');
+    if (tg) tg.innerHTML = T.map(t => '<a href="prepodavatel.html?id=' + encodeURIComponent(t.id) + '" data-langs="' + esc((t.langs || []).join(' ')) + '"><span class="pc"><img class="pc-ph"' + (t.img ? ' src="' + esc(img(t.img)) + '"' : '') + ' alt="' + esc(t.name.ru) + '" loading="lazy"><img class="pc-fr" src="img/kit/frame.webp" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">' + L(t.name) + '</span></span><small>' + L(t.lang) + '</small></a>').join('');
     $$('.team-row[data-lang]').forEach(row => {
       const lg = row.dataset.lang, list = T.filter(t => (t.langs || []).includes(lg)); toggle(row.closest('section') || row, !list.length); if (!list.length) return;
-      row.innerHTML = list.map(t => '<figure><a href="prepodavatel.html?id=' + encodeURIComponent(t.id) + '"><span class="pc"><img class="pc-ph"' + (t.img ? ' src="' + esc(img(t.img)) + '"' : '') + ' alt="' + esc(t.name.ru) + '" loading="lazy"><img class="pc-fr" src="img/kit/frame.png" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">' + L(t.name) + '</span></span></a><figcaption>' + L(t.short) + '</figcaption></figure>').join('');
+      row.innerHTML = list.map(t => '<figure><a href="prepodavatel.html?id=' + encodeURIComponent(t.id) + '"><span class="pc"><img class="pc-ph"' + (t.img ? ' src="' + esc(img(t.img)) + '"' : '') + ' alt="' + esc(t.name.ru) + '" loading="lazy"><img class="pc-fr" src="img/kit/frame.webp" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">' + L(t.name) + '</span></span></a><figcaption>' + L(t.short) + '</figcaption></figure>').join('');
     });
     const pd = $('#pf-data');
     if (pd) {
@@ -151,7 +153,7 @@
     if (emptySection('results', c.results)) return;
     const R = visible(c.results), line = $('#rline'), box = $('.stories'); if (!R.length || !line || !box) return;
     $$('.rcard', line).forEach(n => line.removeChild(n));
-    line.insertAdjacentHTML('beforeend', R.map((r, i) => '<div class="rcard r' + i + '" role="button" tabindex="0" data-id="' + esc(r.id) + '"><span class="swing"><span class="pc"><img class="pc-ph"' + (r.img ? ' src="' + esc(img(r.img)) + '"' : '') + ' alt="' + esc((r.name || {}).ru) + ', ученица Green Languages" loading="lazy"><img class="pc-fr" src="img/kit/frame.png" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">' + L(r.name) + '</span></span></span></div>').join(''));
+    line.insertAdjacentHTML('beforeend', R.map((r, i) => '<div class="rcard r' + i + '" role="button" tabindex="0" data-id="' + esc(r.id) + '"><span class="swing"><span class="pc"><img class="pc-ph"' + (r.img ? ' src="' + esc(img(r.img)) + '"' : '') + ' alt="' + esc((r.name || {}).ru) + ', ученица Green Languages" loading="lazy"><img class="pc-fr" src="img/kit/frame.webp" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">' + L(r.name) + '</span></span></span></div>').join(''));
     box.innerHTML = R.map((r, i) => '<div class="story s' + i + '"><h3>' + L(r.title) + '</h3><span class="who">' + L(r.who) + '</span><p><b>' + L({ ru: 'Было:', uk: 'Було:' }) + '</b> ' + L(r.before) + '</p><p><b>' + L({ ru: 'Стало:', uk: 'Стало:' }) + '</b> ' + L(r.after) + '</p>'
       + (r.video ? '<p><a href="' + esc(safeUrl(img(r.video))) + '" target="_blank" rel="noopener">' + L({ ru: '▶ Видео-история', uk: '▶ Відеоісторія' }) + '</a></p>' : '') + '</div>').join('');
     window.GL_decorate && window.GL_decorate(); window.GL_storiesShown && window.GL_storiesShown();
