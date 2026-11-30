@@ -214,6 +214,14 @@ body.nav dialog{margin-bottom:auto}
 .olist{display:flex;flex-direction:column;gap:6px;margin-top:8px}.orow{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
 .orow small{display:block;color:var(--ink2);font-size:12px;overflow-wrap:anywhere}
 @media (max-width:420px){.stats.an{grid-template-columns:repeat(2,minmax(0,1fr))}.orow{grid-template-columns:1fr auto}}
+/* ---- геометрия 03.12: ничего не шире экрана телефона ---- */
+.list>*,#tl .card,.pair>label{min-width:0}
+#tl select,.acts select{max-width:100%;min-width:0;text-overflow:ellipsis}
+.imgs button{width:32px;height:32px;line-height:32px;right:-8px;top:-8px}
+.ptab{width:100%;table-layout:fixed}.ptab input{width:100%;min-width:0}
+.stats.an .stat b{font-size:clamp(18px,5.2vw,26px);overflow-wrap:anywhere;max-width:100%}
+@media (max-width:899px){body.nav:has(main input:focus,main textarea:focus,main select:focus) .tabs{display:none}body.nav:has(main input:focus,main textarea:focus) .save{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom))}}   /* while typing on a phone the bottom bar steps aside for the keyboard */
+@media (max-width:899px){body.nav .upd{bottom:calc(74px + env(safe-area-inset-bottom))}}   /* the «new version» banner sits above the bottom bar */
 </style>
 </head>
 <body>
@@ -702,6 +710,11 @@ function navOn(at){navAt=at;document.body.classList.add('nav');const t=document.
   t.innerHTML=[['home','Главная']].concat(GROUPS.map(g=>[g.id,g.title])).map(([id,ti])=>'<button type="button" data-g="'+id+'"'+(at===id?' class="on" aria-current="page"':'')+'>'+ico(id==='site'?'site':id)+'<span>'+ti+'</span></button>').join('');
   t.querySelectorAll('button').forEach(b=>b.addEventListener('click',async()=>{if(dirty&&!await ask('Есть несохранённые изменения. Выйти без сохранения?'))return;if(dirty){revert();clean()}b.dataset.g==='home'?home():hubScreen(b.dataset.g)}));
   const hs=document.getElementById('hsite'),hb=document.getElementById('hbell');hs.hidden=false;hs.innerHTML=ico('globe');hb.hidden=false;hb.innerHTML=ico('bell')+(unread()?'<span class="dot"></span>':'');hb.onclick=()=>{cameFrom=navAt;go('notes')}}
+/* the field being typed in never hides under the save bar or the bottom bar (phone keyboard makes the screen shorter) */
+function keepVisible(){const f=document.activeElement;if(!f||!/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)||f.closest('dialog'))return;
+  const r=f.getBoundingClientRect(),bars=['.save','.tabs'].map(q=>document.querySelector(q)).filter(b=>b&&!b.hidden&&getComputedStyle(b).display!=='none').map(b=>b.getBoundingClientRect().top),lim=Math.min(innerHeight,...bars)-12;
+  if(r.bottom>lim)scrollBy(0,r.bottom-lim);else if(r.top<70)scrollBy(0,r.top-70)}
+document.addEventListener('focusin',()=>setTimeout(keepVisible,60));addEventListener('resize',()=>setTimeout(keepVisible,60));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(keepVisible,60));
 /* «Открыть сайт»: every tap gets a fresh address, so iPhone Safari does not just switch to an old open tab or a cached copy of index.html */
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="index.html"]');if(a&&app.contains(a)||a&&a.id==='hsite')a.href='index.html?app='+Date.now()},true);
 function navOff(){document.body.classList.remove('nav');['tabs','hsite','hbell'].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=true})}
@@ -740,9 +753,9 @@ async function analyticsScreen(){
   const L=j.leads||{},leads=(L.tg||0)+(L.wa||0),T=j.tests||{},tsum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),tests=tsum(T.en)+tsum(T.de);
   const src=Object.entries(j.sources||{}).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[SRC_RU[k]||k,n]),pg=(j.pages||[]).map(([k,n])=>[PAGE_RU[k]||k,n]);
   const lv=o=>['A1','A2','B1','B2','C1'].map(l=>[l,(o||{})[l]||0]);
-  const O=j.orders,eur=c=>(c/100).toFixed(2).replace('.',',')+' €';
-  box.innerHTML='<div class="stats an"><div class="stat"><b>'+j.views+'</b><span>посещений</span></div><div class="stat"><b>—</b><span>уникальных посетителей · не подключено</span></div><div class="stat"><b>'+tests+'</b><span>прохождений тестов</span></div></div>'
-   +'<div class="stats an"><div class="stat"><b>'+leads+'</b><span>переходов к заявке (Telegram '+(L.tg||0)+', WhatsApp '+(L.wa||0)+')</span></div><div class="stat"><b>—</b><span>полученных заявок · не подключено</span></div><div class="stat"><b>'+(O?eur(O.revenue_cents||0):'—')+'</b><span>'+(O?'доход от интенсивов':'доход · только владельцу')+'</span></div></div>'
+  const O=j.orders,eur=c=>(c/100).toLocaleString('ru',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',nf=n=>(+n||0).toLocaleString('ru');
+  box.innerHTML='<div class="stats an"><div class="stat"><b>'+nf(j.views)+'</b><span>посещений</span></div><div class="stat"><b>—</b><span>уникальных посетителей · не подключено</span></div><div class="stat"><b>'+nf(tests)+'</b><span>прохождений тестов</span></div></div>'
+   +'<div class="stats an"><div class="stat"><b>'+nf(leads)+'</b><span>переходов к заявке (Telegram '+(L.tg||0)+', WhatsApp '+(L.wa||0)+')</span></div><div class="stat"><b>—</b><span>полученных заявок · не подключено</span></div><div class="stat"><b>'+(O?eur(O.revenue_cents||0):'—')+'</b><span>'+(O?'доход от интенсивов':'доход · только владельцу')+'</span></div></div>'
    +'<div class="card" style="margin-top:16px"><h3>Посещения по дням</h3>'+dayChart(j.by_day,f,t)+'</div>'
    +'<div class="card" style="margin-top:16px"><h3>Источники</h3>'+bars(src,j.views)+'</div>'
    +'<div class="card" style="margin-top:16px"><h3>Популярные страницы</h3>'+bars(pg,j.views)+'</div>'
@@ -1084,7 +1097,7 @@ function helpScreen(){
 }
 
 /* ---------------- version, updates, offline shell ---------------- */
-const APP_VERSION='2026.12.03-6';
+const APP_VERSION='2026.12.03-8';
 async function newVersion(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VERSION='([^']+)'/);return m&&m[1]!==APP_VERSION?m[1]:null}catch(e){return null}}
 let offered=null;
 function offerUpdate(v){if(offered===v||document.querySelector('.upd'))return;offered=v;note('update','Доступна новая версия '+v,'Нажмите «Обновить сейчас» внизу экрана или в «Настройках».','upd-'+v);const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');
