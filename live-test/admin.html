@@ -148,6 +148,9 @@ const SECTIONS={
   tests:{title:'Тесты',custom:true},
   contacts:{title:'Контакты',custom:true},
   about:{title:'О школе',custom:true},
+  trash:{title:'Корзина',custom:true,arr:true},
+  notes:{title:'Уведомления',custom:true,local:true},
+  help:{title:'Помощь',custom:true,local:true},
   settings:{title:'Настройки',custom:true,local:true}
 };
 const SOON=[];
@@ -156,14 +159,16 @@ const SOON=[];
 /* what went wrong with a request: no internet, Supabase not answering, or really no rights */
 function why(e){const m=String((e&&e.message)||e||''),st=e&&e.status;
   if(typeof navigator!=='undefined'&&navigator.onLine===false)return 'offline';
-  if(st===0||/Failed to fetch|Load failed|NetworkError|FetchError|network|ERR_/i.test(m))return 'net';
+  if(st===0||/Failed to fetch|Load failed|NetworkError|FetchError|network|ERR_|access control checks|Fetch API cannot load/i.test(m))return 'net';
   if(st>=500||/\b5\d\d\b|timeout|timed out|upstream|unavailable/i.test(m))return 'down';
   if(st===401||st===403||/42501|JWT|permission|row-level|not allowed/i.test(m))return 'rights';
   return 'other'}
 const NET={offline:'Нет интернета.',net:'Не удаётся связаться с сервером — похоже, пропал интернет.',down:'Сервер с данными сайта временно не отвечает.'};
 const isNet=k=>k in NET;
-function fail(e){const k=why(e);return isNet(k)?NET[k]+' Ваши изменения не потеряны.':(k==='rights'?'Нет прав на это действие. Напишите Карине.':(e&&e.message)||String(e))}
+function fail(e){const k=why(e);if(isNet(k))note('connection','Проблема со связью',NET[k],'conn-'+Math.floor(Date.now()/3e5));return isNet(k)?NET[k]+' Ваши изменения не потеряны.':(k==='rights'?'Нет прав на это действие. Напишите Карине.':(e&&e.message)||String(e))}
 const err=(error,status)=>{const e=new Error(error.message||String(error));e.status=status;e.code=error.code;return e};
+/* a request that was cut off (page reloaded, line dropped) must not end as an unexplained script error */
+addEventListener('unhandledrejection',e=>{const k=why(e.reason);if(isNet(k)){e.preventDefault();console.warn('network request failed',e.reason);note('connection','Проблема со связью',NET[k],'conn-'+Math.floor(Date.now()/3e5))}});
 let retryNet=null;   /* what to repeat once the connection is back */
 addEventListener('online',()=>{const f=retryNet;retryNet=null;if(f)f()});
 function netScreen(e,again){const k=why(e);retryNet=again;
@@ -172,16 +177,21 @@ function netScreen(e,again){const k=why(e);retryNet=again;
 
 async function loadAll(){
   try{BASE=await (await fetch('data/content.json',{cache:'no-cache'})).json()}catch(e){BASE={}}
+  BASE.trash=BASE.trash||[];
   const {data,error,status}=await sb.from('content').select('key,data,updated_at');if(error)throw err(error,status);
   DB={};STAMP={};(data||[]).forEach(r=>{DB[r.key]=r.data;STAMP[r.key]=r.updated_at});
   C={};Object.keys(SECTIONS).forEach(k=>{if(SECTIONS[k].local)return;const b=BASE[k],d=DB[k];
     if(Array.isArray(b)&&Array.isArray(d)){const byId={};b.forEach(x=>{if(x&&x.id)byId[x.id]=x});C[k]=clone(d.map(x=>x&&x.id&&byId[x.id]?Object.assign({},byId[x.id],x):x));return}
-    C[k]=clone(d!==undefined?(b&&typeof b==='object'&&!Array.isArray(b)&&d&&typeof d==='object'&&!Array.isArray(d)?Object.assign({},b,d):d):(b!==undefined?b:(SECTIONS[k].list?[]:{})))});
+    C[k]=clone(d!==undefined?(b&&typeof b==='object'&&!Array.isArray(b)&&d&&typeof d==='object'&&!Array.isArray(d)?Object.assign({},b,d):d):(b!==undefined?b:(SECTIONS[k].list||SECTIONS[k].arr?[]:{})))});
 }
 const mediaPaths=o=>{const out=new Set();JSON.stringify(o===undefined?null:o).replace(/https?:\/\/[^"]*?\/storage\/v1\/object\/public\/media\/([^"?#]+)/g,(m,q)=>{try{out.add(decodeURIComponent(q))}catch(e){out.add(q)}return m});return out};
 async function dropUnused(before){
   const used=new Set([...mediaPaths(C),...mediaPaths(DB),...mediaPaths(BASE)]),gone=[...mediaPaths(before)].filter(q=>!used.has(q));
   if(!gone.length)return 0;const {error}=await sb.storage.from('media').remove(gone);if(error){console.warn('cleanup',error);return 0}return gone.length}
+let TD=false;   /* the trash changed together with the open section: saved with it */
+const TRASH_DAYS=30,TRASH_MAX=100;
+function toTrash(k,item,name,sub){C.trash=C.trash||[];C.trash.unshift({tid:'x'+Date.now()+Math.random().toString(36).slice(2,6),k,sub:sub||'',name:name||'без названия',at:new Date().toISOString(),item:clone(item)});C.trash=C.trash.slice(0,TRASH_MAX);TD=true}
+const revert=()=>{if(dirty){C[dirty]=clone(DB[dirty]!==undefined?DB[dirty]:BASE[dirty]);}if(TD){C.trash=clone(DB.trash||[]);TD=false}};
 let STAMP={};   /* when each section was last saved, as read from the database: a newer one means another device saved meanwhile */
 async function saveKey(k){
   const q=await sb.from('content').select('updated_at').eq('key',k);if(q.error)throw err(q.error,q.status);
@@ -222,11 +232,12 @@ const src=s=>s?(/^https?:/.test(s)?s:s):'';
 
 /* ---------------- save bar ---------------- */
 const bar=document.getElementById('savebar'),st=document.getElementById('st');
-function markDirty(k){dirty=k;bar.hidden=false;st.textContent='Есть несохранённые изменения'}
+let editTick=0;   /* counts edits: the «Сохранено» message may only close the save bar if nothing was edited meanwhile */
+function markDirty(k){dirty=k;editTick++;bar.hidden=false;st.textContent='Есть несохранённые изменения'}
 function clean(){dirty=null;bar.hidden=true}
 document.getElementById('save').addEventListener('click',async()=>{if(!dirty)return;const b=document.getElementById('save');b.disabled=true;st.textContent='Сохраняю…';
-  try{const k=dirty,before=clone(DB[k]);await saveKey(k);st.textContent='Сохранено — уже на сайте';setTimeout(clean,1200);dropUnused(before)}catch(e){st.textContent='Не сохранилось. '+fail(e)+(isNet(why(e))?' Нажмите «Сохранить» ещё раз — или дождитесь связи, сохраню сама.':'');if(isNet(why(e)))retryNet=()=>{if(dirty)b.click()}}b.disabled=false});
-document.getElementById('undo').addEventListener('click',()=>{if(!dirty)return;const k=dirty;C[k]=clone(DB[k]!==undefined?DB[k]:BASE[k]);clean();open(k)});
+  try{const tk=editTick,k=dirty,before=clone(DB[k]);if(TD){await saveKey('trash');TD=false}await saveKey(k);st.textContent='Сохранено — уже на сайте';setTimeout(()=>{if(editTick===tk)clean()},1200);dropUnused(before)}catch(e){st.textContent='Не сохранилось. '+fail(e)+(isNet(why(e))?' Нажмите «Сохранить» ещё раз — или дождитесь связи, сохраню сама.':'');if(isNet(why(e)))retryNet=()=>{if(dirty)b.click()}}b.disabled=false});
+document.getElementById('undo').addEventListener('click',()=>{if(!dirty)return;const k=dirty;revert();clean();open(k)});
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 
 /* ---------------- screens ---------------- */
@@ -253,47 +264,51 @@ function setPasswordScreen(){
     const {error}=await sb.auth.updateUser({password:f.pw.value});if(error){pm.className='msg err';pm.textContent=error.message;return}
     history.replaceState(null,'',location.pathname);home()});
 }
+let mfaOk=false;   /* the code was entered in this visit */
 async function home(){
   clean();app.innerHTML='<main><p class="msg">Загружаю данные…</p></main>';
+  if(!mfaOk){try{const a=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(a.data&&a.data.nextLevel==='aal2'&&a.data.currentLevel!=='aal2')return mfaLoginScreen()}catch(e){if(isNet(why(e)))return netScreen(e,home)}}
   try{await loadAll()}catch(e){if(isNet(why(e)))return netScreen(e,home);app.innerHTML='<main><div class="card"><h2>Нет доступа</h2><p>'+esc(fail(e))+'</p></div></main>';return}
   const {data:adm,error:ae,status:as}=await sb.from('admins').select('email');
   if(ae&&isNet(why(err(ae,as))))return netScreen(err(ae,as),home);
   if(!adm||!adm.length){app.innerHTML='<main><div class="card"><h2>Нет прав на редактирование</h2><p>Эта почта не в списке администраторов. Напишите Карине.</p></div></main>';return}
   const n=k=>Array.isArray(C[k])?C[k].filter(x=>!x.hidden).length:'';const tn=()=>((C.tests||{}).en||[]).length+' + '+((C.tests||{}).de||[]).length;
-  const empty=!Object.keys(DB).length,missing=Object.keys(SECTIONS).filter(k=>!SECTIONS[k].local&&BASE[k]!==undefined&&DB[k]===undefined);
+  const empty=!Object.keys(DB).length,missing=Object.keys(SECTIONS).filter(k=>!SECTIONS[k].local&&k!=='trash'&&BASE[k]!==undefined&&DB[k]===undefined);
   app.innerHTML='<main><h1 style="font-size:34px">Здравствуйте!</h1><p style="color:var(--ink2);margin:6px 0 0">Выберите раздел. «Сохранить» сразу меняет сайт.</p>'
    +(empty?'<div class="banner"><b>База пока пустая.</b> Сайт показывает свои исходные данные. Нажмите, чтобы перенести их сюда и начать редактировать.<p style="margin:12px 0 0"><button class="btn" id="seed">Перенести данные сайта</button></p><p class="msg" id="sm"></p></div>':'')
    +(!empty&&missing.length?'<p style="color:var(--ink2);font-size:14px;margin:12px 0 0">Новые разделы ('+missing.map(k=>SECTIONS[k].title).join(', ')+') пока показывают исходные данные сайта — после первого «Сохранить» они тоже будут в базе.</p>':'')
    +'<div class="tiles">'
-   +Object.entries(SECTIONS).map(([k,s])=>'<button class="tile" data-k="'+k+'"><span class="n">'+(s.list?n(k):k==='tests'?tn():'')+'</span><b>'+s.title+'</b><small>'+(s.list?(k==='reviews'?C[k].filter(r=>r.star&&!r.hidden).length+' на главной':'на сайте'):'изменить')+'</small></button>').join('')
+   +Object.entries(SECTIONS).map(([k,s])=>'<button class="tile" data-k="'+k+'"><span class="n">'+(s.list?n(k):k==='tests'?tn():k==='trash'?(C.trash||[]).length:k==='notes'?(unread()||''):'')+'</span><b>'+s.title+'</b><small>'+(s.list?(k==='reviews'?C[k].filter(r=>r.star&&!r.hidden).length+' на главной':'на сайте'):({trash:'вернуть удалённое',notes:'история и настройки',help:'как пользоваться'})[k]||'изменить')+'</small></button>').join('')
    +SOON.map(t=>'<div class="tile soon"><span class="n"></span><b>'+t+'</b><small>следующий этап</small></div>').join('')+'</div></main>';
   app.querySelectorAll('.tile[data-k]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.k)));
   const sd=$('#seed');if(sd)sd.addEventListener('click',async()=>{sd.disabled=true;const sm=$('#sm');sm.textContent='Переношу…';
-    try{for(const k of Object.keys(SECTIONS)){if(BASE[k]!==undefined&&!SECTIONS[k].local){C[k]=clone(BASE[k]);await saveKey(k)}}sm.textContent='Готово';setTimeout(home,600)}catch(e){sm.className='msg err';sm.textContent=e.message||e;sd.disabled=false}});
+    try{for(const k of Object.keys(SECTIONS)){if(BASE[k]!==undefined&&!SECTIONS[k].local&&k!=='trash'){C[k]=clone(BASE[k]);await saveKey(k)}}sm.textContent='Готово';setTimeout(home,600)}catch(e){sm.className='msg err';sm.textContent=e.message||e;sd.disabled=false}});
 }
 function head(k,extra){return '<div class="bar"><button class="btn ghost sm" id="back">← Разделы</button><h2>'+SECTIONS[k].title+'</h2>'+(extra||'')+'</div>'}
-function bindBack(){$('#back').addEventListener('click',()=>{if(dirty&&!confirm('Есть несохранённые изменения. Выйти без сохранения?'))return;if(dirty){C[dirty]=clone(DB[dirty]!==undefined?DB[dirty]:BASE[dirty]);clean()}home()})}
-function open(k){const s=SECTIONS[k];if(s.list)listScreen(k);else({prices:pricesScreen,contacts:contactsScreen,about:aboutScreen,courses:coursesScreen,tests:testsScreen,settings:settingsScreen})[k]()}
+/* a search box for long lists (76 reviews, 50 questions): hides the rows that do not contain the words */
+function bindFind(){const f=app.querySelector('.find');if(!f)return;f.addEventListener('input',()=>{const q=f.value.trim().toLowerCase();app.querySelectorAll('.list .row').forEach(r=>{r.style.display=!q||r.textContent.toLowerCase().includes(q)?'':'none'})})}
+function bindBack(){$('#back').addEventListener('click',()=>{if(dirty&&!confirm('Есть несохранённые изменения. Выйти без сохранения?'))return;if(dirty){revert();clean()}home()})}
+function open(k){const s=SECTIONS[k];if(s.list)listScreen(k);else({prices:pricesScreen,contacts:contactsScreen,about:aboutScreen,courses:coursesScreen,tests:testsScreen,settings:settingsScreen,trash:trashScreen,notes:notesScreen,help:helpScreen})[k]()}
 
 /* list: add, edit, hide, delete (with confirmation), move */
 function listScreen(k){
   const s=SECTIONS[k],L=C[k];
   const HINT={teachers:'Как это выглядит на сайте: если все карточки помещаются на экран, они стоят группой по центру. Когда карточек больше, лента листается, и по центру всегда стоит Даяна, остальные — слева и справа. Порядок в этом списке = порядок на сайте.',results:'Как это выглядит на сайте: если все истории помещаются на экран, они стоят группой по центру. Когда их больше, лента листается, по центру — средняя по списку история. Порядок в этом списке = порядок на сайте.',reviews:'На главной показываются отзывы со звёздочкой ★. Если они все помещаются на экран — стоят группой по центру; когда их больше — лента листается от средней карточки.'};
-  app.innerHTML='<main>'+head(k,'<button class="btn" id="add">+ Добавить '+s.one+'</button>')+(HINT[k]?'<p class="hint">'+HINT[k]+'</p>':'')+'<div class="list">'
+  app.innerHTML='<main>'+head(k,'<button class="btn" id="add">+ Добавить '+s.one+'</button>')+(HINT[k]?'<p class="hint">'+HINT[k]+'</p>':'')+(L.length>12?'<input type="search" class="find" placeholder="Поиск по списку" aria-label="Поиск по списку" style="width:100%;box-sizing:border-box;padding:12px 16px;border:0;border-radius:14px;box-shadow:var(--press);margin:0 0 12px;font:inherit">':'')+'<div class="list">'
    +L.map((x,i)=>'<div class="row'+(x.hidden?' off':'')+'" data-i="'+i+'">'+(s.img?'<img src="'+esc(src(x[s.img]))+'" alt="" loading="lazy">':'<span></span>')
      +'<div class="t"><b><span class="tt">'+esc(s.name(x)||'Без названия')+'</span>'+(x.hidden?'<span class="badge">скрыт</span>':'')+(k==='reviews'&&x.star?'<span class="badge">★</span>':'')+'</b><small>'+esc(s.sub?s.sub(x):'')+'</small></div>'
      +'<div class="acts"><button class="btn ghost sm" data-a="edit">Изменить</button><button class="btn ghost sm" data-a="hide">'+(x.hidden?'Показать':'Скрыть')+'</button>'
      +(k==='intensives'&&x.status!=='finished'?'<button class="btn ghost sm" data-a="finish">Завершить</button>':'')
      +'<button class="btn ghost sm" data-a="up" aria-label="Выше">↑</button><button class="btn ghost sm" data-a="down" aria-label="Ниже">↓</button><button class="btn bad sm" data-a="del">Удалить</button></div></div>').join('')
    +'</div></main>';
-  bindBack();$('#add').addEventListener('click',()=>editItem(k,-1));
+  bindBack();bindFind();$('#add').addEventListener('click',()=>editItem(k,-1));
   app.querySelectorAll('.row').forEach(r=>r.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+r.dataset.i,a=b.dataset.a;
     if(a==='edit')return editItem(k,i);
     if(a==='hide')L[i].hidden=!L[i].hidden;
     if(a==='finish'){if(!confirm('Завершить интенсив? Он исчезнет с сайта (вернуть можно сменой статуса).'))return;L[i].status='finished'}
     if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];
     if(a==='down'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];
-    if(a==='del'){if(!confirm('Удалить «'+(s.name(L[i])||'запись')+'» насовсем? Отменить можно только кнопкой «Отменить» до сохранения.'))return;L.splice(i,1)}
+    if(a==='del'){if(!confirm('Удалить «'+(s.name(L[i])||'запись')+'»? Материал попадёт в «Корзину» на 30 дней — оттуда его можно вернуть.'))return;toTrash(k,L[i],s.name(L[i]));L.splice(i,1)}
     markDirty(k);listScreen(k)}));
 }
 
@@ -405,16 +420,16 @@ function testsScreen(){
   app.innerHTML='<main>'+head('tests','<button class="btn" id="addq">+ Вопрос</button>')
    +'<div class="chk" style="margin-bottom:16px"><label><input type="radio" name="tl" value="en"'+(testLang==='en'?' checked':'')+'>Английский ('+T.en.length+')</label><label><input type="radio" name="tl" value="de"'+(testLang==='de'?' checked':'')+'>Немецкий ('+T.de.length+')</label></div>'
    +'<div class="banner" style="margin:0 0 16px">Шкала уровней защищена: 90% правильных и больше — C1, от 75% — B2, от 60% — B1, от 40% — A2, меньше — A1. Если добавить или убрать вопросы, шкала пересчитается в процентах.</div>'
-   +'<div class="list">'+Q.map((q,i)=>'<div class="row" data-i="'+i+'"><span style="font-weight:600;color:var(--od);text-align:center">'+(i+1)+'</span><div class="t"><b><span class="tt">'+esc(q.text)+'</span>'+(q.audio?'<span class="badge">аудио</span>':'')+'</b><small>✓ '+esc((q.options||[])[q.correctIndex])+'</small></div>'
+   +(Q.length>12?'<input type="search" class="find" placeholder="Поиск по списку" aria-label="Поиск по списку" style="width:100%;box-sizing:border-box;padding:12px 16px;border:0;border-radius:14px;box-shadow:var(--press);margin:0 0 12px;font:inherit">':'')+'<div class="list">'+Q.map((q,i)=>'<div class="row" data-i="'+i+'"><span style="font-weight:600;color:var(--od);text-align:center">'+(i+1)+'</span><div class="t"><b><span class="tt">'+esc(q.text)+'</span>'+(q.audio?'<span class="badge">аудио</span>':'')+'</b><small>✓ '+esc((q.options||[])[q.correctIndex])+'</small></div>'
      +'<div class="acts"><button class="btn ghost sm" data-a="edit">Изменить</button><button class="btn ghost sm" data-a="up">↑</button><button class="btn ghost sm" data-a="down">↓</button><button class="btn bad sm" data-a="del">Удалить</button></div></div>').join('')+'</div></main>';
-  bindBack();
+  bindBack();bindFind();
   app.querySelectorAll('input[name=tl]').forEach(r=>r.addEventListener('change',()=>{testLang=r.value;testsScreen()}));
   $('#addq').addEventListener('click',()=>editQ(-1));
   app.querySelectorAll('.row').forEach(r=>r.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+r.dataset.i,a=b.dataset.a;
     if(a==='edit')return editQ(i);
     if(a==='up'&&i>0)[Q[i-1],Q[i]]=[Q[i],Q[i-1]];
     if(a==='down'&&i<Q.length-1)[Q[i+1],Q[i]]=[Q[i],Q[i+1]];
-    if(a==='del'){if(!confirm('Удалить вопрос '+(i+1)+'?'))return;Q.splice(i,1)}
+    if(a==='del'){if(!confirm('Удалить вопрос '+(i+1)+'? Он попадёт в «Корзину» на 30 дней.'))return;toTrash('tests',Q[i],(Q[i].text||'').slice(0,60),testLang);Q.splice(i,1)}
     markDirty('tests');testsScreen()}));
 }
 function editQ(i){
@@ -439,9 +454,29 @@ async function settingsScreen(){
    +'<label class="f"><span>Ещё раз</span><input type="password" name="pw2" autocomplete="new-password" minlength="8"></label><p class="msg" id="cm"></p><button class="btn" type="submit">Сохранить пароль</button></form></div>'
    +'<div class="card"><h3>Доступ</h3><p>Вы вошли как <b>'+esc(user&&user.email)+'</b>.</p><p style="color:var(--ink2);font-size:14px">Редактировать сайт могут только адреса из списка администраторов. Добавить человека — через Карину.</p>'
    +'<p><a href="index.html" target="_blank" rel="noopener">Открыть сайт ↗</a></p></div>'
-   +'<div class="card"><h3>Файлы</h3><p style="color:var(--ink2);font-size:14px">Фото, которые больше нигде на сайте не используются (например, после замены), можно удалить, чтобы не занимать место. Файлы младше суток не трогаются.</p><button class="btn ghost" id="scan" type="button">Найти неиспользуемые</button><p class="msg" id="scm"></p></div>'
+   +'<div class="card"><h3>Файлы</h3><p id="usage" style="margin:0 0 8px;font-weight:600">Считаю занятое место…</p><p style="color:var(--ink2);font-size:14px">Фото, которые больше нигде на сайте не используются (например, после замены), можно удалить, чтобы не занимать место. Файлы младше суток не трогаются.</p><button class="btn ghost" id="scan" type="button">Найти неиспользуемые</button><p class="msg" id="scm"></p></div>'
+   +'<div class="card"><h3>Двухфакторный вход</h3><div id="mfa"><p class="msg">Проверяю…</p></div></div>'
+   +'<div class="card"><h3>Копия и восстановление</h3><p style="color:var(--ink2);font-size:14px">Файл со всеми текстами, ценами, тестами и корзиной — на случай ошибки. Фото в него не входят, они лежат в хранилище.</p><button class="btn ghost" id="bk" type="button">Скачать копию</button> <label class="btn ghost" style="cursor:pointer">Восстановить из копии<input type="file" id="rs" accept="application/json,.json" hidden></label><p class="msg" id="bkm"></p></div>'
    +'<div class="card"><h3>Приложение</h3><p>Версия <b>'+APP_VERSION+'</b></p><p style="color:var(--ink2);font-size:14px">Уведомления: пока не подключены (нужна серверная часть, см. документацию).</p><button class="btn ghost" id="chk" type="button">Проверить обновление</button><p class="msg" id="chm"></p></div></div></main>';
   bindBack();
+  mfaCard();
+  checkStorage().then(r=>{const u=$('#usage');if(u)u.textContent='Занято в хранилище: '+(r.used/1e6).toFixed(1)+' МБ из 1024 МБ ('+r.pct+'%)'}).catch(e=>{const u=$('#usage');if(u)u.textContent='Не удалось посчитать место. '+fail(e)});
+  $('#bk').addEventListener('click',()=>{const rows={};Object.keys(SECTIONS).forEach(k=>{if(!SECTIONS[k].local)rows[k]=C[k]});
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'green-languages',format:1,at:new Date().toISOString(),version:APP_VERSION,rows},null,1)],{type:'application/json'}));
+    a.download='green-languages-copy-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+    const m=$('#bkm');m.className='msg';m.textContent='Копия скачана.'+(dirty?' В неё вошли и несохранённые правки.':'')});
+  const applyRows=async(rows,msg)=>{const m=$('#bkm'),keys=Object.keys(rows||{}).filter(k=>SECTIONS[k]&&!SECTIONS[k].local);if(!keys.length)throw new Error('В копии нет разделов.');
+    for(const k of keys){const v=rows[k];if(SECTIONS[k].list||SECTIONS[k].arr?!Array.isArray(v):(typeof v!=='object'||v===null||Array.isArray(v)))throw new Error('Раздел «'+SECTIONS[k].title+'» в копии повреждён, ничего не изменено.')}
+    const snap={};keys.forEach(k=>snap[k]=clone(C[k]));lsSet('gl-before-restore',{at:new Date().toISOString(),rows:snap});
+    for(const k of keys){C[k]=clone(rows[k]);await saveKey(k)}m.className='msg';m.innerHTML=msg(keys.length)+' <button class="btn ghost sm" id="unrs" type="button">Отменить</button>';
+    $('#unrs').addEventListener('click',async()=>{const b=lsGet('gl-before-restore',null);if(!b)return;try{for(const k of Object.keys(b.rows)){C[k]=clone(b.rows[k]);await saveKey(k)}m.textContent='Возвращено как было до восстановления.'}catch(e){m.className='msg err';m.textContent=fail(e)}})};
+  $('#rs').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('#bkm');m.className='msg';
+    if(dirty){m.className='msg err';m.textContent='Сначала сохраните или отмените текущие правки.';return}
+    try{const j=JSON.parse(await f.text());if(j.app!=='green-languages'||!j.rows||typeof j.rows!=='object')throw new Error('Это не копия Green Languages.');
+      const ks=Object.keys(j.rows).filter(k=>SECTIONS[k]&&!SECTIONS[k].local);
+      if(!confirm('Вернуть из копии от '+String(j.at||'').slice(0,10)+' разделы: '+ks.map(k=>SECTIONS[k].title).join(', ')+'? Сохранённое сейчас в этих разделах будет заменено (кнопка «Отменить» останется на экране).'))return;
+      m.textContent='Восстанавливаю…';await applyRows(j.rows,n=>'Восстановлено разделов: '+n+'.')}
+    catch(er){m.className='msg err';m.textContent=er.message&&!isNet(why(er))?er.message:fail(er)}});
   $('#chk').addEventListener('click',async()=>{const m=$('#chm');m.textContent='Проверяю…';const v=await newVersion();m.textContent=v?'Есть новая версия '+v+'.':'Установлена последняя версия.';if(v)offerUpdate(v)});
   $('#scan').addEventListener('click',async()=>{const m=$('#scm'),b=$('#scan');m.className='msg';m.textContent='Ищу…';b.disabled=true;
     try{const {files,unused,size}=await unusedFiles();b.disabled=false;
@@ -453,21 +488,106 @@ async function settingsScreen(){
     catch(e){b.disabled=false;m.className='msg err';m.textContent=fail(e)}});
   $('#cp').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,cm=$('#cm');
     if(f.pw.value.length<8||f.pw.value!==f.pw2.value){cm.className='msg err';cm.textContent=f.pw.value.length<8?'Минимум 8 символов.':'Пароли не совпадают.';return}
-    const {error}=await sb.auth.updateUser({password:f.pw.value});cm.className=error?'msg err':'msg';cm.textContent=error?error.message:'Пароль изменён.';if(!error)f.reset()});
+    const {error}=await sb.auth.updateUser({password:f.pw.value});cm.className=error?'msg err':'msg';cm.textContent=error?error.message:'Пароль изменён.';if(!error){f.reset();note('security','Пароль изменён','Пароль для входа в приложение сменили на этом устройстве.','pw-'+Date.now())}});
 }
 
+/* ---------------- two-step sign-in (authenticator app) ---------------- */
+async function mfaLoginScreen(msg){
+  const {data,error}=await sb.auth.mfa.listFactors();if(error)return netScreen(error,mfaLoginScreen);
+  const f=((data||{}).totp||[]).find(x=>x.status==='verified');if(!f){mfaOk=true;return home()}
+  app.innerHTML='<div class="login card"><h1>Код из приложения</h1><p style="color:var(--ink2);margin:0">Откройте приложение-аутентификатор на телефоне и введите 6 цифр для Green Languages.</p>'
+   +'<form id="mf"><label class="f"><span>Код</span><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><p class="msg" id="mm"></p><button class="btn" type="submit" style="width:100%">Войти</button></form>'
+   +'<p style="margin-top:16px"><button class="link" id="mfaout" type="button">Выйти</button></p></div>';
+  const mm=$('#mm');if(msg){mm.className='msg err';mm.textContent=msg}
+  $('#mfaout').addEventListener('click',()=>sb.auth.signOut());
+  $('#mf').addEventListener('submit',async e=>{e.preventDefault();mm.className='msg';mm.textContent='Проверяю…';
+    try{const c=await sb.auth.mfa.challenge({factorId:f.id});if(c.error)throw c.error;const v=await sb.auth.mfa.verify({factorId:f.id,challengeId:c.data.id,code:e.target.code.value.trim()});if(v.error)throw v.error;mfaOk=true;home()}
+    catch(er){mm.className='msg err';mm.textContent=isNet(why(er))?fail(er):'Неверный код. Проверьте, что время на телефоне стоит по сети, и введите новый код.'}})}
+async function mfaCard(){
+  const box=$('#mfa');if(!box)return;const {data,error}=await sb.auth.mfa.listFactors();if(error){box.textContent='Не удалось проверить. '+fail(error);return}
+  const on=((data||{}).totp||[]).filter(x=>x.status==='verified');
+  if(on.length){box.innerHTML='<p>Включён. При входе приложение спрашивает код из приложения-аутентификатора.</p><button class="btn bad sm" id="mfaoff" type="button">Выключить</button><p class="msg" id="mfam"></p>';
+    $('#mfaoff').addEventListener('click',async()=>{if(!confirm('Выключить двухфакторный вход? Защита аккаунта станет слабее.'))return;const r=await sb.auth.mfa.unenroll({factorId:on[0].id});if(r.error){$('#mfam').className='msg err';$('#mfam').textContent=fail(r.error);return}note('security','Двухфакторный вход выключен','Выключили на этом устройстве.','mfaoff-'+Date.now());mfaCard()});return}
+  box.innerHTML='<p style="color:var(--ink2);font-size:14px">Кроме пароля, при входе нужен код из приложения на телефоне (Google Authenticator, Microsoft Authenticator, 1Password и подобные). Это защищает сайт, даже если пароль узнают.</p><button class="btn" id="mfaon" type="button">Включить</button><p class="msg" id="mfam"></p>';
+  $('#mfaon').addEventListener('click',async()=>{const m=$('#mfam');m.className='msg';m.textContent='Готовлю…';
+    const r=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'Green Languages '+new Date().toISOString().slice(0,10)});
+    if(r.error){m.className='msg err';m.textContent=/disabled|not enabled|enroll/i.test(r.error.message||'')?'Двухфакторный вход ещё не включён в Supabase. Напишите Карине.':fail(r.error);return}
+    const t=r.data.totp;box.innerHTML='<p>1. Откройте приложение-аутентификатор и добавьте аккаунт по этому QR-коду (или введите ключ вручную).</p><p><img src="'+esc(t.qr_code)+'" alt="QR-код" width="180" height="180"></p><p style="font-size:13px;word-break:break-all">Ключ: <b>'+esc(t.secret)+'</b></p>'
+      +'<p>2. Введите 6 цифр из приложения.</p><form id="mfv"><label class="f"><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="btn" type="submit">Подтвердить</button></form><p class="msg" id="mfam"></p>';
+    $('#mfv').addEventListener('submit',async e=>{e.preventDefault();const mm=$('#mfam');mm.className='msg';mm.textContent='Проверяю…';
+      try{const c=await sb.auth.mfa.challenge({factorId:r.data.id});if(c.error)throw c.error;const v=await sb.auth.mfa.verify({factorId:r.data.id,challengeId:c.data.id,code:e.target.code.value.trim()});if(v.error)throw v.error;
+        mfaOk=true;note('security','Двухфакторный вход включён','При входе нужен код из приложения.','mfaon-'+Date.now());mfaCard()}
+      catch(er){mm.className='msg err';mm.textContent=isNet(why(er))?fail(er):'Код не подошёл. Введите новый.'}})})}
+
 /* ---------------- unused files: everything in the bucket that no section refers to, older than a day ---------------- */
-async function unusedFiles(){
+async function mediaFiles(){
   const all=[],walk=async pre=>{for(let off=0;;off+=1000){const {data,error}=await sb.storage.from('media').list(pre,{limit:1000,offset:off});if(error)throw error;
     for(const x of data||[]){const p=(pre?pre+'/':'')+x.name;if(x.id===null||!x.metadata)await walk(p);else all.push({p,size:(x.metadata||{}).size||0,t:Date.parse(x.created_at||0)})}if(!data||data.length<1000)break}};
-  await walk('');const used=new Set([...mediaPaths(C),...mediaPaths(DB),...mediaPaths(BASE)]),day=Date.now()-864e5;
+  await walk('');return all}
+async function unusedFiles(){
+  const all=await mediaFiles(),used=new Set([...mediaPaths(C),...mediaPaths(DB),...mediaPaths(BASE)]),day=Date.now()-864e5;
   const un=all.filter(f=>!used.has(f.p)&&f.t&&f.t<day);return {files:all.length,unused:un.map(f=>f.p),size:un.reduce((a,f)=>a+f.size,0)}}
+/* the free plan holds 1 GB of files; the app tells when it is getting full */
+const FREE_STORAGE=1024e6;
+async function checkStorage(){const used=(await mediaFiles()).reduce((a,f)=>a+f.size,0),pct=Math.round(used/FREE_STORAGE*100);
+  if(pct>=80)note('storage','Хранилище заполнено на '+pct+'%','Удалите ненужное в «Настройки → Найти неиспользуемые» или сожмите видео.','stor-'+new Date().toISOString().slice(0,10));return {used,pct}}
+
+/* ---------------- notifications: history on this device, categories, unread ---------------- */
+const NOTE_KINDS={update:['Новая версия приложения',true],connection:['Проблемы со связью',true],storage:['Место в хранилище',true],security:['Важное о безопасности',true],orders:['Новые заявки (пока не подключено)',false],payments:['Оплаты (пока не подключено)',false]};
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const noteOn=kd=>{const p=lsGet('gl-note-prefs',{});return kd in p?p[kd]:NOTE_KINDS[kd][1]};
+const unread=()=>lsGet('gl-notes',[]).filter(n=>!n.read).length;
+function note(kind,title,body,once){if(!NOTE_KINDS[kind]||!noteOn(kind))return;const L=lsGet('gl-notes',[]);if(once&&L.some(n=>n.once===once))return;
+  L.unshift({id:Date.now()+Math.random().toString(36).slice(2,5),t:new Date().toISOString(),kind,title,body:body||'',read:false,once:once||undefined});lsSet('gl-notes',L.slice(0,100));
+  const b=document.querySelector('.tile[data-k=notes] .n');if(b)b.textContent=unread()||''}
+function notesScreen(){
+  const L=lsGet('gl-notes',[]),fresh=new Set(L.filter(n=>!n.read).map(n=>n.id));
+  app.innerHTML='<main>'+head('notes','<button class="btn ghost sm" id="clr" type="button">Очистить историю</button>')
+   +'<div class="card"><h3>Что показывать</h3>'+Object.entries(NOTE_KINDS).map(([k,v])=>'<div class="f chk"><label><input type="checkbox" data-nk="'+k+'"'+(noteOn(k)?' checked':'')+'>'+v[0]+'</label></div>').join('')
+   +'<p class="hint">Уведомления хранятся на этом устройстве. Заявки и оплаты появятся, когда будут подключены.</p></div>'
+   +'<div class="card" style="margin-top:16px"><h3>На телефон, когда приложение закрыто</h3><p style="color:var(--ink2);font-size:14px">'+(VAPID_PUBLIC_KEY?'':'Пока не подключено: для этого нужен серверный ключ (см. инструкцию). ')+'На iPhone такие уведомления работают, только если приложение добавлено «На экран Домой» (iOS 16.4 и новее). На Android — в Chrome.</p><button class="btn" id="pushon" type="button"'+(VAPID_PUBLIC_KEY?'':' disabled')+'>Включить на этом телефоне</button><p class="msg" id="pushm"></p></div>'
+   +'<h3 style="margin:24px 0 8px">История</h3>'+(L.length?'<div class="list">'+L.map(n=>'<div class="row" style="'+(fresh.has(n.id)?'font-weight:600':'')+'"><span>'+(fresh.has(n.id)?'●':'')+'</span><div class="t"><b><span class="tt">'+esc(n.title)+'</span></b><small>'+esc(n.body)+' · '+new Date(n.t).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</small></div><span></span></div>').join('')+'</div>':'<p class="msg">Пока ничего нет.</p>')+'</main>';
+  bindBack();lsSet('gl-notes',L.map(n=>Object.assign(n,{read:true})));
+  app.querySelectorAll('[data-nk]').forEach(i=>i.addEventListener('change',()=>{const p=lsGet('gl-note-prefs',{});p[i.dataset.nk]=i.checked;lsSet('gl-note-prefs',p)}));
+  $('#clr').addEventListener('click',()=>{lsSet('gl-notes',[]);notesScreen()});
+  const pb=$('#pushon');if(pb)pb.addEventListener('click',async()=>{const m=$('#pushm');try{const sub=await enablePush();m.textContent=sub?'Включено. Подписка готова к отправке на сервер.':'Не удалось включить.'}catch(e){m.className='msg err';m.textContent=fail(e)}})
+}
+
+/* ---------------- trash: deleted materials for 30 days ---------------- */
+function trashScreen(){
+  const T=C.trash=(C.trash||[]).filter(x=>Date.now()-Date.parse(x.at)<TRASH_DAYS*864e5),title=k=>k==='tests'?'Тесты':(SECTIONS[k]&&SECTIONS[k].title)||k;
+  app.innerHTML='<main>'+head('trash')+'<p class="hint">Удалённое лежит здесь 30 дней. «Вернуть» кладёт материал на своё место, потом нажмите «Сохранить». Через 30 дней он исчезает насовсем вместе с лишними файлами.</p>'
+   +(T.length?'<div class="list">'+T.map((x,i)=>'<div class="row" data-i="'+i+'"><span></span><div class="t"><b><span class="tt">'+esc(x.name)+'</span></b><small>'+esc(title(x.k))+(x.sub?' · '+esc(x.sub.toUpperCase()):'')+' · удалено '+new Date(x.at).toLocaleDateString('ru')+'</small></div><div class="acts"><button class="btn ghost sm" data-a="back">Вернуть</button><button class="btn bad sm" data-a="gone">Удалить насовсем</button></div></div>').join('')+'</div>':'<p class="msg">В корзине пусто.</p>')+'</main>';
+  bindBack();
+  app.querySelectorAll('.row').forEach(r=>r.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+r.dataset.i,x=T[i];
+    if(b.dataset.a==='gone'){if(dirty&&dirty!=='trash'){alert('Сначала нажмите «Сохранить» — потом можно удалять из корзины.');return}
+      if(!confirm('Удалить «'+x.name+'» насовсем? Вернуть будет нельзя.'))return;T.splice(i,1);C.trash=T;markDirty('trash');return trashScreen()}
+    if(dirty&&dirty!==x.k){alert('Сначала нажмите «Сохранить» — потом можно вернуть материал из другого раздела.');return}
+    const dest=x.k==='tests'?(C.tests[x.sub]=C.tests[x.sub]||[]):C[x.k];if(!Array.isArray(dest))return;
+    dest.unshift(x.item);T.splice(i,1);C.trash=T;TD=true;markDirty(x.k);trashScreen()}));
+}
+
+/* ---------------- help ---------------- */
+function helpScreen(){
+  const Q=[['Как добавить или изменить материал','Откройте раздел, нажмите «+ Добавить» или «Изменить», заполните поля, нажмите «Готово», затем внизу «Сохранить». Сайт обновляется сразу, ничего больше делать не нужно.'],
+   ['Я нажала «Сохранить», но передумала','До «Сохранить» можно нажать «Отменить» — всё вернётся как было. После сохранения вернуть прежнюю версию можно только вручную (удалённое — из «Корзины»).'],
+   ['Я случайно удалила материал','Откройте «Корзину»: удалённое лежит там 30 дней. Нажмите «Вернуть», затем «Сохранить».'],
+   ['Как загрузить фото или видео','В окне изменения нажмите на поле фото и выберите файл. Фото приложение уменьшает само. Видео — до 50 МБ; для длинных лучше вставить ссылку на YouTube. Фото убирается крестиком.'],
+   ['Как поменять порядок карточек','Кнопки ↑ и ↓ у каждой строки. Порядок в списке — порядок на сайте.'],
+   ['Как скрыть, а не удалять','Кнопка «Скрыть»: материал остаётся в приложении, но с сайта пропадает. «Показать» возвращает его.'],
+   ['Нет интернета','Ничего не потеряется: правка остаётся на экране. Когда связь вернётся, нажмите «Сохранить» ещё раз.'],
+   ['Как сохранить копию','«Настройки» → «Скачать копию». Хорошо делать раз в месяц и после больших изменений. Файл храните у себя.'],
+   ['Появилась плашка «Доступна новая версия»','Сохраните то, что редактируете, и нажмите «Обновить сейчас». Вход сохранится.'],
+   ['Что-то не работает','Сделайте снимок экрана и отправьте Карине, указав, что вы нажимали.']];
+  app.innerHTML='<main>'+head('help')+Q.map(([a,b])=>'<details class="card" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:600">'+esc(a)+'</summary><p style="margin:10px 0 0;color:var(--ink2)">'+esc(b)+'</p></details>').join('')+'<p class="hint">Версия приложения: '+APP_VERSION+'</p></main>';
+  bindBack();
+}
 
 /* ---------------- version, updates, offline shell ---------------- */
-const APP_VERSION='2026.11.30-1';
+const APP_VERSION='2026.12.01-4';
 async function newVersion(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VERSION='([^']+)'/);return m&&m[1]!==APP_VERSION?m[1]:null}catch(e){return null}}
 let offered=null;
-function offerUpdate(v){if(offered===v||document.querySelector('.upd'))return;offered=v;const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');
+function offerUpdate(v){if(offered===v||document.querySelector('.upd'))return;offered=v;note('update','Доступна новая версия '+v,'Нажмите «Обновить сейчас» внизу экрана или в «Настройках».','upd-'+v);const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');
   d.innerHTML='<span>Доступна новая версия приложения ('+esc(v)+').</span><button class="go" type="button">Обновить сейчас</button><button class="later" type="button">Позже</button>';
   d.querySelector('.later').addEventListener('click',()=>d.remove());
   /* the session lives in the browser, so a reload keeps Dayana signed in; unsaved edits are saved first */
@@ -489,7 +609,7 @@ let inside=false; // the app is open: token refreshes must not throw Dayana back
 sb.auth.onAuthStateChange((ev,session)=>{user=session&&session.user;who.textContent=user?user.email:'';outBtn.hidden=!user;
   setTimeout(()=>{ // supabase-js asks not to call it again inside this callback
     if(ev==='PASSWORD_RECOVERY'){inside=true;return setPasswordScreen()}
-    if(ev==='SIGNED_OUT'||!user){inside=false;return loginScreen()}
+    if(ev==='SIGNED_OUT'||!user){inside=false;mfaOk=false;return loginScreen()}
     if(inside)return;inside=true;wantsPassword()?setPasswordScreen():home()},0)});
 })();
 </script>
