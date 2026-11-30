@@ -4,8 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Приложение · Green Languages</title>
+<title>Green Languages</title>
 <link rel="icon" href="img/wordmark.svg">
+<link rel="manifest" href="admin.webmanifest">
+<meta name="theme-color" content="#ECEAE5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Green Languages">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="img/app/icon-180.png">
 <style>
 @font-face{font-family:'Noto Serif Display';font-weight:400;font-display:swap;src:url(fonts/noto-serif-display-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Noto Serif Display';font-weight:400;font-display:swap;src:url(fonts/noto-serif-display-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
@@ -21,7 +28,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--od)}
 [hidden]{display:none!important}
 .wrap{max-width:960px;margin:0 auto;padding:0 16px}
-header.top{position:sticky;top:0;z-index:20;background:rgba(236,234,229,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);position:sticky;top:0;z-index:20;background:rgba(236,234,229,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:12px;height:64px}
 header.top img{height:36px}
 header.top .who{margin-left:auto;font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
@@ -41,7 +48,10 @@ input:focus,select:focus,textarea:focus{box-shadow:var(--press),0 0 0 2px rgba(1
 .msg{min-height:22px;margin-top:12px;font-size:14px;color:var(--od)}
 .msg.err{color:var(--bad)}
 .link{background:none;border:0;padding:0;color:var(--od);text-decoration:underline;cursor:pointer;font-size:14px}
-main{padding:24px 0 120px}
+main{padding:24px 0 120px;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:18px;background:var(--ink);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px}
+.upd button{border:0;border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
+.upd .go{background:#fff;color:var(--ink)}.upd .later{background:transparent;color:#fff;text-decoration:underline}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
 .tile{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:20px;border:0;border-radius:20px;background:var(--sf);box-shadow:var(--raise);cursor:pointer;min-height:112px}
 .tile b{font-family:'Noto Serif Display',Georgia,serif;font-weight:400;font-size:clamp(18px,5vw,22px);line-height:1.2;overflow-wrap:anywhere;hyphens:auto}
@@ -143,18 +153,69 @@ const SECTIONS={
 const SOON=[];
 
 /* ---------------- data ---------------- */
+/* what went wrong with a request: no internet, Supabase not answering, or really no rights */
+function why(e){const m=String((e&&e.message)||e||''),st=e&&e.status;
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return 'offline';
+  if(st===0||/Failed to fetch|Load failed|NetworkError|FetchError|network|ERR_/i.test(m))return 'net';
+  if(st>=500||/\b5\d\d\b|timeout|timed out|upstream|unavailable/i.test(m))return 'down';
+  if(st===401||st===403||/42501|JWT|permission|row-level|not allowed/i.test(m))return 'rights';
+  return 'other'}
+const NET={offline:'Нет интернета.',net:'Не удаётся связаться с сервером — похоже, пропал интернет.',down:'Сервер с данными сайта временно не отвечает.'};
+const isNet=k=>k in NET;
+function fail(e){const k=why(e);return isNet(k)?NET[k]+' Ваши изменения не потеряны.':(k==='rights'?'Нет прав на это действие. Напишите Карине.':(e&&e.message)||String(e))}
+const err=(error,status)=>{const e=new Error(error.message||String(error));e.status=status;e.code=error.code;return e};
+let retryNet=null;   /* what to repeat once the connection is back */
+addEventListener('online',()=>{const f=retryNet;retryNet=null;if(f)f()});
+function netScreen(e,again){const k=why(e);retryNet=again;
+  app.innerHTML='<main><div class="card"><h2>'+(k==='down'?'Сервер временно не отвечает':'Нет соединения')+'</h2><p>'+esc(NET[k])+' Вы остаётесь в аккаунте, несохранённые изменения не потеряны. Когда связь вернётся, приложение продолжит само — или нажмите «Повторить».</p><p style="margin-top:16px"><button class="btn" id="retry">Повторить</button></p></div></main>';
+  $('#retry').addEventListener('click',()=>{retryNet=null;again()})}
+
 async function loadAll(){
   try{BASE=await (await fetch('data/content.json',{cache:'no-cache'})).json()}catch(e){BASE={}}
-  const {data,error}=await sb.from('content').select('key,data');if(error)throw error;
-  DB={};(data||[]).forEach(r=>DB[r.key]=r.data);
+  const {data,error,status}=await sb.from('content').select('key,data,updated_at');if(error)throw err(error,status);
+  DB={};STAMP={};(data||[]).forEach(r=>{DB[r.key]=r.data;STAMP[r.key]=r.updated_at});
   C={};Object.keys(SECTIONS).forEach(k=>{if(SECTIONS[k].local)return;const b=BASE[k],d=DB[k];
     if(Array.isArray(b)&&Array.isArray(d)){const byId={};b.forEach(x=>{if(x&&x.id)byId[x.id]=x});C[k]=clone(d.map(x=>x&&x.id&&byId[x.id]?Object.assign({},byId[x.id],x):x));return}
     C[k]=clone(d!==undefined?(b&&typeof b==='object'&&!Array.isArray(b)&&d&&typeof d==='object'&&!Array.isArray(d)?Object.assign({},b,d):d):(b!==undefined?b:(SECTIONS[k].list?[]:{})))});
 }
-async function saveKey(k){const {error}=await sb.from('content').upsert({key:k,data:C[k]});if(error)throw error;DB[k]=clone(C[k])}
+const mediaPaths=o=>{const out=new Set();JSON.stringify(o===undefined?null:o).replace(/https?:\/\/[^"]*?\/storage\/v1\/object\/public\/media\/([^"?#]+)/g,(m,q)=>{try{out.add(decodeURIComponent(q))}catch(e){out.add(q)}return m});return out};
+async function dropUnused(before){
+  const used=new Set([...mediaPaths(C),...mediaPaths(DB),...mediaPaths(BASE)]),gone=[...mediaPaths(before)].filter(q=>!used.has(q));
+  if(!gone.length)return 0;const {error}=await sb.storage.from('media').remove(gone);if(error){console.warn('cleanup',error);return 0}return gone.length}
+let STAMP={};   /* when each section was last saved, as read from the database: a newer one means another device saved meanwhile */
+async function saveKey(k){
+  const q=await sb.from('content').select('updated_at').eq('key',k);if(q.error)throw err(q.error,q.status);
+  const now=q.data&&q.data[0]&&q.data[0].updated_at;
+  if(now&&STAMP[k]&&now!==STAMP[k]&&!confirm('Этот раздел недавно сохранили на другом устройстве. Сохранить вашу версию поверх?'))throw new Error('Сохранение отменено. Откройте раздел заново, чтобы увидеть свежую версию.');
+  const {data,error,status}=await sb.from('content').upsert({key:k,data:C[k]}).select('updated_at');if(error)throw err(error,status);
+  STAMP[k]=data&&data[0]&&data[0].updated_at||STAMP[k];DB[k]=clone(C[k])}
+/* photos: long side at most 2400 px, JPEG quality 0.86 (no visible loss on the site); a phone photo of 4–8 MB becomes 0.3–0.8 MB.
+   A PNG with transparency stays PNG. If the result is not smaller, the original is kept. */
+const MAX_IMG=25e6,MAX_VID=50e6,MAX_AUD=20e6,IMG_T=/^image\/(jpeg|png|webp|gif|heic|heif)$/i,VID_T=/^video\/(mp4|quicktime|webm)$/i,AUD_T=/^audio\/(mpeg|mp3|mp4|x-m4a|m4a|aac|wav|x-wav|ogg|webm)$/i;
+async function shrink(file){
+  if(!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type)&&!/\.(heic|heif)$/i.test(file.name))return file;
+  const url=URL.createObjectURL(file);let im;
+  try{im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url})}
+  catch(e){URL.revokeObjectURL(url);if(/hei[cf]/i.test(file.type+file.name))throw new Error('Этот браузер не открывает фото HEIC. Сохраните фото как JPEG (в iPhone: Настройки → Камера → Форматы → «Наиболее совместимый») и загрузите снова.');return file}
+  const W=im.naturalWidth,H=im.naturalHeight,k=Math.min(1,2400/Math.max(W,H));
+  if(k===1&&file.size<700e3&&!/hei[cf]/i.test(file.type+file.name)){URL.revokeObjectURL(url);return file}
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const x=c.getContext('2d');
+  x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  let alpha=false;if(/png|webp/i.test(file.type)){const d=x.getImageData(0,0,c.width,c.height).data;for(let i=3;i<d.length;i+=4*37)if(d[i]<250){alpha=true;break}}
+  const type=alpha?'image/png':'image/jpeg';
+  if(!alpha){const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const y=t.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,t.width,t.height);y.drawImage(c,0,0);c.width=c.width;x.drawImage(t,0,0)}
+  const blob=await new Promise(ok=>c.toBlob(ok,type,.86));
+  if(!blob||(blob.size>=file.size&&k===1&&!/hei[cf]/i.test(file.type+file.name)))return file;
+  return new File([blob],file.name.replace(/\.[^.]+$/,'')+(alpha?'.png':'.jpg'),{type})
+}
 async function upload(file,folder){
-  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path=folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;
-  const {error}=await sb.storage.from('media').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type||undefined});if(error)throw error;
+  if(IMG_T.test(file.type)||/\.(heic|heif)$/i.test(file.name)){if(file.size>MAX_IMG)throw new Error('Фото больше 25 МБ — выберите файл поменьше.');file=await shrink(file)}
+  else if(VID_T.test(file.type)){if(file.size>MAX_VID)throw new Error('Видео больше 50 МБ. Сожмите его или загрузите на YouTube и вставьте ссылку.')}
+  else if(AUD_T.test(file.type)||/\.(mp3|m4a|wav|ogg)$/i.test(file.name)){if(file.size>MAX_AUD)throw new Error('Аудио больше 20 МБ — сократите запись.')}
+  else throw new Error('Такой файл не подходит. Можно фото JPG, PNG, WebP, HEIC, видео MP4, MOV, WebM и аудио MP3, M4A, WAV, OGG.');
+  const ext=(file.type.split('/')[1]||file.name.split('.').pop()||'jpg').toLowerCase().replace('jpeg','jpg').replace('quicktime','mov').replace('mpeg','mp3').replace('x-m4a','m4a').replace('x-wav','wav').replace(/[^a-z0-9]/g,''),path=folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;
+  /* every upload gets a new name, so browsers may keep it for a year */
+  const {error}=await sb.storage.from('media').upload(path,file,{cacheControl:'31536000',upsert:false,contentType:file.type||undefined});if(error)throw error;
   return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
 }
 const src=s=>s?(/^https?:/.test(s)?s:s):'';
@@ -164,7 +225,7 @@ const bar=document.getElementById('savebar'),st=document.getElementById('st');
 function markDirty(k){dirty=k;bar.hidden=false;st.textContent='Есть несохранённые изменения'}
 function clean(){dirty=null;bar.hidden=true}
 document.getElementById('save').addEventListener('click',async()=>{if(!dirty)return;const b=document.getElementById('save');b.disabled=true;st.textContent='Сохраняю…';
-  try{await saveKey(dirty);st.textContent='Сохранено — уже на сайте';setTimeout(clean,1200)}catch(e){st.textContent='Не сохранилось: '+(e.message||e)}b.disabled=false});
+  try{const k=dirty,before=clone(DB[k]);await saveKey(k);st.textContent='Сохранено — уже на сайте';setTimeout(clean,1200);dropUnused(before)}catch(e){st.textContent='Не сохранилось. '+fail(e)+(isNet(why(e))?' Нажмите «Сохранить» ещё раз — или дождитесь связи, сохраню сама.':'');if(isNet(why(e)))retryNet=()=>{if(dirty)b.click()}}b.disabled=false});
 document.getElementById('undo').addEventListener('click',()=>{if(!dirty)return;const k=dirty;C[k]=clone(DB[k]!==undefined?DB[k]:BASE[k]);clean();open(k)});
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 
@@ -178,7 +239,7 @@ function loginScreen(msg){
   const lm=$('#lm');if(msg){lm.textContent=msg}
   $('#lf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;lm.className='msg';lm.textContent='Вхожу…';
     const {error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value});
-    if(error){lm.className='msg err';lm.textContent=/Invalid login/i.test(error.message)?'Неверная почта или пароль.':error.message}});
+    if(error){lm.className='msg err';lm.textContent=/Invalid login/i.test(error.message)?'Неверная почта или пароль.':(isNet(why(error))?NET[why(error)]+' Попробуйте ещё раз, когда связь появится.':error.message)}});
   $('#forgot').addEventListener('click',async()=>{const em=$('#lf').email.value.trim();if(!em){lm.className='msg err';lm.textContent='Сначала напишите почту.';return}
     const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
     lm.className=error?'msg err':'msg';lm.textContent=error?error.message:'Письмо со ссылкой отправлено. Откройте его и задайте новый пароль.'});
@@ -194,8 +255,9 @@ function setPasswordScreen(){
 }
 async function home(){
   clean();app.innerHTML='<main><p class="msg">Загружаю данные…</p></main>';
-  try{await loadAll()}catch(e){app.innerHTML='<main><div class="card"><h2>Нет доступа</h2><p>'+esc(e.message||e)+'</p></div></main>';return}
-  const {data:adm}=await sb.from('admins').select('email');
+  try{await loadAll()}catch(e){if(isNet(why(e)))return netScreen(e,home);app.innerHTML='<main><div class="card"><h2>Нет доступа</h2><p>'+esc(fail(e))+'</p></div></main>';return}
+  const {data:adm,error:ae,status:as}=await sb.from('admins').select('email');
+  if(ae&&isNet(why(err(ae,as))))return netScreen(err(ae,as),home);
   if(!adm||!adm.length){app.innerHTML='<main><div class="card"><h2>Нет прав на редактирование</h2><p>Эта почта не в списке администраторов. Напишите Карине.</p></div></main>';return}
   const n=k=>Array.isArray(C[k])?C[k].filter(x=>!x.hidden).length:'';const tn=()=>((C.tests||{}).en||[]).length+' + '+((C.tests||{}).de||[]).length;
   const empty=!Object.keys(DB).length,missing=Object.keys(SECTIONS).filter(k=>!SECTIONS[k].local&&BASE[k]!==undefined&&DB[k]===undefined);
@@ -247,7 +309,7 @@ function field(f,v){
   if(f.type==='check')return '<div class="f chk" data-k="'+f.k+'" data-t="check"><label><input type="checkbox"'+(v?' checked':'')+'>'+f.label+'</label></div>';
   if(f.type==='langs')return '<div class="f" data-k="'+f.k+'" data-t="langs"><span>'+f.label+'</span><div class="chk">'+[['en','Английский'],['de','Немецкий']].map(([c,t])=>'<label><input type="checkbox" value="'+c+'"'+((v||[]).includes(c)?' checked':'')+'>'+t+'</label>').join('')+'</div></div>';
   if(f.type==='times')return '<div class="f" data-k="'+f.k+'" data-t="langs"><span>'+f.label+'</span><div class="chk">'+[['morning','Утро'],['day','День'],['evening','Вечер']].map(([c,t])=>'<label><input type="checkbox" value="'+c+'"'+((v||[]).includes(c)?' checked':'')+'>'+t+'</label>').join('')+'</div></div>';
-  if(f.type==='image')return '<div class="f" data-k="'+f.k+'" data-t="image" data-v="'+esc(v||'')+'"><span>'+f.label+'</span><div class="imgs">'+(v?'<figure><img src="'+esc(src(v))+'" alt=""></figure>':'')+'</div><input type="file" accept="image/*"></div>';
+  if(f.type==='image')return '<div class="f" data-k="'+f.k+'" data-t="image" data-v="'+esc(v||'')+'"><span>'+f.label+'</span><div class="imgs">'+(v?'<figure><img src="'+esc(src(v))+'" alt=""><button type="button" data-rmimg aria-label="Убрать фото">×</button></figure>':'')+'</div><input type="file" accept="image/*"></div>';
   if(f.type==='images')return '<div class="f" data-k="'+f.k+'" data-t="images" data-v="'+esc(JSON.stringify(v||[]))+'"><span>'+f.label+'</span><div class="imgs">'+(v||[]).map((u,i)=>'<figure><img src="'+esc(src(u))+'" alt=""><button type="button" data-rm="'+i+'" aria-label="Убрать">×</button></figure>').join('')+'</div><input type="file" accept="image/*" multiple></div>';
   if(f.type==='video')return '<div class="f" data-k="'+f.k+'" data-t="video"><span>'+f.label+'</span><input type="text" value="'+esc(v||'')+'" placeholder="https://… или загрузите файл"><input type="file" accept="video/*"></div>';
 }
@@ -257,13 +319,14 @@ function editItem(k,i){
   const ef=dlg.querySelector('#ef'),em=dlg.querySelector('#em');
   dlg.querySelector('[value=cancel]').addEventListener('click',()=>dlg.close());
   ef.querySelectorAll('.f[data-t=image] input[type=file]').forEach(inp=>inp.addEventListener('change',async()=>{const box=inp.closest('.f'),file=inp.files[0];if(!file)return;em.className='msg';em.textContent='Загружаю фото…';
-    try{const u=await upload(file,k);box.dataset.v=u;box.querySelector('.imgs').innerHTML='<figure><img src="'+esc(u)+'" alt=""></figure>';em.textContent='Фото загружено'}catch(e){em.className='msg err';em.textContent='Не загрузилось: '+(e.message||e)}}));
+    try{const u=await upload(file,k);box.dataset.v=u;box.querySelector('.imgs').innerHTML='<figure><img src="'+esc(u)+'" alt=""><button type="button" data-rmimg aria-label="Убрать фото">×</button></figure>';em.textContent='Фото загружено'}catch(e){em.className='msg err';em.textContent='Не загрузилось, прежнее фото осталось. '+fail(e)}inp.value=''}));
+  ef.querySelectorAll('.f[data-t=image]').forEach(box=>box.addEventListener('click',e=>{if(!e.target.closest('[data-rmimg]'))return;box.dataset.v='';box.querySelector('.imgs').innerHTML='';em.className='msg';em.textContent='Фото убрано. Нажмите «Готово», затем «Сохранить».'}));
   ef.querySelectorAll('.f[data-t=images]').forEach(box=>{const draw=()=>{const a=JSON.parse(box.dataset.v);box.querySelector('.imgs').innerHTML=a.map((u,j)=>'<figure><img src="'+esc(src(u))+'" alt=""><button type="button" data-rm="'+j+'" aria-label="Убрать">×</button></figure>').join('')};
     box.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const a=JSON.parse(box.dataset.v);a.splice(+b.dataset.rm,1);box.dataset.v=JSON.stringify(a);draw()});
     box.querySelector('input[type=file]').addEventListener('change',async e=>{const files=[...e.target.files];em.className='msg';em.textContent='Загружаю…';
-      try{const a=JSON.parse(box.dataset.v);for(const f of files)a.push(await upload(f,k+'-certs'));box.dataset.v=JSON.stringify(a);draw();em.textContent='Загружено'}catch(er){em.className='msg err';em.textContent='Не загрузилось: '+(er.message||er)}})});
+      try{const a=JSON.parse(box.dataset.v);for(const f of files)a.push(await upload(f,k+'-certs'));box.dataset.v=JSON.stringify(a);draw();em.textContent='Загружено'}catch(er){em.className='msg err';em.textContent='Не загрузилось. '+fail(er)}})});
   ef.querySelectorAll('.f[data-t=video] input[type=file]').forEach(inp=>inp.addEventListener('change',async()=>{const file=inp.files[0];if(!file)return;em.className='msg';em.textContent='Загружаю видео…';
-    try{const u=await upload(file,'video');inp.closest('.f').querySelector('input[type=text]').value=u;em.textContent='Видео загружено'}catch(e){em.className='msg err';em.textContent='Не загрузилось: '+(e.message||e)}}));
+    try{const u=await upload(file,'video');inp.closest('.f').querySelector('input[type=text]').value=u;em.textContent='Видео загружено'}catch(e){em.className='msg err';em.textContent='Не загрузилось. '+fail(e)}}));
   ef.addEventListener('submit',e=>{e.preventDefault();
     ef.querySelectorAll('.f[data-k]').forEach(b=>{const key=b.dataset.k,t=b.dataset.t;
       if(t==='pair')x[key]={ru:b.querySelector('[data-l=ru]').value.trim(),uk:b.querySelector('[data-l=uk]').value.trim()};
@@ -321,8 +384,8 @@ function aboutScreen(){
   bindBack();const am=$('#am');
   app.querySelectorAll('[data-k]').forEach(i=>i.addEventListener('input',()=>{a[i.dataset.k][i.dataset.l]=i.value;markDirty('about')}));
   app.querySelectorAll('[data-one]').forEach(i=>i.addEventListener('input',()=>{a[i.dataset.one]=i.value.trim();markDirty('about')}));
-  $('#aphf').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;am.className='msg';am.textContent='Загружаю фото…';try{a.photo=await upload(f,'about');$('#aph').innerHTML='<figure><img src="'+esc(a.photo)+'" alt=""></figure>';am.textContent='Фото загружено';markDirty('about')}catch(er){am.className='msg err';am.textContent='Не загрузилось: '+(er.message||er)}});
-  $('#avf').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;am.className='msg';am.textContent='Загружаю видео…';try{a.video=await upload(f,'video');app.querySelector('[data-one=video]').value=a.video;am.textContent='Видео загружено';markDirty('about')}catch(er){am.className='msg err';am.textContent='Не загрузилось: '+(er.message||er)}});
+  $('#aphf').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;am.className='msg';am.textContent='Загружаю фото…';try{a.photo=await upload(f,'about');$('#aph').innerHTML='<figure><img src="'+esc(a.photo)+'" alt=""></figure>';am.textContent='Фото загружено';markDirty('about')}catch(er){am.className='msg err';am.textContent='Не загрузилось. '+fail(er)}});
+  $('#avf').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;am.className='msg';am.textContent='Загружаю видео…';try{a.video=await upload(f,'video');app.querySelector('[data-one=video]').value=a.video;am.textContent='Видео загружено';markDirty('about')}catch(er){am.className='msg err';am.textContent='Не загрузилось. '+fail(er)}});
 }
 
 /* Курсы: texts of the language pages */
@@ -361,7 +424,7 @@ function editQ(i){
    +'<div class="f"><span>Аудио для аудирования (необязательно)</span><input type="text" name="audio" value="'+esc(q.audio||'')+'" placeholder="ссылка или загрузите файл"><input type="file" accept="audio/*" id="qa"></div>'
    +'<p class="msg" id="qm"></p><div class="foot"><button class="btn ghost" type="button" value="cancel">Отмена</button><button class="btn" type="submit">Готово</button></div></form>';
   const f=dlg.querySelector('#qf'),m=dlg.querySelector('#qm');dlg.querySelector('[value=cancel]').addEventListener('click',()=>dlg.close());
-  dlg.querySelector('#qa').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;m.className='msg';m.textContent='Загружаю аудио…';try{f.audio.value=await upload(file,'audio');m.textContent='Аудио загружено'}catch(er){m.className='msg err';m.textContent='Не загрузилось: '+(er.message||er)}});
+  dlg.querySelector('#qa').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;m.className='msg';m.textContent='Загружаю аудио…';try{f.audio.value=await upload(file,'audio');m.textContent='Аудио загружено'}catch(er){m.className='msg err';m.textContent='Не загрузилось. '+fail(er)}});
   f.addEventListener('submit',e=>{e.preventDefault();const o=[0,1,2,3].map(j=>f['o'+j].value.trim());
     if(!f.text.value.trim()||o.some(x=>!x)){m.className='msg err';m.textContent='Нужны задание и все четыре варианта.';return}
     const x={text:f.text.value.trim(),options:o,correctIndex:+f.ok.value};if(f.audio.value.trim())x.audio=f.audio.value.trim();
@@ -375,12 +438,48 @@ async function settingsScreen(){
   app.innerHTML='<main>'+head('settings')+'<div class="grid2"><div class="card"><h3>Сменить пароль</h3><form id="cp"><label class="f"><span>Новый пароль</span><input type="password" name="pw" autocomplete="new-password" minlength="8"></label>'
    +'<label class="f"><span>Ещё раз</span><input type="password" name="pw2" autocomplete="new-password" minlength="8"></label><p class="msg" id="cm"></p><button class="btn" type="submit">Сохранить пароль</button></form></div>'
    +'<div class="card"><h3>Доступ</h3><p>Вы вошли как <b>'+esc(user&&user.email)+'</b>.</p><p style="color:var(--ink2);font-size:14px">Редактировать сайт могут только адреса из списка администраторов. Добавить человека — через Карину.</p>'
-   +'<p><a href="index.html" target="_blank" rel="noopener">Открыть сайт ↗</a></p></div></div></main>';
+   +'<p><a href="index.html" target="_blank" rel="noopener">Открыть сайт ↗</a></p></div>'
+   +'<div class="card"><h3>Файлы</h3><p style="color:var(--ink2);font-size:14px">Фото, которые больше нигде на сайте не используются (например, после замены), можно удалить, чтобы не занимать место. Файлы младше суток не трогаются.</p><button class="btn ghost" id="scan" type="button">Найти неиспользуемые</button><p class="msg" id="scm"></p></div>'
+   +'<div class="card"><h3>Приложение</h3><p>Версия <b>'+APP_VERSION+'</b></p><p style="color:var(--ink2);font-size:14px">Уведомления: пока не подключены (нужна серверная часть, см. документацию).</p><button class="btn ghost" id="chk" type="button">Проверить обновление</button><p class="msg" id="chm"></p></div></div></main>';
   bindBack();
+  $('#chk').addEventListener('click',async()=>{const m=$('#chm');m.textContent='Проверяю…';const v=await newVersion();m.textContent=v?'Есть новая версия '+v+'.':'Установлена последняя версия.';if(v)offerUpdate(v)});
+  $('#scan').addEventListener('click',async()=>{const m=$('#scm'),b=$('#scan');m.className='msg';m.textContent='Ищу…';b.disabled=true;
+    try{const {files,unused,size}=await unusedFiles();b.disabled=false;
+      if(!unused.length){m.textContent='Все '+files+' файлов используются.';return}
+      m.innerHTML='Не используются: '+unused.length+' из '+files+' ('+(size/1e6).toFixed(1)+' МБ). <button class="btn bad sm" id="del" type="button">Удалить</button>';
+      $('#del').addEventListener('click',async()=>{if(!confirm('Удалить '+unused.length+' неиспользуемых файлов? Вернуть их будет нельзя.'))return;m.textContent='Удаляю…';
+        let n=0;for(let i=0;i<unused.length;i+=100){const {error}=await sb.storage.from('media').remove(unused.slice(i,i+100));if(error){m.className='msg err';m.textContent='Не удалилось. '+fail(error);return}n+=Math.min(100,unused.length-i)}
+        m.textContent='Удалено файлов: '+n+'.'})}
+    catch(e){b.disabled=false;m.className='msg err';m.textContent=fail(e)}});
   $('#cp').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,cm=$('#cm');
     if(f.pw.value.length<8||f.pw.value!==f.pw2.value){cm.className='msg err';cm.textContent=f.pw.value.length<8?'Минимум 8 символов.':'Пароли не совпадают.';return}
     const {error}=await sb.auth.updateUser({password:f.pw.value});cm.className=error?'msg err':'msg';cm.textContent=error?error.message:'Пароль изменён.';if(!error)f.reset()});
 }
+
+/* ---------------- unused files: everything in the bucket that no section refers to, older than a day ---------------- */
+async function unusedFiles(){
+  const all=[],walk=async pre=>{for(let off=0;;off+=1000){const {data,error}=await sb.storage.from('media').list(pre,{limit:1000,offset:off});if(error)throw error;
+    for(const x of data||[]){const p=(pre?pre+'/':'')+x.name;if(x.id===null||!x.metadata)await walk(p);else all.push({p,size:(x.metadata||{}).size||0,t:Date.parse(x.created_at||0)})}if(!data||data.length<1000)break}};
+  await walk('');const used=new Set([...mediaPaths(C),...mediaPaths(DB),...mediaPaths(BASE)]),day=Date.now()-864e5;
+  const un=all.filter(f=>!used.has(f.p)&&f.t&&f.t<day);return {files:all.length,unused:un.map(f=>f.p),size:un.reduce((a,f)=>a+f.size,0)}}
+
+/* ---------------- version, updates, offline shell ---------------- */
+const APP_VERSION='2026.11.30-1';
+async function newVersion(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VERSION='([^']+)'/);return m&&m[1]!==APP_VERSION?m[1]:null}catch(e){return null}}
+let offered=null;
+function offerUpdate(v){if(offered===v||document.querySelector('.upd'))return;offered=v;const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');
+  d.innerHTML='<span>Доступна новая версия приложения ('+esc(v)+').</span><button class="go" type="button">Обновить сейчас</button><button class="later" type="button">Позже</button>';
+  d.querySelector('.later').addEventListener('click',()=>d.remove());
+  /* the session lives in the browser, so a reload keeps Dayana signed in; unsaved edits are saved first */
+  d.querySelector('.go').addEventListener('click',()=>{if(dirty){alert('Сначала сохраните изменения — потом обновите.');return}location.reload()});document.body.appendChild(d)}
+const checkUpdate=async()=>{const v=await newVersion();if(v)offerUpdate(v)};
+addEventListener('focus',checkUpdate);setInterval(checkUpdate,30*60e3);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('admin-sw.js',{scope:'./admin.html'}).catch(()=>{});
+/* push: the service worker already shows notifications it receives; subscribing needs a public VAPID key and a server
+   function that sends them (see docs/ARCHITECTURE.md) — until then nothing asks Dayana for permission */
+const VAPID_PUBLIC_KEY='';
+async function enablePush(){if(!VAPID_PUBLIC_KEY||!('PushManager' in window))return null;const r=await navigator.serviceWorker.ready;
+  const k=Uint8Array.from(atob(VAPID_PUBLIC_KEY.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k})}
 
 /* ---------------- auth flow ---------------- */
 const outBtn=document.getElementById('out'),who=document.getElementById('who');
