@@ -172,6 +172,21 @@
   function renderIntensiveLinks(c) {
     $$('[data-int-menu]').forEach(a => { a.hidden = !liveInt(c, a.getAttribute('data-int-menu')).length; });
     $$('[data-int-foot]').forEach(a => { a.hidden = !liveInt(c).length; });
+    /* language pages: the «Интенсивы» button and the «…и интенсивы» heading of that language, the plain heading when it has none */
+    $$('[data-int-has]').forEach(n => { n.hidden = !liveInt(c, n.getAttribute('data-int-has')).length; });
+    $$('[data-int-none]').forEach(n => { n.hidden = !!liveInt(c, n.getAttribute('data-int-none')).length; });
+  }
+
+  /* «Цены» (tseny.html): one card per published intensive, shown under its language tab; title, price, dates, link from the app */
+  function renderIntensiveCards(c) {
+    const box = $('[data-int-cards]'); if (!box) return;
+    const T = (i, k) => (i.title || {})[k] || (i.title || {}).ru || '';
+    box.innerHTML = liveInt(c).map(i => { const lg = intLang(i.lang), p = intPrice(i), sum = p ? ' — ' + eur(p) : '';
+      return '<div class="card icard" style="margin-top:24px" data-p="' + esc(i.lang || '') + '" data-int-card-id="' + esc(i.id || '') + '"><div><span class="badge">'
+        + L({ ru: 'Интенсив · ' + lg.ru.toLowerCase(), uk: 'Інтенсив · ' + lg.uk.toLowerCase() }) + '</span><h3 style="margin-top:12px">'
+        + L({ ru: '«' + T(i, 'ru') + '»' + sum, uk: '«' + T(i, 'uk') + '»' + sum }) + '</h3>'
+        + (hasText(i.desc) ? '<p>' + L(i.desc) + '</p>' : '') + (hasText(i.when) ? '<p class="int-when">' + L(i.when) + '</p>' : '')
+        + '</div><div><a class="btn btn-lg btn-ghost" href="' + esc(intUrl(i)) + '">' + L({ ru: 'Подробнее', uk: 'Докладніше' }) + '</a></div></div>'; }).join('');
   }
 
   /* «Форматы и цены» on the main page: the «Интенсивы» item belongs to each language that has a published intensive (name and price of its
@@ -191,7 +206,8 @@
   /* ---------- intensives list (intensivy.html): every published intensive of both languages ---------- */
   function renderIntensives(c) {
     const box = $('[data-intensives]'); if (!box) return;
-    const I = liveInt(c); if (!I.length) { box.innerHTML = '<p class="lead">' + L({ ru: 'Новые интенсивы появятся здесь.', uk: 'Нові інтенсиви з’являться тут.' }) + '</p>'; return; }
+    const q = new URLSearchParams(location.search).get('lang'), want = INT_LANGS.includes(q) ? q : '';   /* intensivy.html?lang=en from a language page or the menu */
+    const I = liveInt(c, want); if (!I.length) { box.innerHTML = '<p class="lead">' + L({ ru: 'Новые интенсивы появятся здесь.', uk: 'Нові інтенсиви з’являться тут.' }) + '</p>'; return; }
     box.innerHTML = I.map(i => { const lg = intLang(i.lang), b = intBadge(i), p = intPrice(i);
       return '<div class="card icard" style="margin-top:24px" data-int-card-id="' + esc(i.id || '') + '">' + (i.img ? '<img src="' + esc(img(i.img)) + '" alt="" loading="lazy">' : '')
         + '<div><span class="badge">' + L({ ru: lg.ru + ' · ' + b.ru, uk: lg.uk + ' · ' + b.uk }) + '</span><h3 style="margin-top:12px">' + L(i.title) + '</h3><p>' + L(i.desc) + '</p>'
@@ -396,7 +412,7 @@
     if (window.GL_PREVIEW) c = Object.assign({}, c, { texts: window.GL_PREVIEW });   /* the app's preview wins over what the database says */
     const s = JSON.stringify(c); if (s === drawn) return; drawn = s;
     window.GL_CONTENT = c;
-    [renderTeachers, renderPrices, renderReviews, renderFaq, renderContacts, renderIntensives, renderIntensiveFormat, renderIntensiveLinks, renderIntensivePage, renderAbout, renderResults, renderCourses, renderGroups, renderTests, renderPriceMarks, renderTexts, renderSlots, renderPageFaq, renderVisibility].forEach(f => { try { f(c); } catch (e) { console.warn('content', f.name, e); } });
+    [renderTeachers, renderPrices, renderReviews, renderFaq, renderContacts, renderIntensives, renderIntensiveFormat, renderIntensiveLinks, renderIntensiveCards, renderIntensivePage, renderAbout, renderResults, renderCourses, renderGroups, renderTests, renderPriceMarks, renderTexts, renderSlots, renderPageFaq, renderVisibility].forEach(f => { try { f(c); } catch (e) { console.warn('content', f.name, e); } });
     document.dispatchEvent(new CustomEvent('gl-content', { detail: c }));
   }
   /* shown once the content and the fonts are in, so no text re-wraps in front of the reader (the timer in <head> still caps the wait) */
