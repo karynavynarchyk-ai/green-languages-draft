@@ -266,8 +266,8 @@ const SECTIONS={
   faq:{title:'Вопросы',one:'вопрос',list:true,name:f=>(f.q||{}).ru,sub:f=>(f.a||{}).ru,fields:[pair('q','Вопрос'),pair('a','Ответ',true)],blank:()=>({q:{ru:'',uk:''},a:{ru:'',uk:''},hidden:false})},
   intensives:{title:'Интенсивы',one:'интенсив',list:true,img:'img',name:i=>(i.title||{}).ru,sub:i=>({active:'идёт набор',record:'продаём запись',finished:'завершён — скрыт с сайта'}[i.status]||'')+' · '+(i.price||'')+' €',
     fields:[pair('title','Название'),pair('desc','Описание',true),{k:'lang',label:'Язык',type:'select',opts:[['de','Немецкий'],['en','Английский']]},{k:'price',label:'Цена, €',type:'number'},
-      {k:'status',label:'Статус',type:'select',opts:[['active','Идёт набор'],['record','Продаём запись'],['finished','Завершён (исчезает с сайта)']]},{k:'url',label:'Страница интенсива (адрес)',type:'text'},{k:'img',label:'Картинка',type:'image'}],
-    blank:()=>({id:'i'+Date.now(),title:{ru:'',uk:''},desc:{ru:'',uk:''},lang:'de',price:'',status:'active',url:'',img:'',hidden:false})},
+      {k:'status',label:'Статус',type:'select',opts:[['active','Идёт набор'],['record','Продаём запись'],['finished','Завершён (исчезает с сайта)']]},pair('when','Даты (например «Старт 15 января · 5 вечеров по 90 минут»)'),{k:'pay',label:'Онлайн-оплата картой',type:'select',opts:[['off','Выключена — запись через Telegram'],['on','Включена (заработает, когда подключат платёжный сервис)']]},{k:'url',label:'Отдельная страница интенсива (адрес; пусто — общая страница сайта)',type:'text'},{k:'img',label:'Картинка',type:'image'}],
+    blank:()=>({id:'i'+Date.now(),title:{ru:'',uk:''},desc:{ru:'',uk:''},when:{ru:'',uk:''},lang:'de',price:'',status:'active',pay:'off',url:'',img:'',hidden:false})},
   results:{title:'Результаты',one:'историю',list:true,img:'img',name:r=>(r.name||{}).ru,sub:r=>(r.title||{}).ru,
     fields:[pair('name','Имя'),{k:'img',label:'Фото',type:'image'},{k:'lang',label:'Язык',type:'select',opts:[['en','Английский'],['de','Немецкий']]},
       pair('title','Заголовок (например «С нуля до A2 за полгода»)'),pair('who','Подпись (имя · язык)'),pair('before','Было',true),pair('after','Стало',true),pair('note','Записка: вся история (абзацы — пустой строкой)',true),{k:'video',label:'Видео-история (ссылка или загрузка)',type:'video'}],
@@ -1097,7 +1097,7 @@ function helpScreen(){
 }
 
 /* ---------------- version, updates, offline shell ---------------- */
-const APP_VERSION='2026.12.03-8';
+const APP_VERSION='2026.12.03-9';
 async function newVersion(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VERSION='([^']+)'/);return m&&m[1]!==APP_VERSION?m[1]:null}catch(e){return null}}
 let offered=null;
 function offerUpdate(v){if(offered===v||document.querySelector('.upd'))return;offered=v;note('update','Доступна новая версия '+v,'Нажмите «Обновить сейчас» внизу экрана или в «Настройках».','upd-'+v);const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');

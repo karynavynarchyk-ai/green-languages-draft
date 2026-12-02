@@ -10,6 +10,33 @@
   const eur = n => (n == null || n === '' ? '' : n + ' €');
   const FROM = n => L({ ru: 'от ' + eur(n), uk: 'від ' + eur(n) });
   /* pictures saved in the app before the lossless WebP versions existed still name the PNG: the PNG stays in the repository, the lighter WebP is shown */
+
+  /* ---------- анонимная статистика сайта (аналитика, вариант А): без cookies, без идентификаторов, без личных данных ----------
+     Пишется только тип события, короткое имя страницы, категория источника, язык/уровень теста, канал заявки (функция track в базе
+     проверяет значения и ограничивает поток). Не пишется: при Do Not Track, в предпросмотре приложения и под автотестами (кроме GL_TRACK). */
+  const PAGE_ID = ((location.pathname.split('/').pop() || '').replace(/\.html$/, '').replace(/^index-.*/, 'index') || 'index').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40) || 'index';
+  function track(k, o) {
+    try {
+      if (navigator.doNotTrack === '1' || window.GL_PREVIEW || window.parent !== window || (navigator.webdriver && !window.GL_TRACK)) return;
+      fetch(SB_URL + '/rest/v1/rpc/track', { method: 'POST', keepalive: true, headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ k: k, p: PAGE_ID }, o || {})) }).catch(() => {});
+    } catch (e) {}
+  }
+  window.GL_track = track;
+  const srcOf = () => {
+    const u = new URLSearchParams(location.search).get('utm_source'), r = (u || document.referrer || '').toLowerCase();
+    if (!r) return 'direct';
+    let h = r; try { h = u ? r : new URL(r).hostname; } catch (e) {}
+    if (!u && h === location.hostname) return null;                       /* a step inside the site */
+    return /google/.test(h) ? 'google' : /instagram/.test(h) ? 'instagram' : /(^|\.)t\.me|telegram/.test(h) ? 'telegram' : /wa\.me|whatsapp/.test(h) ? 'whatsapp' : /facebook|fb\./.test(h) ? 'facebook' : 'other';
+  };
+  track('view', { s: srcOf() });
+  /* «переход к заявке»: открытие Telegram или WhatsApp — ссылкой или из формы (window.open). Это не полученная заявка. */
+  const leadOf = u => /(^|\/\/)(t\.me|telegram\.me)\//.test(u || '') ? 'tg' : /(^|\/\/)wa\.me\//.test(u || '') ? 'wa' : null;
+  const wopen = window.open;
+  window.open = function (u) { const c = leadOf(String(u || '')); if (c) track('lead', { c: c }); return wopen.apply(this, arguments); };
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); const c = a && leadOf(a.getAttribute('href')); if (c) track('lead', { c: c }); }, true);
+
   const WEBP = { 'img/intensive-de.png': 'img/intensive-de.webp' };
   const img = s => (/^https?:/.test(s) ? s : (WEBP[s] || s)); // uploaded photos are full URLs, the starting ones are relative
   /* a link written in the app may only lead to a web page, a file of the site, mail or phone — never «javascript:» or other schemes */
@@ -123,17 +150,53 @@
     $$('a[href*="t.me/"],a[href*="telegram.me/"]').forEach(a => { if (tg) a.href = 'https://t.me/' + tg; });
     $$('a[href*="wa.me/"]').forEach(a => { if (wa) a.href = 'https://wa.me/' + wa; else a.hidden = true; });
     $$('a[href*="instagram.com/"]').forEach(a => { if (ig) a.href = 'https://www.instagram.com/' + ig + '/'; });
+    /* e-mail from the app: a mailto link in the footer of every page; empty or not an address = hidden */
+    const em = String(C.email || '').trim(), okMail = em.length < 120 && /^[^\s@<>"'(),;:\\]+@[^\s@<>"'(),;:\\]+\.[^\s@<>"'(),;:\\]{2,}$/.test(em);
+    $$('[data-mail]').forEach(a => { if (okMail) { a.href = 'mailto:' + em; a.textContent = em; a.hidden = false; } else { a.hidden = true; a.setAttribute('href', 'mailto:'); } });
     window.GL_CONTACTS = { tg, wa };
     /* no WhatsApp number in the app: the second way of sending a request disappears, Telegram stays */
     $$('input[name=via][value=wa]').forEach(r => { const l = r.closest('label'); if (l) l.hidden = !wa; });
   }
 
-  /* ---------- intensives list ---------- */
+  /* ---------- intensives: one rule for the whole site — «published» = not hidden in the app and not finished ----------
+     Every intensive has a page: its own (field «адрес» in the app) or the shared intensiv.html?id=… filled from the app. */
+  const INT_LANGS = ['en', 'de'];
+  const liveInt = (c, lg) => visible(c.intensives).filter(i => i && i.status !== 'finished' && (!lg || i.lang === lg));
+  const intUrl = i => { const u = i.url ? safeUrl(i.url) : ''; return u && u !== '#' ? u : 'intensiv.html?id=' + encodeURIComponent(i.id || ''); };
+  const intPrice = i => (i && +i.price > 0 && +i.price < 100000 ? +i.price : null);
+  const intLang = lg => ({ en: { ru: 'Английский', uk: 'Англійська' }, de: { ru: 'Немецкий', uk: 'Німецька' } })[lg] || { ru: '', uk: '' };
+  const intBadge = i => i.status === 'record' ? { ru: 'Запись', uk: 'Запис' } : { ru: 'Идёт набор', uk: 'Триває набір' };
+  const hasText = o => !!(o && (String(o.ru || '').trim() || String(o.uk || '').trim()));
+
+  /* menus and footer: «Интенсивы» under English / Deutsch only when that language has a published intensive; the footer link when any */
+  function renderIntensiveLinks(c) {
+    $$('[data-int-menu]').forEach(a => { a.hidden = !liveInt(c, a.getAttribute('data-int-menu')).length; });
+    $$('[data-int-foot]').forEach(a => { a.hidden = !liveInt(c).length; });
+  }
+
+  /* «Форматы и цены» on the main page: the «Интенсивы» item belongs to each language that has a published intensive (name and price of its
+     first one); no price = no sum; no published intensive in either language = no item at all */
+  function renderIntensiveFormat(c) {
+    const name = $('[data-int-name]'), sum = $('[data-int-sum]'), per = $('[data-int-per]'), item = name && name.closest('.pitem'); if (!name || !sum || !item) return;
+    const first = {}; INT_LANGS.forEach(lg => { const it = liveInt(c, lg)[0]; if (it) first[lg] = it; });
+    const langs = Object.keys(first);
+    item.setAttribute('data-only', langs.length ? langs.join(' ') : 'none');
+    name.innerHTML = langs.map(lg => '<span data-p="' + lg + '">' + L(first[lg].title) + '</span>').join('');
+    const priced = langs.filter(lg => intPrice(first[lg]));
+    sum.innerHTML = priced.map(lg => '<span data-p="' + lg + '">' + L({ ru: eur(intPrice(first[lg])), uk: eur(intPrice(first[lg])) }) + '</span>').join('');
+    sum.hidden = !priced.length;
+    if (per) { per.hidden = !priced.length; per.innerHTML = priced.map(lg => '<span data-p="' + lg + '">' + L({ ru: 'за интенсив', uk: 'за інтенсив' }) + '</span>').join(''); }
+  }
+
+  /* ---------- intensives list (intensivy.html): every published intensive of both languages ---------- */
   function renderIntensives(c) {
     const box = $('[data-intensives]'); if (!box) return;
-    const I = visible(c.intensives).filter(i => i.status !== 'finished'); if (!I.length) { box.innerHTML = '<p class="lead">' + L({ ru: 'Новые интенсивы появятся здесь.', uk: 'Нові інтенсиви з’являться тут.' }) + '</p>'; return; }
-    box.innerHTML = I.map(i => '<div class="card icard" style="margin-top:24px">' + (i.img ? '<img src="' + esc(img(i.img)) + '" alt="" loading="lazy">' : '') + '<div><span class="badge">' + L(i.status === 'record' ? { ru: 'Запись', uk: 'Запис' } : { ru: 'Скоро старт', uk: 'Незабаром старт' }) + '</span><h3 style="margin-top:12px">' + L(i.title) + '</h3><p>' + L(i.desc) + '</p>'
-      + '<span class="sum">' + esc(eur(i.price)) + '</span>' + (i.url ? '<a class="btn btn-lg" href="' + esc(safeUrl(i.url)) + '">' + L({ ru: 'Подробнее', uk: 'Докладніше' }) + '</a>' : '') + '</div></div>').join('');
+    const I = liveInt(c); if (!I.length) { box.innerHTML = '<p class="lead">' + L({ ru: 'Новые интенсивы появятся здесь.', uk: 'Нові інтенсиви з’являться тут.' }) + '</p>'; return; }
+    box.innerHTML = I.map(i => { const lg = intLang(i.lang), b = intBadge(i), p = intPrice(i);
+      return '<div class="card icard" style="margin-top:24px" data-int-card-id="' + esc(i.id || '') + '">' + (i.img ? '<img src="' + esc(img(i.img)) + '" alt="" loading="lazy">' : '')
+        + '<div><span class="badge">' + L({ ru: lg.ru + ' · ' + b.ru, uk: lg.uk + ' · ' + b.uk }) + '</span><h3 style="margin-top:12px">' + L(i.title) + '</h3><p>' + L(i.desc) + '</p>'
+        + (hasText(i.when) ? '<p class="int-when">' + L(i.when) + '</p>' : '')
+        + (p ? '<span class="sum">' + esc(eur(p)) + '</span>' : '') + '<a class="btn btn-lg" href="' + esc(intUrl(i)) + '">' + L({ ru: 'Подробнее', uk: 'Докладніше' }) + '</a></div></div>'; }).join('');
   }
 
   /* ---------- prices written inside texts: one number in the app, everywhere on the site (<span data-price="en.exam">30</span>) ---------- */
@@ -229,9 +292,34 @@
 
   /* ---------- the intensive's own page: price comes from the app (the page was written with 39 €) ---------- */
   function renderIntensivePage(c) {
+    /* the shared page intensiv.html?id=…: title, description, dates, price, picture from the app; a Telegram button with a ready text;
+       online card payment only when switched on for this intensive and the payment service is connected (window.GL_CHECKOUT) */
+    const box = $('[data-int-page]');
+    if (box) {
+      const id = new URLSearchParams(location.search).get('id') || '', it = liveInt(c).find(i => String(i.id) === id);
+      const miss = $('[data-int-missing]', box); if (miss) miss.hidden = !!it;
+      $$('[data-int-tg], [data-int-price]', box).forEach(n => { n.hidden = !it; });
+      if (!it) { window.GL_INTENSIVE = null; return; }
+      window.GL_INTENSIVE = it;
+      const lg = intLang(it.lang), p = intPrice(it), set = (sel, html) => { const n = $(sel, box); if (n) n.innerHTML = html; };
+      set('[data-int-eyebrow]', L({ ru: 'Интенсив · ' + lg.ru.toLowerCase(), uk: 'Інтенсив · ' + lg.uk.toLowerCase() }));
+      set('[data-int-title]', L(it.title)); set('[data-int-desc]', L(it.desc));
+      const w = $('[data-int-when]', box); if (w) { w.hidden = !hasText(it.when); w.innerHTML = hasText(it.when) ? L(it.when) : ''; }
+      const pr = $('[data-int-price]', box); if (pr) pr.hidden = !p; set('[data-int-sum]', p ? esc(eur(p)) : '');
+      const im = $('[data-int-img]', box); if (im) { if (it.img) { im.src = img(it.img); im.hidden = false; } else im.hidden = true; }
+      const T = (window.GL_CONTACTS || {}).tg || 'Green_Languages', t = (it.title || {}).ru || '';
+      const msg = 'Здравствуйте! Хочу записаться на интенсив «' + t + '»' + (p ? ' (' + p + ' €)' : '') + '.';
+      const tg = $('[data-int-tg]', box); if (tg) { tg.href = 'https://t.me/' + T + '?text=' + encodeURIComponent(msg); tg.target = '_blank'; tg.rel = 'noopener'; }
+      const card = $('[data-int-card]', box); if (card) card.hidden = !(it.pay === 'on' && window.GL_CHECKOUT);
+      const ttl = (it.title || {})[document.documentElement.dataset.lang === 'uk' ? 'uk' : 'ru'] || t; if (ttl) document.title = ttl + ' | Green Languages';
+      return;
+    }
+    /* an intensive with its own page (intensiv-grammatika.html): price, dates and picture follow the app */
     const file = (location.pathname.split('/').pop() || '').toLowerCase();
     const it = (c.intensives || []).find(i => i && i.url && String(i.url).toLowerCase() === file); if (!it) return;
     window.GL_INTENSIVE = it;
+    const w = $('[data-int-when]'); if (w) { w.hidden = !hasText(it.when); w.innerHTML = hasText(it.when) ? L(it.when) : ''; }
+    const im = $('[data-int-img]'); if (im && it.img && im.getAttribute('src') !== it.img) im.src = img(it.img);
     if (it.price == null || it.price === '' || isNaN(+it.price)) return;
     const price = (+it.price) + ' €';
     $$('[data-buy] [data-l], .card .sum, .pg-hero .sub [data-l]').forEach(n => { n.textContent = n.textContent.replace(/\d+(?:[.,]\d+)?\s*€/, price); });
@@ -308,7 +396,7 @@
     if (window.GL_PREVIEW) c = Object.assign({}, c, { texts: window.GL_PREVIEW });   /* the app's preview wins over what the database says */
     const s = JSON.stringify(c); if (s === drawn) return; drawn = s;
     window.GL_CONTENT = c;
-    [renderTeachers, renderPrices, renderReviews, renderFaq, renderContacts, renderIntensives, renderIntensivePage, renderAbout, renderResults, renderCourses, renderGroups, renderTests, renderPriceMarks, renderTexts, renderSlots, renderPageFaq, renderVisibility].forEach(f => { try { f(c); } catch (e) { console.warn('content', f.name, e); } });
+    [renderTeachers, renderPrices, renderReviews, renderFaq, renderContacts, renderIntensives, renderIntensiveFormat, renderIntensiveLinks, renderIntensivePage, renderAbout, renderResults, renderCourses, renderGroups, renderTests, renderPriceMarks, renderTexts, renderSlots, renderPageFaq, renderVisibility].forEach(f => { try { f(c); } catch (e) { console.warn('content', f.name, e); } });
     document.dispatchEvent(new CustomEvent('gl-content', { detail: c }));
   }
   /* shown once the content and the fonts are in, so no text re-wraps in front of the reader (the timer in <head> still caps the wait) */
