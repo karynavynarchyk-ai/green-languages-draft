@@ -8,8 +8,7 @@
 <script>/* content first: Dayana's saved content is asked for right here, and the page stays hidden until js/gl-content.js has drawn it (at most 1.5 s), so blocks never change size in front of the reader */
 (function(){var H=document.documentElement;if(H.getAttribute('data-edit')==='1')return;H.classList.add('gl-wait');
 var U='https://moglvtqzajxmxzbvxpno.supabase.co/rest/v1/content?select=key,data&key=not.in.(trash,texthistory)&apikey=sb_publishable_XoYIswO1S1tv_Oweg28wGw_BstyOFzW';
-window.GL_EARLY={rows:fetch(U,{cache:'no-store',priority:'high'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),
-base:fetch('data/content.json',{cache:'no-cache',priority:'high'}).then(function(r){return r.json()}).catch(function(){return {}})};
+window.GL_EARLY={rows:fetch(U,{cache:'no-store',priority:'high'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};   /* data/content.json only if needed: js/gl-content.js */
 /* the safety timer starts once the page itself has arrived: on a slow line the HTML alone can take longer than any fixed wait */
 var go=function(){window.GL_PARSED=performance.now();setTimeout(function(){H.classList.remove('gl-wait')},1500)};
 if(document.readyState!=='loading')go();else document.addEventListener('readystatechange',function f(){if(document.readyState!=='loading'){document.removeEventListener('readystatechange',f);go()}})})();

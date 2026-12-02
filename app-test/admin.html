@@ -255,7 +255,7 @@ body.nav dialog{margin-bottom:auto}
 </script>
 
 <script src="js/gl-scoring.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha256-hZaWX+kY5lZgChtWjToWj1wNPSKmAIhrtvRKZVXbAec=" crossorigin="anonymous"></script>
 <script>
 /* Green Languages · приложение Даяны: вход по почте, правка содержимого сайта на РУС и УКР.
    Данные: таблица content (одна строка на раздел) + хранилище media для фото. Права проверяет сама база (RLS): писать могут только адреса из admins. */
@@ -268,25 +268,44 @@ let BASE={},DB={},C={},dirty=null,user=null;
 
 /* ---------------- sections: what each one holds and how its form looks ---------------- */
 const pair=(k,label,area)=>({k,label,type:area?'pairarea':'pair'});
+/* where a review / a story shows besides the main page (02.12). Saved before «place» existed = the pages they were on then (same lists in
+   js/gl-content.js). The three stories written only on the exam pages are added to «Результаты» here and reach the base with the next
+   «Сохранить» of that section — until then the site keeps showing them as written. */
+const REV_DEF={course:['r52','r23','r08','r20','r10','r18'],club:['r19','r02'],exam:['r05','r46']};
+const REV_PLACES=[['course','Страница курса'],['club','Разговорный клуб'],['exam','Подготовка к экзаменам']];
+const revPlaceDef=x=>Object.keys(REV_DEF).filter(p=>REV_DEF[p].includes(x.id));
+const RES_EXAM={s3:{score:'IELTS 7.0 (C1)',brief:{ru:'Готовилась к B2, а сдала на C1. Февраль 2024.',uk:'Готувалася до B2, а склала на C1. Лютий 2024.'}},
+  s2:{score:'TestDaF · TDN4',brief:{ru:'За 1,5 месяца, во всех частях TDN4, включая устную.',uk:'За 1,5 місяця, в усіх частинах TDN4, зокрема усна.'}}};
+const resPlaceDef=x=>['home'].concat(x.id in RES_EXAM?['exam']:[]);
+const seedStory=(id,lang,ru,uk,score,bru,buk)=>({id,name:{ru,uk},img:'',lang,title:{ru:'',uk:''},who:{ru:'',uk:''},before:{ru:'',uk:''},after:{ru:'',uk:''},note:{ru:'',uk:''},video:'',hidden:false,place:['exam'],score,brief:{ru:bru,uk:buk}});
+const EXAM_SEED=[seedStory('x-sonya','en','Соня','Соня','IELTS 7.0 (C1)','Пришла с B2, курс C1 и подготовка к IELTS. Январь 2024.','Прийшла з B2, курс C1 і підготовка до IELTS. Січень 2024.'),
+  seedStory('x-eva','en','Ева','Єва','IELTS 7.5 (C1)','Тесты при подготовке оказались сложнее экзамена.','Тести під час підготовки виявилися складнішими за іспит.'),
+  seedStory('x-andriana','de','Андриана','Андріана','B2','С нуля после переезда до B2: ни одной ошибки в аудировании. Август 2024.','З нуля після переїзду до B2: жодної помилки в аудіюванні. Серпень 2024.')];
+/* «Результаты» before «place»: every story gets the pages it had, Катя/Алиса their exam lines, the three exam-only stories join the list */
+function placeResults(L){if(!Array.isArray(L)||L.some(x=>Array.isArray(x.place)))return;
+  L.forEach(x=>{x.place=resPlaceDef(x);const d=RES_EXAM[x.id];if(d){if(!x.score)x.score=d.score;if(!x.brief||!(x.brief.ru||x.brief.uk))x.brief=clone(d.brief)}});
+  EXAM_SEED.forEach(t=>{if(!L.some(x=>x.id===t.id))L.push(clone(t))})}
 const SECTIONS={
   teachers:{title:'Преподаватели',one:'преподавателя',list:true,img:'img',name:t=>(t.name||{}).ru,sub:t=>((t.lang||{}).ru||'')+(t.lv?' · '+t.lv:''),
     fields:[pair('name','Имя'),{k:'langs',label:'Языки',type:'langs'},pair('lang','Подпись языка (на карточке)'),{k:'lv',label:'Уровни (например A1–C1)',type:'text'},
       pair('exp','Опыт'),pair('spec','Специализация'),pair('short','Коротко (оборот карточки)',true),pair('note','Записка: полный текст о преподавателе (абзацы — пустой строкой)',true),pair('bio','Описание (страница профиля)',true),
       {k:'img',label:'Фото',type:'image'},{k:'video',label:'Видео (ссылка или загрузка)',type:'video'},{k:'certs',label:'Сертификаты',type:'images'}],
     blank:()=>({id:'t'+Date.now(),name:{ru:'',uk:''},langs:['en'],lang:{ru:'Английский',uk:'Англійська'},lv:'',exp:{ru:'',uk:''},spec:{ru:'',uk:''},short:{ru:'',uk:''},note:{ru:'',uk:''},bio:{ru:'',uk:''},img:'',video:'',certs:[],hidden:false})},
-  reviews:{title:'Отзывы',one:'отзыв',list:true,img:'shot',name:r=>r.q||r.alt||'Скриншот отзыва',sub:r=>(r.star?'★ на главной · ':'')+({en:'английский',de:'немецкий'}[r.lang]||'без языка'),
+  reviews:{title:'Отзывы',one:'отзыв',list:true,img:'shot',name:r=>r.q||r.alt||'Скриншот отзыва',sub:r=>(r.star?'★ на главной · ':'')+({en:'английский',de:'немецкий'}[r.lang]||'без языка')+(Array.isArray(r.place)?r.place:revPlaceDef(r)).map(p=>' · '+(REV_PLACES.find(o=>o[0]===p)||['',''])[1].toLowerCase()).join(''),
     fields:[{k:'shot',label:'Скриншот переписки',type:'image'},{k:'q',label:'Цитата (для карточки на главной)',type:'area'},pair('by','Подпись (кто и курс)'),
-      {k:'lang',label:'Язык',type:'select',opts:[['','—'],['en','Английский'],['de','Немецкий']]},{k:'star',label:'Показывать на главной ★',type:'check'},{k:'alt',label:'Описание картинки (для поиска)',type:'text'}],
+      {k:'lang',label:'Язык',type:'select',opts:[['','—'],['en','Английский'],['de','Немецкий']]},{k:'star',label:'Показывать на главной ★',type:'check'},{k:'place',label:'Показывать также на страницах (на странице своего языка)',type:'multi',opts:REV_PLACES,def:revPlaceDef},{k:'alt',label:'Описание картинки (для поиска)',type:'text'}],
     blank:()=>({id:'r'+Date.now(),shot:'',alt:'Отзыв',lang:'',star:false,q:'',by:{ru:'',uk:''},hidden:false})},
   faq:{title:'Вопросы',one:'вопрос',list:true,name:f=>(f.q||{}).ru,sub:f=>(f.a||{}).ru,fields:[pair('q','Вопрос'),pair('a','Ответ',true)],blank:()=>({q:{ru:'',uk:''},a:{ru:'',uk:''},hidden:false})},
   intensives:{title:'Интенсивы',one:'интенсив',list:true,img:'img',name:i=>(i.title||{}).ru,sub:i=>({active:'идёт набор',record:'продаём запись',finished:'завершён — скрыт с сайта'}[i.status]||'')+' · '+(i.price||'')+' €',
     fields:[pair('title','Название'),pair('desc','Описание',true),{k:'lang',label:'Язык',type:'select',opts:[['de','Немецкий'],['en','Английский']]},{k:'price',label:'Цена, €',type:'number'},
       {k:'status',label:'Статус',type:'select',opts:[['active','Идёт набор'],['record','Продаём запись'],['finished','Завершён (исчезает с сайта)']]},pair('when','Даты (например «Старт 15 января · 5 вечеров по 90 минут»)'),{k:'pay',label:'Онлайн-оплата картой',type:'select',opts:[['off','Выключена — запись через Telegram'],['on','Включена (заработает, когда подключат платёжный сервис)']]},{k:'url',label:'Отдельная страница интенсива (адрес; пусто — общая страница сайта)',type:'text'},{k:'img',label:'Картинка',type:'image'}],
     blank:()=>({id:'i'+Date.now(),title:{ru:'',uk:''},desc:{ru:'',uk:''},when:{ru:'',uk:''},lang:'de',price:'',status:'active',pay:'off',url:'',img:'',hidden:false})},
-  results:{title:'Результаты',one:'историю',list:true,img:'img',name:r=>(r.name||{}).ru,sub:r=>(r.title||{}).ru,
+  results:{title:'Результаты',one:'историю',list:true,img:'img',name:r=>(r.name||{}).ru,sub:r=>((r.title||{}).ru||r.score||'')+(Array.isArray(r.place)?r.place:resPlaceDef(r)).map(p=>' · '+({home:'главная',exam:'экзамены'})[p]).join(''),
     fields:[pair('name','Имя'),{k:'img',label:'Фото',type:'image'},{k:'lang',label:'Язык',type:'select',opts:[['en','Английский'],['de','Немецкий']]},
-      pair('title','Заголовок (например «С нуля до A2 за полгода»)'),pair('who','Подпись (имя · язык)'),pair('before','Было',true),pair('after','Стало',true),pair('note','Записка: вся история (абзацы — пустой строкой)',true),{k:'video',label:'Видео-история (ссылка или загрузка)',type:'video'}],
-    blank:()=>({id:'s'+Date.now(),name:{ru:'',uk:''},img:'',lang:'en',title:{ru:'',uk:''},who:{ru:'',uk:''},before:{ru:'',uk:''},after:{ru:'',uk:''},note:{ru:'',uk:''},video:'',hidden:false})},
+      pair('title','Заголовок (например «С нуля до A2 за полгода»)'),pair('who','Подпись (имя · язык)'),pair('before','Было',true),pair('after','Стало',true),pair('note','Записка: вся история (абзацы — пустой строкой)',true),{k:'video',label:'Видео-история (ссылка или загрузка)',type:'video'},
+      {k:'place',label:'Где показывать (страница экзаменов — своего языка)',type:'multi',opts:[['home','Главная — лента историй'],['exam','Страница экзаменов']],def:resPlaceDef},
+      {k:'score',label:'Для страницы экзаменов: результат (например IELTS 7.0 (C1))',type:'text'},pair('brief','Для страницы экзаменов: коротко',true)],
+    blank:()=>({id:'s'+Date.now(),name:{ru:'',uk:''},img:'',lang:'en',title:{ru:'',uk:''},who:{ru:'',uk:''},before:{ru:'',uk:''},after:{ru:'',uk:''},note:{ru:'',uk:''},video:'',hidden:false,place:['home'],score:'',brief:{ru:'',uk:''}})},
   groups:{title:'Набор групп',one:'группу',list:true,name:g=>({en:'Английский',de:'Немецкий'}[g.lang]||'')+' · '+(g.level||''),sub:g=>(g.times||[]).map(t=>({morning:'утро',day:'день',evening:'вечер'}[t])).join(', '),
     fields:[{k:'lang',label:'Язык',type:'select',opts:[['en','Английский'],['de','Немецкий']]},{k:'level',label:'Уровень (например A2)',type:'text'},{k:'times',label:'Время',type:'times'},pair('note','Примечание (необязательно)')],
     blank:()=>({id:'g'+Date.now(),lang:'en',level:'',times:['evening'],note:{ru:'',uk:''},hidden:false})},
@@ -335,8 +354,9 @@ async function loadAll(){
 }
 /* what a section shows = the base row laid over the site's own copy (data/content.json); used by loadAll and refresh */
 function mergeKey(k){const b=BASE[k],d=DB[k];
-  if(Array.isArray(b)&&Array.isArray(d)){const byId={};b.forEach(x=>{if(x&&x.id)byId[x.id]=x});C[k]=clone(d.map(x=>x&&x.id&&byId[x.id]?Object.assign({},byId[x.id],x):x));return}
-  C[k]=clone(d!==undefined?(b&&typeof b==='object'&&!Array.isArray(b)&&d&&typeof d==='object'&&!Array.isArray(d)?Object.assign({},b,d):d):(b!==undefined?b:(SECTIONS[k].list||SECTIONS[k].arr?[]:{})))}
+  if(Array.isArray(b)&&Array.isArray(d)){const byId={};b.forEach(x=>{if(x&&x.id)byId[x.id]=x});C[k]=clone(d.map(x=>x&&x.id&&byId[x.id]?Object.assign({},byId[x.id],x):x))}
+  else C[k]=clone(d!==undefined?(b&&typeof b==='object'&&!Array.isArray(b)&&d&&typeof d==='object'&&!Array.isArray(d)?Object.assign({},b,d):d):(b!==undefined?b:(SECTIONS[k].list||SECTIONS[k].arr?[]:{})));
+  if(k==='results')placeResults(C[k])}
 const mediaPaths=o=>{const out=new Set();JSON.stringify(o===undefined?null:o).replace(/https?:\/\/[^"]*?\/storage\/v1\/object\/public\/media\/([^"?#]+)/g,(m,q)=>{try{out.add(decodeURIComponent(q))}catch(e){out.add(q)}return m});return out};
 async function dropUnused(before){
   const used=new Set([...mediaPaths(C),...mediaPaths(DB),...mediaPaths(BASE)]),gone=[...mediaPaths(before)].filter(q=>!used.has(q));
@@ -853,6 +873,7 @@ function field(f,v){
   if(f.type==='select')return '<label class="f" data-k="'+f.k+'" data-t="select"><span>'+f.label+'</span><select>'+f.opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===(v||'')?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';
   if(f.type==='check')return '<div class="f chk" data-k="'+f.k+'" data-t="check"><label><input type="checkbox"'+(v?' checked':'')+'>'+f.label+'</label></div>';
   if(f.type==='langs')return '<div class="f" data-k="'+f.k+'" data-t="langs"><span>'+f.label+'</span><div class="chk">'+[['en','Английский'],['de','Немецкий']].map(([c,t])=>'<label><input type="checkbox" value="'+c+'"'+((v||[]).includes(c)?' checked':'')+'>'+t+'</label>').join('')+'</div></div>';
+  if(f.type==='multi')return '<div class="f" data-k="'+f.k+'" data-t="langs"><span>'+f.label+'</span><div class="chk">'+f.opts.map(([c,t])=>'<label><input type="checkbox" value="'+c+'"'+((v||[]).includes(c)?' checked':'')+'>'+t+'</label>').join('')+'</div></div>';
   if(f.type==='times')return '<div class="f" data-k="'+f.k+'" data-t="langs"><span>'+f.label+'</span><div class="chk">'+[['morning','Утро'],['day','День'],['evening','Вечер']].map(([c,t])=>'<label><input type="checkbox" value="'+c+'"'+((v||[]).includes(c)?' checked':'')+'>'+t+'</label>').join('')+'</div></div>';
   if(f.type==='image')return '<div class="f" data-k="'+f.k+'" data-t="image" data-v="'+esc(v||'')+'" data-o="'+esc(v||'')+'"><span>'+f.label+'</span><div class="picw"></div></div>';
   if(f.type==='images')return '<div class="f" data-k="'+f.k+'" data-t="images" data-v="'+esc(JSON.stringify(v||[]))+'"><span>'+f.label+'</span><div class="imgs">'+(v||[]).map((u,i)=>'<figure><img src="'+esc(src(u))+'" alt=""><button type="button" data-rm="'+i+'" aria-label="Убрать">×</button></figure>').join('')+'</div><div class="upl"><label class="btn ghost sm">'+ico('upload')+'Добавить файлы<input type="file" accept="image/*" multiple hidden></label></div></div>';
@@ -862,7 +883,7 @@ function editItem(k,i){
   const s=SECTIONS[k],x=i<0?s.blank():clone(C[k][i]);
   const media=f=>/^(image|images|video)$/.test(f.type),long=f=>f.type==='pairarea'||f.type==='area',wide=innerWidth>=700;
   const groups=s.fields.length>6?[['Основное',s.fields.filter(f=>!media(f)&&!long(f)),true],['Фото и видео',s.fields.filter(media),wide],['Тексты на сайте',s.fields.filter(long),wide]].filter(g=>g[1].length):null;
-  const body=groups?groups.map(([t,fs,op])=>'<details class="grp-f"'+(op?' open':'')+'><summary>'+t+'</summary>'+fs.map(f=>field(f,x[f.k])).join('')+'</details>').join(''):s.fields.map(f=>field(f,x[f.k])).join('');
+  const body=groups?groups.map(([t,fs,op])=>'<details class="grp-f"'+(op?' open':'')+'><summary>'+t+'</summary>'+fs.map(f=>field(f,f.def&&!Array.isArray(x[f.k])?f.def(x):x[f.k])).join('')+'</details>').join(''):s.fields.map(f=>field(f,f.def&&!Array.isArray(x[f.k])?f.def(x):x[f.k])).join('');
   dlg.innerHTML='<h3>'+(i<0?'Новый '+s.one:'Изменить '+s.one)+'</h3><form id="ef">'+body+'<p class="msg" id="em"></p><div class="foot"><button class="btn ghost" type="button" value="cancel">Отмена</button><button class="btn" type="submit">Готово</button></div></form>';
   const ef=dlg.querySelector('#ef'),em=dlg.querySelector('#em');
   dlg.querySelector('[value=cancel]').addEventListener('click',()=>dlg.close());
@@ -1212,7 +1233,7 @@ window.GL_refresh=()=>refresh();
 window.GL_state=()=>({screen:SCREEN?SCREEN.join(':'):'',dirty:dirty||'',signedIn:!!user,last:LAST_OK,busy:!!RF});
 
 /* ---------------- version, updates, offline shell ---------------- */
-const APP_VERSION='2026.12.03-10';
+const APP_VERSION='2026.12.03-11';
 async function newVersion(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VERSION='([^']+)'/);return m&&m[1]!==APP_VERSION?m[1]:null}catch(e){return null}}
 let offered=null;
 function offerUpdate(v){if(offered===v||document.querySelector('.upd'))return;offered=v;note('update','Доступна новая версия '+v,'Нажмите «Обновить сейчас» внизу экрана или в «Настройках».','upd-'+v);const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');

@@ -8,8 +8,7 @@
 <script>/* content first: Dayana's saved content is asked for right here, and the page stays hidden until js/gl-content.js has drawn it (at most 1.5 s), so blocks never change size in front of the reader */
 (function(){var H=document.documentElement;if(H.getAttribute('data-edit')==='1')return;H.classList.add('gl-wait');
 var U='https://moglvtqzajxmxzbvxpno.supabase.co/rest/v1/content?select=key,data&key=not.in.(trash,texthistory)&apikey=sb_publishable_XoYIswO1S1tv_Oweg28wGw_BstyOFzW';
-window.GL_EARLY={rows:fetch(U,{cache:'no-store',priority:'high'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),
-base:fetch('data/content.json',{cache:'no-cache',priority:'high'}).then(function(r){return r.json()}).catch(function(){return {}})};
+window.GL_EARLY={rows:fetch(U,{cache:'no-store',priority:'high'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};   /* data/content.json only if needed: js/gl-content.js */
 /* the safety timer starts once the page itself has arrived: on a slow line the HTML alone can take longer than any fixed wait */
 var go=function(){window.GL_PARSED=performance.now();setTimeout(function(){H.classList.remove('gl-wait')},1500)};
 if(document.readyState!=='loading')go();else document.addEventListener('readystatechange',function f(){if(document.readyState!=='loading'){document.removeEventListener('readystatechange',f);go()}})})();
@@ -1260,7 +1259,7 @@ html[data-theme][data-btn] .zoom-text.lzt .lb-go:not(.btn-ghost):not(.btn-sm):ac
 <style>
 /* ---- course pages (stage 2) ---- */
 .pg{position:relative;z-index:3;padding:56px 0}
-.pg h2{font-family:var(--serif);font-weight:400;font-size:32px;line-height:calc(1em + 4px);letter-spacing:-.01em;margin:var(--s5) 0 0;color:var(--ink);text-wrap:balance;max-width:760px}
+.pg h2,.pg h1.h2{font-family:var(--serif);font-weight:400;font-size:32px;line-height:calc(1em + 4px);letter-spacing:-.01em;margin:var(--s5) 0 0;color:var(--ink);text-wrap:balance;max-width:760px}
 .pg .lead{margin-top:var(--s4);max-width:640px;font-size:17px;line-height:26px;color:var(--ink-2)}
 .pg-hero{padding:24px 0 40px}
 .pg-hero .wrap{display:grid;gap:40px;align-items:center}
@@ -1298,13 +1297,13 @@ html[data-theme][data-btn] .zoom-text.lzt .lb-go:not(.btn-ghost):not(.btn-sm):ac
 .pg-book .aform{margin-top:var(--s6)}
 .af-send{display:flex}
 .pg-hero .eyebrow,.pg .eyebrow{margin:0}
-@media (min-width:768px){.pg{padding:80px 0}.pg h2{font-size:44px}.pg-hero h1{font-size:56px}.grid.g3{grid-template-columns:repeat(3,1fr)}.grid.g2{grid-template-columns:repeat(2,1fr)}.quotes{grid-template-columns:repeat(3,1fr)}.lv-list{grid-template-columns:1fr 1fr}}
+@media (min-width:768px){.pg{padding:80px 0}.pg h2,.pg h1.h2{font-size:44px}.pg-hero h1{font-size:56px}.grid.g3{grid-template-columns:repeat(3,1fr)}.grid.g2{grid-template-columns:repeat(2,1fr)}.quotes{grid-template-columns:repeat(3,1fr)}.lv-list{grid-template-columns:1fr 1fr}}
 @media (min-width:1024px){.pg-hero{padding:40px 0 64px}.pg-hero .wrap{grid-template-columns:1.2fr .8fr;gap:64px}.pg-hero h1{font-size:64px}.pg-ph{width:380px}.grid.g4{grid-template-columns:repeat(4,1fr)}.grid.g5{grid-template-columns:repeat(5,1fr)}}
 /* ---- stage 1 (29.11): pages share the centre line. Section headings sit in the middle; grids centre however many cards they hold;
    single blocks (a teacher, the questions, the form) stand in the middle; long text stays left-aligned inside its centred column. Phones keep the plain left column. ---- */
 @media (min-width:768px){
   .pg:not(.pg-hero):not(.pg-prof)>.wrap>.eyebrow{display:flex;width:max-content;margin-inline:auto}
-  .pg:not(.pg-hero):not(.pg-prof)>.wrap>h2,.pg:not(.pg-hero):not(.pg-prof)>.wrap>.lead{margin-inline:auto;text-align:center}
+  .pg:not(.pg-hero):not(.pg-prof)>.wrap>h2,.pg:not(.pg-hero):not(.pg-prof)>.wrap>h1.h2,.pg:not(.pg-hero):not(.pg-prof)>.wrap>.lead{margin-inline:auto;text-align:center}
   .grid,.quotes{display:flex!important;flex-wrap:wrap;justify-content:center}
   .grid>*,.quotes>*{flex:0 1 var(--gw,calc((100% - 48px) / 3));min-width:0}
   .grid.g2{--gw:calc((100% - 24px) / 2)}.grid.g4{--gw:calc((100% - 72px) / 4)}.grid.g5{--gw:calc((100% - 96px) / 5)}
