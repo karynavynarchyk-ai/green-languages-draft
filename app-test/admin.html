@@ -284,7 +284,8 @@ const EXAM_SEED=[seedStory('x-sonya','en','Соня','Соня','IELTS 7.0 (C1)'
 /* «Результаты» before «place»: every story gets the pages it had, Катя/Алиса their exam lines, the three exam-only stories join the list */
 function placeResults(L){if(!Array.isArray(L)||L.some(x=>Array.isArray(x.place)))return;
   L.forEach(x=>{x.place=resPlaceDef(x);const d=RES_EXAM[x.id];if(d){if(!x.score)x.score=d.score;if(!x.brief||!(x.brief.ru||x.brief.uk))x.brief=clone(d.brief)}});
-  EXAM_SEED.forEach(t=>{if(!L.some(x=>x.id===t.id))L.push(clone(t))})}
+  /* never twice: not when the same id is there, nor a story with the same name and language Dayana added herself */
+  EXAM_SEED.forEach(t=>{if(!L.some(x=>x.id===t.id||(((x.name||{}).ru||'').trim().toLowerCase()===t.name.ru.toLowerCase()&&x.lang===t.lang)))L.push(clone(t))})}
 const SECTIONS={
   teachers:{title:'Преподаватели',one:'преподавателя',list:true,img:'img',name:t=>(t.name||{}).ru,sub:t=>((t.lang||{}).ru||'')+(t.lv?' · '+t.lv:''),
     fields:[pair('name','Имя'),{k:'langs',label:'Языки',type:'langs'},pair('lang','Подпись языка (на карточке)'),{k:'lv',label:'Уровни (например A1–C1)',type:'text'},

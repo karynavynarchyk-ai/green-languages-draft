@@ -369,13 +369,13 @@
   const revAt = (r, p) => Array.isArray(r.place) ? r.place.includes(p) : (REV_DEF[p] || []).includes(r.id);
   const resAt = (r, p) => Array.isArray(r.place) ? r.place.includes(p) : (p === 'home' || (p === 'exam' && r.id in RES_EXAM));
 
-  /* inner pages (course, club, exams): the quotes of «Отзывы» meant for that kind of page, in the page's language; a club or exam page
-     with none in its language shows those of the other language (as before); none at all — the block goes away */
+  /* inner pages (course, club, exams): the quotes of «Отзывы» meant for that kind of page, in the page's language only;
+     none in that language — the block goes away (Karyna 02.12: never the other language) */
   function renderPageReviews(c) {
     if (!Array.isArray(c.reviews)) return;
     $$('.quotes[data-rev-place]').forEach(box => {
       const p = box.dataset.revPlace, lg = box.dataset.revLang, all = visible(c.reviews).filter(r => r.q && revAt(r, p));
-      let list = all.filter(r => !r.lang || r.lang === lg); if (!list.length && p !== 'course') list = all;
+      const list = all.filter(r => !r.lang || r.lang === lg);   /* never the other language: no review of this language — no block (Karyna 02.12); without a language: shown on both, decision pending */
       toggle(box.closest('section'), !list.length); if (!list.length) return;
       box.innerHTML = list.map((r, i) => '<div class="rq" data-rev-id="' + esc(r.id) + '"><img class="tape" src="img/kit/tape-' + (1 + i % 2) + '.png" alt="" aria-hidden="true"><span class="rq-mark" aria-hidden="true">“</span><span class="rq-q">'
         + esc(r.q) + '</span><span class="rq-by"><i>' + L(r.by) + '</i></span></div>').join('');
