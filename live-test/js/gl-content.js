@@ -43,12 +43,18 @@
   const safeUrl = u => { u = String(u == null ? '' : u).trim(); return /^(https?:|mailto:|tel:)/i.test(u) || (u && !/^[a-z][\w+.-]*:/i.test(u) && !/^\/\//.test(u)) ? u : '#'; };
 
   /* the requests were started in <head> (window.GL_EARLY); pages without that snippet ask here */
+  /* data/content.json (≈90 KB) is the site's own copy of the content: needed only when the base does not answer, or when this page draws a
+     section the base has no row for yet (today: the test questions on test-en/test-de). Every row the app saved already holds the whole
+     section, so a normal visit no longer downloads it (02.12). */
+  const NEED = { teachers: 1, reviews: 1, faq: 1, prices: 1, contacts: 1, intensives: 1, about: 1, results: 1, courses: 1, groups: 1, tests: () => !!$('#qz-data') };
+  const baseJson = () => fetch('data/content.json', { cache: 'no-cache', priority: 'high' }).then(r => r.json()).catch(() => ({}));
   async function load() {
     const E = window.GL_EARLY || {
-      base: fetch('data/content.json', { cache: 'no-cache', priority: 'high' }).then(r => r.json()).catch(() => ({})),
       rows: fetch(SB_URL + '/rest/v1/content?select=key,data&key=not.in.(trash,texthistory)&apikey=' + SB_KEY, { cache: 'no-store', priority: 'high' }).then(r => r.ok ? r.json() : null).catch(() => null) };
-    let base = (await E.base) || {};
     const rows = await E.rows;
+    const have = new Set((rows || []).map(r => r && r.key));
+    const want = !rows || Object.keys(NEED).some(k => !have.has(k) && (NEED[k] === 1 || NEED[k]()));
+    let base = want ? ((await (E.base || baseJson())) || {}) : {};
     try {
       if (rows) rows.forEach(row => { if (!row || !row.key || row.data == null) return; const b = base[row.key], d = row.data;
         if (Array.isArray(b) && Array.isArray(d)) { const byId = {}; b.forEach(x => { if (x && x.id) byId[x.id] = x; }); base[row.key] = d.map(x => (x && x.id && byId[x.id]) ? Object.assign({}, byId[x.id], x) : x); return; }
@@ -172,6 +178,21 @@
   function renderIntensiveLinks(c) {
     $$('[data-int-menu]').forEach(a => { a.hidden = !liveInt(c, a.getAttribute('data-int-menu')).length; });
     $$('[data-int-foot]').forEach(a => { a.hidden = !liveInt(c).length; });
+    /* language pages: the «Интенсивы» button and the «…и интенсивы» heading of that language, the plain heading when it has none */
+    $$('[data-int-has]').forEach(n => { n.hidden = !liveInt(c, n.getAttribute('data-int-has')).length; });
+    $$('[data-int-none]').forEach(n => { n.hidden = !!liveInt(c, n.getAttribute('data-int-none')).length; });
+  }
+
+  /* «Цены» (tseny.html): one card per published intensive, shown under its language tab; title, price, dates, link from the app */
+  function renderIntensiveCards(c) {
+    const box = $('[data-int-cards]'); if (!box) return;
+    const T = (i, k) => (i.title || {})[k] || (i.title || {}).ru || '';
+    box.innerHTML = liveInt(c).map(i => { const lg = intLang(i.lang), p = intPrice(i), sum = p ? ' — ' + eur(p) : '';
+      return '<div class="card icard" style="margin-top:24px" data-p="' + esc(i.lang || '') + '" data-int-card-id="' + esc(i.id || '') + '"><div><span class="badge">'
+        + L({ ru: 'Интенсив · ' + lg.ru.toLowerCase(), uk: 'Інтенсив · ' + lg.uk.toLowerCase() }) + '</span><h3 style="margin-top:12px">'
+        + L({ ru: '«' + T(i, 'ru') + '»' + sum, uk: '«' + T(i, 'uk') + '»' + sum }) + '</h3>'
+        + (hasText(i.desc) ? '<p>' + L(i.desc) + '</p>' : '') + (hasText(i.when) ? '<p class="int-when">' + L(i.when) + '</p>' : '')
+        + '</div><div><a class="btn btn-lg btn-ghost" href="' + esc(intUrl(i)) + '">' + L({ ru: 'Подробнее', uk: 'Докладніше' }) + '</a></div></div>'; }).join('');
   }
 
   /* «Форматы и цены» on the main page: the «Интенсивы» item belongs to each language that has a published intensive (name and price of its
@@ -191,7 +212,8 @@
   /* ---------- intensives list (intensivy.html): every published intensive of both languages ---------- */
   function renderIntensives(c) {
     const box = $('[data-intensives]'); if (!box) return;
-    const I = liveInt(c); if (!I.length) { box.innerHTML = '<p class="lead">' + L({ ru: 'Новые интенсивы появятся здесь.', uk: 'Нові інтенсиви з’являться тут.' }) + '</p>'; return; }
+    const q = new URLSearchParams(location.search).get('lang'), want = INT_LANGS.includes(q) ? q : '';   /* intensivy.html?lang=en from a language page or the menu */
+    const I = liveInt(c, want); if (!I.length) { box.innerHTML = '<p class="lead">' + L({ ru: 'Новые интенсивы появятся здесь.', uk: 'Нові інтенсиви з’являться тут.' }) + '</p>'; return; }
     box.innerHTML = I.map(i => { const lg = intLang(i.lang), b = intBadge(i), p = intPrice(i);
       return '<div class="card icard" style="margin-top:24px" data-int-card-id="' + esc(i.id || '') + '">' + (i.img ? '<img src="' + esc(img(i.img)) + '" alt="" loading="lazy">' : '')
         + '<div><span class="badge">' + L({ ru: lg.ru + ' · ' + b.ru, uk: lg.uk + ' · ' + b.uk }) + '</span><h3 style="margin-top:12px">' + L(i.title) + '</h3><p>' + L(i.desc) + '</p>'
@@ -340,9 +362,45 @@
   }
 
   /* ---------- results of students (main page: cards and «Было / Стало») ---------- */
+  /* where a review or a story shows besides the main page (02.12). Items saved before «place» existed keep the pages they were on then. */
+  const REV_DEF = { course: ['r52', 'r23', 'r08', 'r20', 'r10', 'r18'], club: ['r19', 'r02'], exam: ['r05', 'r46'] };
+  const RES_EXAM = { s3: { score: 'IELTS 7.0 (C1)', brief: { ru: 'Готовилась к B2, а сдала на C1. Февраль 2024.', uk: 'Готувалася до B2, а склала на C1. Лютий 2024.' } },
+                     s2: { score: 'TestDaF · TDN4', brief: { ru: 'За 1,5 месяца, во всех частях TDN4, включая устную.', uk: 'За 1,5 місяця, в усіх частинах TDN4, зокрема усна.' } } };
+  const revAt = (r, p) => Array.isArray(r.place) ? r.place.includes(p) : (REV_DEF[p] || []).includes(r.id);
+  const resAt = (r, p) => Array.isArray(r.place) ? r.place.includes(p) : (p === 'home' || (p === 'exam' && r.id in RES_EXAM));
+
+  /* inner pages (course, club, exams): the quotes of «Отзывы» meant for that kind of page, in the page's language only;
+     none in that language — the block goes away (Karyna 02.12: never the other language) */
+  function renderPageReviews(c) {
+    if (!Array.isArray(c.reviews)) return;
+    $$('.quotes[data-rev-place]').forEach(box => {
+      const p = box.dataset.revPlace, lg = box.dataset.revLang, all = visible(c.reviews).filter(r => r.q && revAt(r, p));
+      const list = all.filter(r => !r.lang || r.lang === lg);   /* never the other language: no review of this language — no block (Karyna 02.12); without a language: shown on both, decision pending */
+      toggle(box.closest('section'), !list.length); if (!list.length) return;
+      box.innerHTML = list.map((r, i) => '<div class="rq" data-rev-id="' + esc(r.id) + '"><img class="tape" src="img/kit/tape-' + (1 + i % 2) + '.png" alt="" aria-hidden="true"><span class="rq-mark" aria-hidden="true">“</span><span class="rq-q">'
+        + esc(r.q) + '</span><span class="rq-by"><i>' + L(r.by) + '</i></span></div>').join('');
+    });
+  }
+
+  /* exam pages: «Истории учеников» from «Результаты» — place «exam», the page's language. Until the app saved the section with «place»,
+     the three stories that were only written on these pages (data-res-seed) stay next to the app's ones. */
+  function renderExamStories(c) {
+    if (!Array.isArray(c.results)) return;
+    const managed = c.results.some(r => Array.isArray(r.place));
+    $$('[data-res-place]').forEach(box => {
+      if (!box.GL_seeds) box.GL_seeds = $$('[data-res-seed]', box).map(n => n.outerHTML);
+      const p = box.dataset.resPlace, lg = box.dataset.resLang, list = visible(c.results).filter(r => resAt(r, p) && r.lang === lg);
+      const html = list.map(r => { const d = RES_EXAM[r.id] || {}, sc = r.score || d.score || '', br = hasText(r.brief) ? r.brief : (d.brief || r.title || {});
+        return '<div class="card" data-res-id="' + esc(r.id) + '"><span class="num">' + esc(sc) + '</span><h3>' + L(r.name) + '</h3><p>' + L(br) + '</p></div>'; }).join('')
+        + (managed ? '' : box.GL_seeds.join(''));
+      toggle(box.closest('section'), !html); if (html) box.innerHTML = html;
+    });
+  }
+
   function renderResults(c) {
-    if (emptySection('results', c.results)) return;
-    const R = visible(c.results), line = $('#rline'), box = $('.stories'); if (!R.length || !line || !box) return;
+    const home = Array.isArray(c.results) ? c.results.filter(r => resAt(r, 'home')) : c.results;
+    if (emptySection('results', home)) return;
+    const R = visible(home), line = $('#rline'), box = $('.stories'); if (!R.length || !line || !box) return;
     $$('.rcard', line).forEach(n => line.removeChild(n));
     line.insertAdjacentHTML('beforeend', R.map((r, i) => '<div class="rcard r' + i + '" role="button" tabindex="0" data-id="' + esc(r.id) + '"><span class="swing"><span class="pc"><img class="pc-ph"' + (r.img ? ' src="' + esc(img(r.img)) + '"' : '') + ' alt="' + esc((r.name || {}).ru) + ', ученица Green Languages" loading="lazy"><img class="pc-fr" src="img/kit/frame.webp" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">' + L(r.name) + '</span></span></span></div>').join(''));
     box.innerHTML = R.map((r, i) => '<div class="story s' + i + '"><h3>' + L(r.title) + '</h3><span class="who">' + L(r.who) + '</span><p><b>' + L({ ru: 'Было:', uk: 'Було:' }) + '</b> ' + L(r.before) + '</p><p><b>' + L({ ru: 'Стало:', uk: 'Стало:' }) + '</b> ' + L(r.after) + '</p>'
@@ -396,7 +454,7 @@
     if (window.GL_PREVIEW) c = Object.assign({}, c, { texts: window.GL_PREVIEW });   /* the app's preview wins over what the database says */
     const s = JSON.stringify(c); if (s === drawn) return; drawn = s;
     window.GL_CONTENT = c;
-    [renderTeachers, renderPrices, renderReviews, renderFaq, renderContacts, renderIntensives, renderIntensiveFormat, renderIntensiveLinks, renderIntensivePage, renderAbout, renderResults, renderCourses, renderGroups, renderTests, renderPriceMarks, renderTexts, renderSlots, renderPageFaq, renderVisibility].forEach(f => { try { f(c); } catch (e) { console.warn('content', f.name, e); } });
+    [renderTeachers, renderPrices, renderReviews, renderFaq, renderContacts, renderIntensives, renderIntensiveFormat, renderIntensiveLinks, renderIntensiveCards, renderPageReviews, renderExamStories, renderIntensivePage, renderAbout, renderResults, renderCourses, renderGroups, renderTests, renderPriceMarks, renderTexts, renderSlots, renderPageFaq, renderVisibility].forEach(f => { try { f(c); } catch (e) { console.warn('content', f.name, e); } });
     document.dispatchEvent(new CustomEvent('gl-content', { detail: c }));
   }
   /* shown once the content and the fonts are in, so no text re-wraps in front of the reader (the timer in <head> still caps the wait) */

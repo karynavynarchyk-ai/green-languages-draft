@@ -109,6 +109,21 @@ dialog .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margi
 body.nav #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 body.nav .save{bottom:calc(61px + env(safe-area-inset-bottom));padding-bottom:12px}
 @media (max-width:599px){header.top .who{display:none}header.top .wrap{gap:4px}#hsite{margin-left:auto}#out{margin-left:4px}}
+/* pull-to-refresh: a raised round drop under the header that follows the finger, turns while loading (02.12) */
+.ptr{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));z-index:19;width:44px;height:44px;margin-left:-22px;pointer-events:none;opacity:0;transform:translateY(-52px);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.ptr.drag{transition:none}
+.ptr-c{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--bg);box-shadow:var(--raise);color:var(--od)}
+.ptr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.ptr.ready svg{color:var(--olive)}
+.ptr.load svg{animation:ptrspin .9s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
+.ptr-msg{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));z-index:19;width:max-content;max-width:min(calc(100vw - 32px),560px);margin:0;transform:translate(-50%,-8px);padding:8px 16px;border-radius:999px;background:var(--bg);box-shadow:var(--raise);font-size:14px;line-height:20px;color:var(--ink2);text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+.ptr-msg.on{opacity:1;transform:translate(-50%,0)}
+#hsync svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#hsync.load svg{animation:ptrspin .9s linear infinite}
+@media (prefers-reduced-motion:reduce){.ptr,.ptr-msg{transition:opacity .2s}.ptr.load svg,#hsync.load svg{animation-duration:2.4s}}
+/* the browser's own pull-to-refresh would reload the whole app: ours replaces it */
+html,body{overscroll-behavior-y:contain}
 .hdr-ic{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;border:0;background:none;color:var(--od);cursor:pointer;position:relative;text-decoration:none}
 .hdr-ic .dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
 .dash h1{font-size:30px}
@@ -225,11 +240,11 @@ body.nav dialog{margin-bottom:auto}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><img src="img/wordmark.svg" alt="Green Languages"><span class="who" id="who"></span><a class="hdr-ic" id="hsite" href="index.html" target="_blank" rel="noopener" aria-label="Открыть сайт" title="Открыть сайт" hidden></a><button class="hdr-ic" id="hbell" type="button" aria-label="Уведомления" title="Уведомления" hidden></button><button class="btn ghost sm" id="out" hidden>Выйти</button></div></header>
+<header class="top"><div class="wrap"><img src="img/wordmark.svg" alt="Green Languages"><span class="who" id="who"></span><a class="hdr-ic" id="hsite" href="index.html" target="_blank" rel="noopener" aria-label="Открыть сайт" title="Открыть сайт" hidden></a><button class="hdr-ic" id="hsync" type="button" hidden></button><button class="hdr-ic" id="hbell" type="button" aria-label="Уведомления" title="Уведомления" hidden></button><button class="btn ghost sm" id="out" hidden>Выйти</button></div></header>
 <nav class="tabs" id="tabs" aria-label="Разделы приложения" hidden></nav>
 <div class="wrap" id="app"><p class="msg">Загрузка…</p></div>
 <div class="save" id="savebar" hidden><span class="st" id="st"></span><button class="btn ghost" id="undo">Отменить</button><button class="btn" id="save">Сохранить</button></div>
-<dialog id="dlg"></dialog>
+<div class="ptr" id="ptr" aria-hidden="true"><span class="ptr-c"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg></span></div><p class="ptr-msg" id="ptrmsg" role="status" aria-live="polite"></p><dialog id="dlg"></dialog>
 <dialog id="dlg2"></dialog>
 <dialog id="dlgq" class="ask"></dialog>
 <script>
@@ -240,7 +255,7 @@ body.nav dialog{margin-bottom:auto}
 </script>
 
 <script src="js/gl-scoring.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha256-hZaWX+kY5lZgChtWjToWj1wNPSKmAIhrtvRKZVXbAec=" crossorigin="anonymous"></script>
 <script>
 /* Green Languages · приложение Даяны: вход по почте, правка содержимого сайта на РУС и УКР.
    Данные: таблица content (одна строка на раздел) + хранилище media для фото. Права проверяет сама база (RLS): писать могут только адреса из admins. */
@@ -253,25 +268,45 @@ let BASE={},DB={},C={},dirty=null,user=null;
 
 /* ---------------- sections: what each one holds and how its form looks ---------------- */
 const pair=(k,label,area)=>({k,label,type:area?'pairarea':'pair'});
+/* where a review / a story shows besides the main page (02.12). Saved before «place» existed = the pages they were on then (same lists in
+   js/gl-content.js). The three stories written only on the exam pages are added to «Результаты» here and reach the base with the next
+   «Сохранить» of that section — until then the site keeps showing them as written. */
+const REV_DEF={course:['r52','r23','r08','r20','r10','r18'],club:['r19','r02'],exam:['r05','r46']};
+const REV_PLACES=[['course','Страница курса'],['club','Разговорный клуб'],['exam','Подготовка к экзаменам']];
+const revPlaceDef=x=>Object.keys(REV_DEF).filter(p=>REV_DEF[p].includes(x.id));
+const RES_EXAM={s3:{score:'IELTS 7.0 (C1)',brief:{ru:'Готовилась к B2, а сдала на C1. Февраль 2024.',uk:'Готувалася до B2, а склала на C1. Лютий 2024.'}},
+  s2:{score:'TestDaF · TDN4',brief:{ru:'За 1,5 месяца, во всех частях TDN4, включая устную.',uk:'За 1,5 місяця, в усіх частинах TDN4, зокрема усна.'}}};
+const resPlaceDef=x=>['home'].concat(x.id in RES_EXAM?['exam']:[]);
+const seedStory=(id,lang,ru,uk,score,bru,buk)=>({id,name:{ru,uk},img:'',lang,title:{ru:'',uk:''},who:{ru:'',uk:''},before:{ru:'',uk:''},after:{ru:'',uk:''},note:{ru:'',uk:''},video:'',hidden:false,place:['exam'],score,brief:{ru:bru,uk:buk}});
+const EXAM_SEED=[seedStory('x-sonya','en','Соня','Соня','IELTS 7.0 (C1)','Пришла с B2, курс C1 и подготовка к IELTS. Январь 2024.','Прийшла з B2, курс C1 і підготовка до IELTS. Січень 2024.'),
+  seedStory('x-eva','en','Ева','Єва','IELTS 7.5 (C1)','Тесты при подготовке оказались сложнее экзамена.','Тести під час підготовки виявилися складнішими за іспит.'),
+  seedStory('x-andriana','de','Андриана','Андріана','B2','С нуля после переезда до B2: ни одной ошибки в аудировании. Август 2024.','З нуля після переїзду до B2: жодної помилки в аудіюванні. Серпень 2024.')];
+/* «Результаты» before «place»: every story gets the pages it had, Катя/Алиса their exam lines, the three exam-only stories join the list */
+function placeResults(L){if(!Array.isArray(L)||L.some(x=>Array.isArray(x.place)))return;
+  L.forEach(x=>{x.place=resPlaceDef(x);const d=RES_EXAM[x.id];if(d){if(!x.score)x.score=d.score;if(!x.brief||!(x.brief.ru||x.brief.uk))x.brief=clone(d.brief)}});
+  /* never twice: not when the same id is there, nor a story with the same name and language Dayana added herself */
+  EXAM_SEED.forEach(t=>{if(!L.some(x=>x.id===t.id||(((x.name||{}).ru||'').trim().toLowerCase()===t.name.ru.toLowerCase()&&x.lang===t.lang)))L.push(clone(t))})}
 const SECTIONS={
   teachers:{title:'Преподаватели',one:'преподавателя',list:true,img:'img',name:t=>(t.name||{}).ru,sub:t=>((t.lang||{}).ru||'')+(t.lv?' · '+t.lv:''),
     fields:[pair('name','Имя'),{k:'langs',label:'Языки',type:'langs'},pair('lang','Подпись языка (на карточке)'),{k:'lv',label:'Уровни (например A1–C1)',type:'text'},
       pair('exp','Опыт'),pair('spec','Специализация'),pair('short','Коротко (оборот карточки)',true),pair('note','Записка: полный текст о преподавателе (абзацы — пустой строкой)',true),pair('bio','Описание (страница профиля)',true),
       {k:'img',label:'Фото',type:'image'},{k:'video',label:'Видео (ссылка или загрузка)',type:'video'},{k:'certs',label:'Сертификаты',type:'images'}],
     blank:()=>({id:'t'+Date.now(),name:{ru:'',uk:''},langs:['en'],lang:{ru:'Английский',uk:'Англійська'},lv:'',exp:{ru:'',uk:''},spec:{ru:'',uk:''},short:{ru:'',uk:''},note:{ru:'',uk:''},bio:{ru:'',uk:''},img:'',video:'',certs:[],hidden:false})},
-  reviews:{title:'Отзывы',one:'отзыв',list:true,img:'shot',name:r=>r.q||r.alt||'Скриншот отзыва',sub:r=>(r.star?'★ на главной · ':'')+({en:'английский',de:'немецкий'}[r.lang]||'без языка'),
+  reviews:{title:'Отзывы',one:'отзыв',list:true,img:'shot',name:r=>r.q||r.alt||'Скриншот отзыва',sub:r=>(r.star?'★ на главной · ':'')+({en:'английский',de:'немецкий'}[r.lang]||'без языка')+(Array.isArray(r.place)?r.place:revPlaceDef(r)).map(p=>' · '+(REV_PLACES.find(o=>o[0]===p)||['',''])[1].toLowerCase()).join(''),
     fields:[{k:'shot',label:'Скриншот переписки',type:'image'},{k:'q',label:'Цитата (для карточки на главной)',type:'area'},pair('by','Подпись (кто и курс)'),
-      {k:'lang',label:'Язык',type:'select',opts:[['','—'],['en','Английский'],['de','Немецкий']]},{k:'star',label:'Показывать на главной ★',type:'check'},{k:'alt',label:'Описание картинки (для поиска)',type:'text'}],
+      {k:'lang',label:'Язык',type:'select',opts:[['','—'],['en','Английский'],['de','Немецкий']]},{k:'star',label:'Показывать на главной ★',type:'check'},{k:'place',label:'Показывать также на страницах (на странице своего языка)',type:'multi',opts:REV_PLACES,def:revPlaceDef},{k:'alt',label:'Описание картинки (для поиска)',type:'text'}],
     blank:()=>({id:'r'+Date.now(),shot:'',alt:'Отзыв',lang:'',star:false,q:'',by:{ru:'',uk:''},hidden:false})},
   faq:{title:'Вопросы',one:'вопрос',list:true,name:f=>(f.q||{}).ru,sub:f=>(f.a||{}).ru,fields:[pair('q','Вопрос'),pair('a','Ответ',true)],blank:()=>({q:{ru:'',uk:''},a:{ru:'',uk:''},hidden:false})},
   intensives:{title:'Интенсивы',one:'интенсив',list:true,img:'img',name:i=>(i.title||{}).ru,sub:i=>({active:'идёт набор',record:'продаём запись',finished:'завершён — скрыт с сайта'}[i.status]||'')+' · '+(i.price||'')+' €',
     fields:[pair('title','Название'),pair('desc','Описание',true),{k:'lang',label:'Язык',type:'select',opts:[['de','Немецкий'],['en','Английский']]},{k:'price',label:'Цена, €',type:'number'},
       {k:'status',label:'Статус',type:'select',opts:[['active','Идёт набор'],['record','Продаём запись'],['finished','Завершён (исчезает с сайта)']]},pair('when','Даты (например «Старт 15 января · 5 вечеров по 90 минут»)'),{k:'pay',label:'Онлайн-оплата картой',type:'select',opts:[['off','Выключена — запись через Telegram'],['on','Включена (заработает, когда подключат платёжный сервис)']]},{k:'url',label:'Отдельная страница интенсива (адрес; пусто — общая страница сайта)',type:'text'},{k:'img',label:'Картинка',type:'image'}],
     blank:()=>({id:'i'+Date.now(),title:{ru:'',uk:''},desc:{ru:'',uk:''},when:{ru:'',uk:''},lang:'de',price:'',status:'active',pay:'off',url:'',img:'',hidden:false})},
-  results:{title:'Результаты',one:'историю',list:true,img:'img',name:r=>(r.name||{}).ru,sub:r=>(r.title||{}).ru,
+  results:{title:'Результаты',one:'историю',list:true,img:'img',name:r=>(r.name||{}).ru,sub:r=>((r.title||{}).ru||r.score||'')+(Array.isArray(r.place)?r.place:resPlaceDef(r)).map(p=>' · '+({home:'главная',exam:'экзамены'})[p]).join(''),
     fields:[pair('name','Имя'),{k:'img',label:'Фото',type:'image'},{k:'lang',label:'Язык',type:'select',opts:[['en','Английский'],['de','Немецкий']]},
-      pair('title','Заголовок (например «С нуля до A2 за полгода»)'),pair('who','Подпись (имя · язык)'),pair('before','Было',true),pair('after','Стало',true),pair('note','Записка: вся история (абзацы — пустой строкой)',true),{k:'video',label:'Видео-история (ссылка или загрузка)',type:'video'}],
-    blank:()=>({id:'s'+Date.now(),name:{ru:'',uk:''},img:'',lang:'en',title:{ru:'',uk:''},who:{ru:'',uk:''},before:{ru:'',uk:''},after:{ru:'',uk:''},note:{ru:'',uk:''},video:'',hidden:false})},
+      pair('title','Заголовок (например «С нуля до A2 за полгода»)'),pair('who','Подпись (имя · язык)'),pair('before','Было',true),pair('after','Стало',true),pair('note','Записка: вся история (абзацы — пустой строкой)',true),{k:'video',label:'Видео-история (ссылка или загрузка)',type:'video'},
+      {k:'place',label:'Где показывать (страница экзаменов — своего языка)',type:'multi',opts:[['home','Главная — лента историй'],['exam','Страница экзаменов']],def:resPlaceDef},
+      {k:'score',label:'Для страницы экзаменов: результат (например IELTS 7.0 (C1))',type:'text'},pair('brief','Для страницы экзаменов: коротко',true)],
+    blank:()=>({id:'s'+Date.now(),name:{ru:'',uk:''},img:'',lang:'en',title:{ru:'',uk:''},who:{ru:'',uk:''},before:{ru:'',uk:''},after:{ru:'',uk:''},note:{ru:'',uk:''},video:'',hidden:false,place:['home'],score:'',brief:{ru:'',uk:''}})},
   groups:{title:'Набор групп',one:'группу',list:true,name:g=>({en:'Английский',de:'Немецкий'}[g.lang]||'')+' · '+(g.level||''),sub:g=>(g.times||[]).map(t=>({morning:'утро',day:'день',evening:'вечер'}[t])).join(', '),
     fields:[{k:'lang',label:'Язык',type:'select',opts:[['en','Английский'],['de','Немецкий']]},{k:'level',label:'Уровень (например A2)',type:'text'},{k:'times',label:'Время',type:'times'},pair('note','Примечание (необязательно)')],
     blank:()=>({id:'g'+Date.now(),lang:'en',level:'',times:['evening'],note:{ru:'',uk:''},hidden:false})},
@@ -316,10 +351,13 @@ async function loadAll(){
   BASE.trash=BASE.trash||[];
   const {data,error,status}=await sb.from('content').select('key,data,updated_at');if(error)throw err(error,status);
   DB={};STAMP={};(data||[]).forEach(r=>{DB[r.key]=r.data;STAMP[r.key]=r.updated_at});
-  C={};Object.keys(SECTIONS).forEach(k=>{if(SECTIONS[k].local)return;const b=BASE[k],d=DB[k];
-    if(Array.isArray(b)&&Array.isArray(d)){const byId={};b.forEach(x=>{if(x&&x.id)byId[x.id]=x});C[k]=clone(d.map(x=>x&&x.id&&byId[x.id]?Object.assign({},byId[x.id],x):x));return}
-    C[k]=clone(d!==undefined?(b&&typeof b==='object'&&!Array.isArray(b)&&d&&typeof d==='object'&&!Array.isArray(d)?Object.assign({},b,d):d):(b!==undefined?b:(SECTIONS[k].list||SECTIONS[k].arr?[]:{})))});
+  C={};Object.keys(SECTIONS).forEach(k=>{if(!SECTIONS[k].local)mergeKey(k)});LAST_OK=Date.now();
 }
+/* what a section shows = the base row laid over the site's own copy (data/content.json); used by loadAll and refresh */
+function mergeKey(k){const b=BASE[k],d=DB[k];
+  if(Array.isArray(b)&&Array.isArray(d)){const byId={};b.forEach(x=>{if(x&&x.id)byId[x.id]=x});C[k]=clone(d.map(x=>x&&x.id&&byId[x.id]?Object.assign({},byId[x.id],x):x))}
+  else C[k]=clone(d!==undefined?(b&&typeof b==='object'&&!Array.isArray(b)&&d&&typeof d==='object'&&!Array.isArray(d)?Object.assign({},b,d):d):(b!==undefined?b:(SECTIONS[k].list||SECTIONS[k].arr?[]:{})));
+  if(k==='results')placeResults(C[k])}
 const mediaPaths=o=>{const out=new Set();JSON.stringify(o===undefined?null:o).replace(/https?:\/\/[^"]*?\/storage\/v1\/object\/public\/media\/([^"?#]+)/g,(m,q)=>{try{out.add(decodeURIComponent(q))}catch(e){out.add(q)}return m});return out};
 async function dropUnused(before){
   const used=new Set([...mediaPaths(C),...mediaPaths(DB),...mediaPaths(BASE)]),gone=[...mediaPaths(before)].filter(q=>!used.has(q));
@@ -395,6 +433,9 @@ function clean(){dirty=null;bar.hidden=true}
 document.getElementById('save').addEventListener('click',async()=>{if(!dirty)return;const b=document.getElementById('save');b.disabled=true;st.textContent='Сохраняю…';
   try{const tk=editTick,k=dirty,before=DB[k]===undefined?null:clone(DB[k]);   /* a section never saved before has nothing to compare with */if(TD){await saveKey('trash');TD=false}if(k==='tests'&&scoreBad)throw new Error('Исправьте настройки оценивания: '+scoreBad);if(k==='tests'){await mergeRemote('tests');scoringHist()}if(k==='texts'){await mergeRemote('texts');const h=diffHistory();if(h.length){C.texthistory=h.concat(C.texthistory||[]).slice(0,300);await mergeRemote('texthistory');await saveKey('texthistory')}}await saveKey(k);if(k==='texts')REF();if(k==='tests'&&REF===scoringScreen)scoringScreen();st.textContent='Сохранено — уже на сайте';if(editTick===tk)dirty=null;   /* saved: leaving or reloading now must not ask «leave without saving?» */setTimeout(()=>{if(editTick===tk)clean()},1200);dropUnused(before)}catch(e){st.textContent='Не сохранилось. '+fail(e)+(isNet(why(e))?' Нажмите «Сохранить» ещё раз — или дождитесь связи, сохраню сама.':'');if(isNet(why(e)))retryNet=()=>{if(dirty)b.click()}}b.disabled=false});
 document.getElementById('undo').addEventListener('click',()=>{if(!dirty)return;const k=dirty;revert();clean();open(k)});
+/* while typing on a phone the save bar sits at the very bottom; a press on «Сохранить»/«Отменить» used to take the focus from the field
+   first, the bar jumped back above the tabs and the press landed on the tabs — the save was lost. The field keeps the focus until the click. (02.12) */
+document.getElementById('savebar').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 
 /* ---------------- screens ---------------- */
@@ -422,13 +463,13 @@ function setPasswordScreen(){navOff();
     history.replaceState(null,'',location.pathname);home()});
 }
 let mfaOk=false;   /* the code was entered in this visit */
-async function home(){
-  clean();app.innerHTML='<main><p class="msg">Загружаю данные…</p></main>';
+async function home(soft){   /* soft: redraw with the data refresh() just read — no loading screen, no second download */
+  SCREEN=['home'];clean();if(!soft){app.innerHTML='<main><p class="msg">Загружаю данные…</p></main>';
   if(!mfaOk){try{const a=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(a.data&&a.data.nextLevel==='aal2'&&a.data.currentLevel!=='aal2')return mfaLoginScreen()}catch(e){if(isNet(why(e)))return netScreen(e,home)}}
   try{await loadAll()}catch(e){if(isNet(why(e)))return netScreen(e,home);app.innerHTML='<main><div class="card"><h2>Нет доступа</h2><p>'+esc(fail(e))+'</p></div></main>';return}
   const {data:adm,error:ae,status:as}=await sb.from('admins').select('email');
   if(ae&&isNet(why(err(ae,as))))return netScreen(err(ae,as),home);
-  if(!adm||!adm.length){app.innerHTML='<main><div class="card"><h2>Нет прав на редактирование</h2><p>Эта почта не в списке администраторов. Напишите Карине.</p></div></main>';return}
+  if(!adm||!adm.length){SCREEN=null;app.innerHTML='<main><div class="card"><h2>Нет прав на редактирование</h2><p>Эта почта не в списке администраторов. Напишите Карине.</p></div></main>';return}}
   const n=k=>Array.isArray(C[k])?C[k].filter(x=>!x.hidden).length:'';const tn=()=>((C.tests||{}).en||[]).length+' + '+((C.tests||{}).de||[]).length;
   const empty=!Object.keys(DB).length,missing=Object.keys(SECTIONS).filter(k=>!SECTIONS[k].local&&k!=='trash'&&BASE[k]!==undefined&&DB[k]===undefined);
   const recent=Object.keys(STAMP).filter(k=>SECTIONS[k]&&!SECTIONS[k].hide&&STAMP[k]).sort((a,b)=>STAMP[a]<STAMP[b]?1:-1).slice(0,3),when=t=>new Date(t).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
@@ -448,7 +489,7 @@ function head(k,extra){const g=cameFrom!=='home'&&GROUPS.find(x=>x.id===cameFrom
 /* a search box for long lists (76 reviews, 50 questions): hides the rows that do not contain the words */
 function bindFind(){const f=app.querySelector('.find');if(!f)return;f.addEventListener('input',()=>{const q=f.value.trim().toLowerCase();app.querySelectorAll('.list .row').forEach(r=>{r.style.display=!q||r.textContent.toLowerCase().includes(q)?'':'none'})})}
 function bindBack(){$('#back').addEventListener('click',async()=>{if(dirty&&!await ask('Есть несохранённые изменения. Выйти без сохранения?'))return;if(dirty){revert();clean()}if(cameFrom!=='home'&&GROUPS.some(g=>g.id===cameFrom))hubScreen(cameFrom);else home()})}
-function open(k){const gg=groupOf(k);navOn(cameFrom!=='home'?cameFrom:(gg||'home'));const s=SECTIONS[k];if(s.list)listScreen(k);else({analytics:analyticsScreen,scoring:scoringScreen,texts:pagesScreen,prices:pricesScreen,contacts:contactsScreen,about:aboutScreen,courses:coursesScreen,tests:testsScreen,settings:settingsScreen,trash:trashScreen,notes:notesScreen,help:helpScreen})[k]()}
+function open(k){SCREEN=['open',k];const gg=groupOf(k);navOn(cameFrom!=='home'?cameFrom:(gg||'home'));const s=SECTIONS[k];if(s.list)return listScreen(k);return({analytics:analyticsScreen,scoring:scoringScreen,texts:pagesScreen,prices:pricesScreen,contacts:contactsScreen,about:aboutScreen,courses:coursesScreen,tests:testsScreen,settings:settingsScreen,trash:trashScreen,notes:notesScreen,help:helpScreen})[k]()}
 
 /* ---------------- «Страницы сайта»: тексты страниц по ключам, предпросмотр до сохранения, скрытие необязательных разделов ----------------
    Строка texts: { "<ключ>": {ru, uk}, "~hide.<страница>.<раздел>": {hide:true} }. Список страниц, разделов и текстов по умолчанию — data/pages.json
@@ -718,7 +759,7 @@ document.addEventListener('focusin',()=>setTimeout(keepVisible,60));addEventList
 /* «Открыть сайт»: every tap gets a fresh address, so iPhone Safari does not just switch to an old open tab or a cached copy of index.html */
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="index.html"]');if(a&&app.contains(a)||a&&a.id==='hsite')a.href='index.html?app='+Date.now()},true);
 function navOff(){document.body.classList.remove('nav');['tabs','hsite','hbell'].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=true})}
-function hubScreen(id){const g=GROUPS.find(x=>x.id===id);navOn(id);clean();
+function hubScreen(id){SCREEN=['hub',id];const g=GROUPS.find(x=>x.id===id);navOn(id);clean();
   app.innerHTML='<main><h1 class="dash" style="font-size:30px">'+g.title+'</h1>'+menu(g).replace('<h3 class="grp">'+g.title+'</h3>','<div style="height:16px"></div>')+'</main>';bindRows();scrollTo(0,0)}
 
 
@@ -833,6 +874,7 @@ function field(f,v){
   if(f.type==='select')return '<label class="f" data-k="'+f.k+'" data-t="select"><span>'+f.label+'</span><select>'+f.opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===(v||'')?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';
   if(f.type==='check')return '<div class="f chk" data-k="'+f.k+'" data-t="check"><label><input type="checkbox"'+(v?' checked':'')+'>'+f.label+'</label></div>';
   if(f.type==='langs')return '<div class="f" data-k="'+f.k+'" data-t="langs"><span>'+f.label+'</span><div class="chk">'+[['en','Английский'],['de','Немецкий']].map(([c,t])=>'<label><input type="checkbox" value="'+c+'"'+((v||[]).includes(c)?' checked':'')+'>'+t+'</label>').join('')+'</div></div>';
+  if(f.type==='multi')return '<div class="f" data-k="'+f.k+'" data-t="langs"><span>'+f.label+'</span><div class="chk">'+f.opts.map(([c,t])=>'<label><input type="checkbox" value="'+c+'"'+((v||[]).includes(c)?' checked':'')+'>'+t+'</label>').join('')+'</div></div>';
   if(f.type==='times')return '<div class="f" data-k="'+f.k+'" data-t="langs"><span>'+f.label+'</span><div class="chk">'+[['morning','Утро'],['day','День'],['evening','Вечер']].map(([c,t])=>'<label><input type="checkbox" value="'+c+'"'+((v||[]).includes(c)?' checked':'')+'>'+t+'</label>').join('')+'</div></div>';
   if(f.type==='image')return '<div class="f" data-k="'+f.k+'" data-t="image" data-v="'+esc(v||'')+'" data-o="'+esc(v||'')+'"><span>'+f.label+'</span><div class="picw"></div></div>';
   if(f.type==='images')return '<div class="f" data-k="'+f.k+'" data-t="images" data-v="'+esc(JSON.stringify(v||[]))+'"><span>'+f.label+'</span><div class="imgs">'+(v||[]).map((u,i)=>'<figure><img src="'+esc(src(u))+'" alt=""><button type="button" data-rm="'+i+'" aria-label="Убрать">×</button></figure>').join('')+'</div><div class="upl"><label class="btn ghost sm">'+ico('upload')+'Добавить файлы<input type="file" accept="image/*" multiple hidden></label></div></div>';
@@ -842,7 +884,7 @@ function editItem(k,i){
   const s=SECTIONS[k],x=i<0?s.blank():clone(C[k][i]);
   const media=f=>/^(image|images|video)$/.test(f.type),long=f=>f.type==='pairarea'||f.type==='area',wide=innerWidth>=700;
   const groups=s.fields.length>6?[['Основное',s.fields.filter(f=>!media(f)&&!long(f)),true],['Фото и видео',s.fields.filter(media),wide],['Тексты на сайте',s.fields.filter(long),wide]].filter(g=>g[1].length):null;
-  const body=groups?groups.map(([t,fs,op])=>'<details class="grp-f"'+(op?' open':'')+'><summary>'+t+'</summary>'+fs.map(f=>field(f,x[f.k])).join('')+'</details>').join(''):s.fields.map(f=>field(f,x[f.k])).join('');
+  const body=groups?groups.map(([t,fs,op])=>'<details class="grp-f"'+(op?' open':'')+'><summary>'+t+'</summary>'+fs.map(f=>field(f,f.def&&!Array.isArray(x[f.k])?f.def(x):x[f.k])).join('')+'</details>').join(''):s.fields.map(f=>field(f,f.def&&!Array.isArray(x[f.k])?f.def(x):x[f.k])).join('');
   dlg.innerHTML='<h3>'+(i<0?'Новый '+s.one:'Изменить '+s.one)+'</h3><form id="ef">'+body+'<p class="msg" id="em"></p><div class="foot"><button class="btn ghost" type="button" value="cancel">Отмена</button><button class="btn" type="submit">Готово</button></div></form>';
   const ef=dlg.querySelector('#ef'),em=dlg.querySelector('#em');
   dlg.querySelector('[value=cancel]').addEventListener('click',()=>dlg.close());
@@ -1096,8 +1138,103 @@ function helpScreen(){
   bindBack();
 }
 
+/* ---------------- Обновление данных: pull-to-refresh на телефоне, кнопка «Обновить» на компьютере (02.12) ----------------
+   ОДИН механизм для всех разделов, нынешних и будущих: refresh() заново читает строки content из Supabase и перерисовывает экран,
+   который сейчас открыт (SCREEN — его запоминают home(), hubScreen() и open(); новый раздел, открытый через open(k), обновляется сам).
+   - Раздел с несохранёнными правками (dirty, и корзина при TD) и раздел, у которого открыта форма (dialog[open]), НЕ трогаются:
+     правки и форма остаются, их метка времени тоже — если раздел за это время сохранили на другом устройстве, об этом сказано сразу,
+     а «Сохранить» спросит, чью версию оставить (saveKey сверяет updated_at).
+   - Неизменившиеся разделы (тот же updated_at) не перерисовываются: фото и тяжёлые файлы заново не грузятся.
+   - Экраны с живыми данными (главная, аналитика, настройки, уведомления) перерисовываются всегда; фильтры, вкладки, поиск, открытые
+     блоки и место прокрутки сохраняются (вкладки и фильтры хранятся в переменных приложения, поиск и <details> — восстанавливаются).
+   - Нет сети: данные остаются прежними, сообщение со временем последнего удачного обновления. Один запрос за раз.
+   - Cmd+R / F5 не перехватываются: это обычная перезагрузка браузера.
+   Сообщения — на языке устройства (русский или украинский). */
+let SCREEN=null,LAST_OK=0,RF=null;
+const PTR_UK=/^uk/i.test(navigator.language||'');
+const PT=(ru,uk)=>PTR_UK?uk:ru;
+const PTR_LIVE=new Set(['analytics','settings','notes','trash']);
+function ptrWhen(t){if(!t)return '';const d=new Date(t),now=new Date(),loc=PTR_UK?'uk':'ru',hm=d.toLocaleTimeString(loc,{hour:'2-digit',minute:'2-digit'});
+  if(d.toDateString()===now.toDateString())return hm;return d.toLocaleDateString(loc,{day:'numeric',month:'long'})+', '+hm}
+let ptrT=0;
+/* the drop and the message stand on the axis of the content column (on a computer the side menu moves it right of the window's middle) */
+const ptrAxis=()=>{const r=app.getBoundingClientRect(),x=Math.round(r.left+r.width/2)+'px';document.getElementById('ptr').style.left=x;document.getElementById('ptrmsg').style.left=x};
+function ptrSay(msg,ms){const m=document.getElementById('ptrmsg');ptrAxis();m.textContent=msg;m.classList.add('on');clearTimeout(ptrT);ptrT=setTimeout(()=>m.classList.remove('on'),ms||2600)}
+function syncTitle(){const b=document.getElementById('hsync');if(!b)return;const t=PT('Обновить данные','Оновити дані')+(LAST_OK?' · '+PT('обновлено ','оновлено ')+ptrWhen(LAST_OK):'');b.title=t;b.setAttribute('aria-label',t)}
+/* what the reader set on the screen and what a redraw would forget: search words, open blocks, the place on the page */
+function uiKeep(){return {y:scrollY,find:(app.querySelector('.find')||{}).value||'',det:[...app.querySelectorAll('details')].map(d=>d.open)}}
+function uiBack(u){const f=app.querySelector('.find');if(f&&u.find){f.value=u.find;f.dispatchEvent(new Event('input'))}
+  const D=app.querySelectorAll('details');u.det.forEach((o,i)=>{if(D[i])D[i].open=o});scrollTo(0,Math.min(u.y,document.documentElement.scrollHeight))}
+async function redraw(){if(!SCREEN)return;const u=uiKeep();
+  if(SCREEN[0]==='home')await home(true);else if(SCREEN[0]==='hub')hubScreen(SCREEN[1]);else await open(SCREEN[1]);
+  uiBack(u)}
+function refresh(){
+  if(RF)return RF;                                  /* one request at a time: a second pull or click joins the first */
+  if(!user||!SCREEN)return Promise.resolve(false);
+  const ind=document.getElementById('ptr'),btn=document.getElementById('hsync');
+  ptrAxis();ind.classList.add('load');ind.style.opacity=1;ind.style.transform='translateY(12px)';btn.classList.add('load');
+  RF=(async()=>{
+    await null;   /* an offline failure must not finish before RF is set: «finally» would clear RF first and the next refresh would never start */
+    const form=!!document.querySelector('dialog[open]'),cur=SCREEN[0]==='open'?(SCREEN[1]==='scoring'?'tests':SCREEN[1]):null;
+    const keep=new Set();if(dirty)keep.add(dirty);if(TD)keep.add('trash');if(form&&cur)keep.add(cur);
+    try{
+      if(navigator.onLine===false)throw Object.assign(new Error('offline'),{status:0});
+      const {data,error,status}=await sb.from('content').select('key,data,updated_at');if(error)throw err(error,status);
+      const rows={};(data||[]).forEach(r=>rows[r.key]=r);
+      const changed=[];let clash=null;
+      Object.keys(SECTIONS).forEach(k=>{if(SECTIONS[k].local)return;const r=rows[k],at=r?r.updated_at:undefined;
+        if(at===STAMP[k])return;                    /* unchanged: nothing redrawn, no photo downloaded again */
+        if(keep.has(k)){if(at&&STAMP[k])clash=k;return}   /* unsaved edits or an open form: kept, and the old stamp too */
+        DB[k]=r?r.data:undefined;if(at)STAMP[k]=at;else delete STAMP[k];mergeKey(k);changed.push(k)});
+      LAST_OK=Date.now();syncTitle();
+      const here=SCREEN[0]!=='open'||changed.includes(cur)||PTR_LIVE.has(SCREEN[1])||(cur==='tests'&&changed.includes('tests'));
+      if(!form&&!(cur&&keep.has(cur))&&(here||SCREEN[0]==='home'&&changed.length||SCREEN[0]==='hub'))await redraw();
+      const formClash=form&&clash&&clash===cur&&dirty!==cur;
+      if(formClash){const d=document.querySelector('dialog[open]');   /* the form is left alone; once it closes, the new version is read again */
+        if(d)d.addEventListener('close',()=>setTimeout(()=>{if(dirty!==cur)refresh()},50),{once:true});
+        ptrSay(PT('Раздел изменили на другом устройстве. Открытая форма не тронута — новое появится после её закрытия.',
+                   'Розділ змінили на іншому пристрої. Відкриту форму не змінено — нове з’явиться після її закриття.'),5000)}
+      else if(clash){const nm=NAMES[clash]||(SECTIONS[clash]||{}).title||clash;
+        ptrSay(PT('«'+nm+'» изменили на другом устройстве. Ваши правки сохранены здесь — при «Сохранить» приложение спросит, чью версию оставить.',
+                   '«'+nm+'» змінили на іншому пристрої. Ваші правки збережено тут — під час «Зберегти» застосунок спитає, чию версію залишити.'),6000)}
+      else if(form&&changed.includes(cur))ptrSay(PT('Данные обновлены. Открытая форма не тронута.','Дані оновлено. Відкриту форму не змінено.'),3200);
+      else if(dirty)ptrSay(PT('Обновлено. Несохранённые правки на месте.','Оновлено. Незбережені правки на місці.'));
+      else ptrSay(PT('Обновлено в ','Оновлено о ')+ptrWhen(LAST_OK));
+      return true
+    }catch(e){
+      const k=why(e);
+      ptrSay(isNet(k)?PT('Нет сети. Показаны данные от ','Немає мережі. Показано дані від ')+ptrWhen(LAST_OK)+'.':PT('Не удалось обновить: ','Не вдалося оновити: ')+fail(e),5000);
+      return false
+    }finally{
+      ind.classList.remove('load','ready','drag');ind.style.opacity='';ind.style.transform='';btn.classList.remove('load');RF=null
+    }})();
+  return RF}
+/* the gesture: only from the very top of the page, only a mostly vertical pull, never inside a scrolled box, a form or a map of a photo */
+(()=>{const ind=document.getElementById('ptr'),TH=72,MAX=120;let y0=null,x0=0,pull=0,dir=null;
+  const scrolledBox=el=>{for(;el&&el!==document.body;el=el.parentElement){if(el.scrollTop>0)return true;const o=getComputedStyle(el).overflowY;if((o==='auto'||o==='scroll')&&el.scrollHeight>el.clientHeight&&el.scrollTop>0)return true}return false};
+  addEventListener('touchstart',e=>{y0=null;if(RF||!user||!SCREEN||e.touches.length!==1||scrollY>0||document.querySelector('dialog[open]'))return;
+    const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable],.crop,.ptr-no'))return;if(scrolledBox(t))return;
+    y0=e.touches[0].clientY;x0=e.touches[0].clientX;pull=0;dir=null;ptrAxis()},{passive:true});
+  addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0,dx=e.touches[0].clientX-x0;
+    if(!dir){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;dir=Math.abs(dy)>Math.abs(dx)*1.2&&dy>0?'v':'x';if(dir==='x'){y0=null;return}}
+    if(scrollY>0||dy<=0){pull=0;ind.classList.remove('drag','ready');ind.style.opacity='';ind.style.transform='';if(dy<=0)y0=null;return}
+    if(e.cancelable)e.preventDefault();               /* no rubber band and no browser reload while we pull */
+    pull=Math.min(MAX,dy*.5);ind.classList.add('drag');ind.classList.toggle('ready',pull>=TH);
+    ind.style.opacity=Math.min(1,pull/TH);ind.style.transform='translateY('+(pull-52)+'px)';ind.querySelector('svg').style.transform='rotate('+Math.round(pull/TH*270)+'deg)'},{passive:false});
+  const end=()=>{if(y0==null)return;y0=null;ind.querySelector('svg').style.transform='';
+    if(pull>=TH)refresh();else{ind.classList.remove('drag','ready');ind.style.opacity='';ind.style.transform=''}pull=0};
+  addEventListener('touchend',end);addEventListener('touchcancel',end);
+  const b=document.getElementById('hsync');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>';
+  b.addEventListener('click',()=>refresh());syncTitle();
+  /* the button where there is a mouse or a trackpad; on touch screens the pull does it */
+  const mq=matchMedia('(hover:hover) and (pointer:fine)'),show=()=>{b.hidden=!user||!mq.matches};show();(mq.addEventListener?mq.addEventListener('change',show):mq.addListener(show));
+  window.GL_refreshButton=show})();
+/* for future callers (a push notification, a returning window) and the checks: refresh, and what is on screen — nothing else is exposed */
+window.GL_refresh=()=>refresh();
+window.GL_state=()=>({screen:SCREEN?SCREEN.join(':'):'',dirty:dirty||'',signedIn:!!user,last:LAST_OK,busy:!!RF});
+
 /* ---------------- version, updates, offline shell ---------------- */
-const APP_VERSION='2026.12.03-9';
+const APP_VERSION='2026.12.03-11';
 async function newVersion(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VERSION='([^']+)'/);return m&&m[1]!==APP_VERSION?m[1]:null}catch(e){return null}}
 let offered=null;
 function offerUpdate(v){if(offered===v||document.querySelector('.upd'))return;offered=v;note('update','Доступна новая версия '+v,'Нажмите «Обновить сейчас» внизу экрана или в «Настройках».','upd-'+v);const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');
@@ -1126,7 +1263,7 @@ const outBtn=document.getElementById('out'),who=document.getElementById('who');
 outBtn.addEventListener('click',async()=>{if(dirty&&!await ask('Есть несохранённые изменения. Выйти?'))return;clean();await sb.auth.signOut()});
 const wantsPassword=()=>/type=(recovery|invite)/.test(location.hash)||/type=(recovery|invite)/.test(location.search);
 let inside=false; // the app is open: token refreshes must not throw Dayana back to the start mid-edit
-sb.auth.onAuthStateChange((ev,session)=>{user=session&&session.user;who.textContent=user?user.email:'';outBtn.hidden=!user;
+sb.auth.onAuthStateChange((ev,session)=>{user=session&&session.user;who.textContent=user?user.email:'';outBtn.hidden=!user;if(window.GL_refreshButton)GL_refreshButton();if(!user)SCREEN=null;
   setTimeout(()=>{ // supabase-js asks not to call it again inside this callback
     if(ev==='PASSWORD_RECOVERY'){inside=true;return setPasswordScreen()}
     if(ev==='SIGNED_OUT'||!user){inside=false;mfaOk=false;return loginScreen()}
