@@ -1,0 +1,31 @@
+/* final polish (Karyna 04.12): a soft answer of the buttons, the sliding РУС/УКР pill, a very light appearing of the cards.
+   Only translate / scale / opacity, so the pages' own transforms and layout are never touched. */
+
+/* ---- buttons: lift 1 px under the mouse, settle a hair under a finger or a click ---- */
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.pgo,.contacts a,.rq-nav button,.zoom-x){transform:none!important;
+  transition:translate .45s cubic-bezier(.22,1,.36,1),scale .45s cubic-bezier(.22,1,.36,1),box-shadow .55s cubic-bezier(.22,1,.36,1),background-color .35s,color .35s,opacity .35s!important}
+@media (hover:hover) and (pointer:fine){
+  html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.pgo,.contacts a,.rq-nav button,.zoom-x):hover:not(:disabled){translate:0 -1px}
+}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.pgo,.contacts a,.rq-nav button,.zoom-x):active:not(:disabled){translate:0 0;scale:.975;transition-duration:.14s!important}
+/* the button the thread's bow is tied on stays where the bow is */
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(#aform .btn-lg,.knot .btn):is(:hover,:active){translate:0 0;scale:1}
+
+/* ---- РУС / УКР: one pill that rolls from side to side ---- */
+.lang.gl-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;isolation:isolate}
+.lang.gl-seg::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc(50% - 4px);border-radius:9999px;
+  background:var(--sf-hi);box-shadow:-3px -3px 8px var(--hi),4px 5px 10px var(--lo)}
+html[data-lang=uk] .lang.gl-seg::before{translate:calc(100% + 2px) 0}
+html[lang][lang][lang] .lang.gl-seg button{background:transparent!important;box-shadow:none!important}
+.lang.gl-seg.gl-go::before{transition:translate .5s cubic-bezier(.34,1.2,.4,1)}
+.lang.gl-seg.gl-go button{transition:color .4s}
+
+/* ---- cards appear once, the first time they are scrolled to ---- */
+.gl-rv{opacity:0;translate:0 12px;transition:opacity .7s cubic-bezier(.22,1,.36,1),translate .7s cubic-bezier(.22,1,.36,1)}
+html.ring .gl-rv{translate:none}   /* the main page's thread measures the cards where they stand */
+.gl-rv.gl-in{opacity:1;translate:0 0}
+@media (prefers-reduced-motion:reduce){
+  .gl-rv{opacity:1;translate:none;transition:none}
+  .lang.gl-seg.gl-go::before{transition:none}
+  html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.pgo,.contacts a,.rq-nav button,.zoom-x):is(:hover,:active){translate:0 0;scale:1}
+}
