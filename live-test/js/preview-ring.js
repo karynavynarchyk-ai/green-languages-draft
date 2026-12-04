@@ -468,7 +468,7 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     hold(iEye - 1, 0, 160); hold(n - 1, 0, 200); if (!rt.user) hold(nB, .15, 90);
     rt.pins.forEach(([x, y, k, r]) => hold(nearest(x, y, iEye), k, r));
     let cut = pts.findIndex((p, i) => i > iEye && p[1] >= rt.frontY); if (cut < 1) cut = n - 2;
-    C = { pts, n, cum, w, iEye, eyeExt: rt.eye.d * .19, nB, half: rt.th * M.stripH / M.thick / 2, texLen: (strip.naturalWidth - XF) * rt.th / M.thick, amp: rt.ph ? 5 : 4, k: rt.ph ? 1 : .3,   /* computer: one long soft wave (~1300 px), not short ones that bend her curves (Karyna 04.12) */ th: rt.th, user: rt.user, vw };
+    C = { knots: rt.user && rt.user.at, pts, n, cum, w, iEye, eyeExt: rt.eye.d * .19, nB, half: rt.th * M.stripH / M.thick / 2, texLen: (strip.naturalWidth - XF) * rt.th / M.thick, amp: rt.ph ? 5 : 4, k: rt.ph ? 1 : .3,   /* computer: one long soft wave (~1300 px), not short ones that bend her curves (Karyna 04.12) */ th: rt.th, user: rt.user, vw };
     /* the bottom of the clipped page box (.top): nothing of the cord may reach past it, or .top becomes scrollable inside and a menu link
        or scrollIntoView shifts the whole page up in it (04.12: −121 px at 1440, and the jump on УКР → РУС in Safari) */
     { const tp = $('.top'); C.topB = tp ? tp.getBoundingClientRect().top + scrollY + tp.offsetHeight : Infinity; if (tp) tp.scrollTop = 0; }
@@ -559,7 +559,12 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
       if (!saved) {   /* where she hung a tag, it stays (Karyna 04.12) */ let best = Math.max(f, prev + .02), bc = 1e18; const st = [0]; for (let k = 1; k <= 75; k++) st.push(k * .004, -k * .004);
         /* the levels keep their order along the cord */
         for (const v of st) { const g = f + v; if (g < .02 || g > .98 - (LEVELS.length - 1 - i) * .02 || g < prev + .02) continue; const c = cost(C.pts[at(g)], placed) + Math.abs(v) * 2000; if (c < bc) { bc = c; best = g; } if (c < 1) break; } f = best; }
-      prev = f; const k = at(f), p = C.pts[k]; placed.push(p); d.dataset.f = f; d.dataset.at = C.cum[k]; d.style.left = p[0] + 'px'; d.style.top = p[1] + 'px';
+      prev = f; let k = at(f);
+      /* a block grew under the visitor's finger (a question, the form): the tag stays on its own stretch of her line, between the same
+         two points, instead of sliding along as the whole cord gets longer */
+      const K = C.knots; if (K && PIN && d.dataset.seg) { const j = +d.dataset.seg, L = C.cum[K[j]] + +d.dataset.t * (C.cum[K[j + 1]] - C.cum[K[j]]); k = K[j]; while (k < K[j + 1] && C.cum[k] < L) k++; }
+      else if (K) { let j = 0; while (j < K.length - 2 && K[j + 1] <= k) j++; d.dataset.seg = j; d.dataset.t = (C.cum[k] - C.cum[K[j]]) / ((C.cum[K[j + 1]] - C.cum[K[j]]) || 1); }
+      const p = C.pts[k]; placed.push(p); d.dataset.f = f; d.dataset.at = C.cum[k]; d.style.left = p[0] + 'px'; d.style.top = p[1] + 'px';
       /* a tag beside the send button that only clips its edge (320 px) steps those few px aside */
       const sb = $('#aform .btn-lg'), t = d.querySelector('.lvl-t'); if (sb && t) { const r = sb.getBoundingClientRect(), q = t.getBoundingClientRect(), o = q.right - r.left + 2;
         if (o > 0 && o < 16 && q.top < r.bottom && q.bottom > r.top) d.style.left = (p[0] - o) + 'px'; } });
@@ -595,9 +600,10 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     if (LY.end.on && inView(LY.end.cv)) draw(LY.end, ph, pull, amp);
   }
   let raf = 0; const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  let PIN = false;   /* tags held on their stretches until the width or the language changes */
   let rb = 0; const redo = () => { clearTimeout(rb); lastW = document.documentElement.clientWidth; lastVH = innerHeight;
     const old = C, tied = old && REV >= old.cum[old.n - 1] - 2; build();
-    if (tied && C !== old) { REV = C.cum[C.n - 1]; frame(); } };   /* a tied bow stays tied when the cord's length changes */
+    if (C !== old && (tied || PIN)) { if (tied) REV = C.cum[C.n - 1]; frame(); REV = revT; frame(); } };   /* a tied bow stays tied and the tip stays put when the cord's length changes */
   const rebuild = () => { clearTimeout(rb); rb = setTimeout(redo, 120); };
 
 
@@ -755,14 +761,16 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
   function init() {
     if (EDIT) ED = editor(); else appear();
     addEventListener('scroll', kick, { passive: true });
-    addEventListener('resize', () => { const w = document.documentElement.clientWidth; if (w !== lastW || Math.abs(innerHeight - lastVH) > 140) rebuild(); else kick(); });
+    addEventListener('resize', () => { const w = document.documentElement.clientWidth; if (w !== lastW) PIN = false; if (w !== lastW || Math.abs(innerHeight - lastVH) > 140) rebuild(); else kick(); });
     /* the text can get wider without the page getting taller (the other language, the web fonts arriving): the line keeps off it */
-    new MutationObserver(() => rebuild()).observe(H, { attributes: true, attributeFilter: ['data-lang'] }); if (document.fonts) document.fonts.ready.then(() => rebuild());
+    new MutationObserver(() => { PIN = false; rebuild(); }).observe(H, { attributes: true, attributeFilter: ['data-lang'] }); if (document.fonts) document.fonts.ready.then(() => rebuild());
     if ('ResizeObserver' in window) { let h0 = 0; new ResizeObserver(() => { const h = document.body.scrollHeight; if (Math.abs(h - h0) > 4) { h0 = h; rebuild(); } }).observe(document.body); }
     document.fonts && document.fonts.ready.then(rebuild); addEventListener('load', rebuild);
     strip.complete ? rebuild() : strip.addEventListener('load', rebuild);
-    /* the form changed size: the cord and the bow follow in the very next frame. Redrawing never resizes the form, so no loop */
-    const fm = $('#aform'); if (fm && 'ResizeObserver' in window) { let was = '', req = 0; new ResizeObserver(() => { const k = (bookNow() || []).join(); if (was && k !== was && C && !req) req = requestAnimationFrame(() => { req = 0; redo(); }); was = k; }).observe(fm); }
+    /* the form or the questions changed size (a switch, a message, an answer opening): redrawn right in the observer, before the frame is
+       painted, so the cord never lags behind. Redrawing resizes neither, so no loop */
+    const box = [$('#aform'), $('#faq')].filter(Boolean); if ('ResizeObserver' in window) { let was = ''; const size = () => box.map(e => e.offsetHeight).join() + (bookNow() || '');
+      const ro = new ResizeObserver(() => { const k = size(); if (was && k !== was && C) { PIN = true; redo(); } was = k; }); box.forEach(e => ro.observe(e)); }
     window.GL_ring = { line: () => C && { pts: C.pts, rng: C.rng, eye: C.iEye, lv: LV.map(d => [+d.dataset.f, parseFloat(d.style.left), parseFloat(d.style.top)]) }, marks: () => Object.assign(Object.fromEntries(SECS().map(s => [s.id, marks(s)])), { _t: Object.fromEntries(SECS().map(s => [s.id, texts(s)])), _w: innerWidth }), c: () => C && { n: C.n, L: Math.round(C.cum[C.n - 1]), iEye: C.iEye, win: C.win, rev: REV, tip: C.pts[Math.max(0, C.cum.findIndex(v => v >= REV))] }, at: L => C && C.pts[Math.max(0, C.cum.findIndex(v => v >= L))], frame };
   }
   /* measure only once Dayana's card has landed (it flies in) and the content has been laid */

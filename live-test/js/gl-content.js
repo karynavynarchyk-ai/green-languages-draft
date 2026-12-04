@@ -474,6 +474,10 @@
   }, show);
 })();
 
-/* questions: opening one closes the others in the same list (Karyna 04.12); the «Направления» menu (details.mdd) is not a list of questions */
-document.addEventListener('toggle', e => { const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.open || d.classList.contains('mdd') || !d.parentElement) return;
-  for (const o of d.parentElement.children) if (o !== d && o.tagName === 'DETAILS' && o.open && !o.classList.contains('mdd')) o.open = false; }, true);
+/* questions: opening one closes the others in the same list (Karyna 04.12); the «Направления» menu (details.mdd) is not a list of questions.
+   Done on the click, before the answer opens, and the pressed question stays where it was on the screen (an answer closing above pulled it up) */
+document.addEventListener('click', e => { const s = e.target.closest && e.target.closest('summary'), d = s && s.parentElement;
+  if (!(d instanceof HTMLDetailsElement) || d.open || d.classList.contains('mdd') || !d.parentElement) return;
+  const y = s.getBoundingClientRect().top;
+  for (const o of d.parentElement.children) if (o !== d && o.tagName === 'DETAILS' && o.open && !o.classList.contains('mdd')) o.open = false;
+  const dy = s.getBoundingClientRect().top - y; if (Math.abs(dy) > 1) scrollBy({ top: dy, behavior: 'instant' }); }, true);
