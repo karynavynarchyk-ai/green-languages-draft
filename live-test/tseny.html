@@ -1402,7 +1402,7 @@ dialog.buy .x{position:absolute;right:16px;top:16px;width:40px;height:40px;borde
 @media (min-width:768px){.tgrid{grid-template-columns:repeat(3,1fr);gap:40px 32px}.prow{grid-template-columns:1.2fr 1.4fr auto auto}.prow small{grid-column:auto}.prow .sum{grid-row:auto;grid-column:auto}.prow .btn{grid-column:auto}dialog.buy{padding:40px}}
 @media (min-width:1024px){.tgrid{grid-template-columns:repeat(4,1fr)}.prof{grid-template-columns:380px 1fr;gap:64px}.icard{grid-template-columns:1fr 1fr;gap:48px}}
 </style>
-<link rel="stylesheet" href="css/polish.css?v=2"><script src="js/polish.js?v=2" defer></script>
+<link rel="stylesheet" href="css/polish.css?v=2"><script src="js/polish.js?v=3" defer></script>
 </head>
 <body>
 <a class="skip" href="#main"><span data-l="ru" data-k="tseny.3960167">К содержанию</span><span data-l="uk" data-k="tseny.3960167">До змісту</span></a>
@@ -1559,7 +1559,10 @@ root.classList.toggle('scrolled',scrollY>8);
 /* ---- prices: language switch, «Записаться» takes the chosen language and format into the form ---- */
 (()=>{const pp=document.getElementById('pp');document.querySelectorAll('#pp .ltoggle button').forEach(b=>b.addEventListener('click',()=>{pp.dataset.plang=b.dataset.pl;
   document.querySelectorAll('#pp .ltoggle button').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
-  document.querySelectorAll('[data-go-plang]').forEach(a=>a.addEventListener('click',()=>{a.dataset.goLang=pp.dataset.plang}, true))})();
+  document.querySelectorAll('[data-go-plang]').forEach(a=>a.addEventListener('click',()=>{a.dataset.goLang=pp.dataset.plang}, true));
+  /* ?pl=de|en from the language card on the home page: runs while the page is still parsing, so the other language never shows */
+  const q=new URLSearchParams(location.search).get('pl');if(q==='de'||q==='en'){const x=pp.querySelector('.ltoggle [data-pl='+q+']');if(x)x.click();
+    const bk=document.getElementById('book');if(bk)bk.dataset.lang=q}})();   /* the form below takes its language from #book */
 
 }
 </script>

@@ -1277,7 +1277,7 @@ html[data-theme][data-btn] .zoom-text.lzt .lb-go:not(.btn-ghost):not(.btn-sm):ac
 @media (max-width:1023px){body{padding-bottom:0}}
 @media (max-width:767px){.bigmark-foot{font-size:14.4vw;margin-top:24px;line-height:1}.final{padding-bottom:24px!important}}
 </style>
-<link rel="stylesheet" href="css/polish.css?v=2"><script src="js/polish.js?v=2" defer></script>
+<link rel="stylesheet" href="css/polish.css?v=2"><script src="js/polish.js?v=3" defer></script>
 </head>
 <body>
 <a class="skip" href="#main"><span data-l="ru">К содержанию</span><span data-l="uk">До змісту</span></a>
@@ -1872,8 +1872,9 @@ function openZoom(card,flip){if(EDITING())return;zFrom=card;zBack=document.activ
   if(card.classList.contains('tcard')||card.classList.contains('rcard'))flip=true;
   setNote(card);
   if(flip)setTimeout(()=>{if(zFrom===card)zc.classList.add('flipped')},RMQ?0:620)}
-function closeZoom(){if(zoom.hidden||!zFrom)return;const card=zFrom;zoom.classList.remove('on');zn.classList.remove('open');zc.classList.remove('flipped');zc.style.transform=fromTo(card);
-  setTimeout(()=>{zoom.hidden=true;card.style.visibility='';if(!document.getElementById('gallery')||document.getElementById('gallery').hidden)document.documentElement.classList.remove('zoomed');zFrom=null;zBack&&zBack.focus&&zBack.focus({preventScroll:true})},RMQ?0:520)}
+function closeZoom(now){if(zoom.hidden||!zFrom)return;const card=zFrom;zoom.classList.remove('on');zn.classList.remove('open');zc.classList.remove('flipped');zc.style.transform=fromTo(card);
+  const done=()=>{zoom.hidden=true;card.style.visibility='';if(!document.getElementById('gallery')||document.getElementById('gallery').hidden)document.documentElement.classList.remove('zoomed');zFrom=null;zBack&&zBack.focus&&zBack.focus({preventScroll:true})};
+  if(now===true){done();window.__lockSync&&__lockSync()}else setTimeout(done,RMQ?0:520)}   /* now: before leaving the page, so «Назад» returns to the same place with no card open */
 const RMQ=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* the note: its text comes from the site content (Dayana edits it in the app) */
 const zn=zoom.querySelector('.zoom-note');
@@ -2145,8 +2146,7 @@ const RMQ2=matchMedia('(prefers-reduced-motion: reduce)').matches;document.query
   const toForm=(lang,fmt)=>{if(EDITING())return;const f=document.getElementById('aform');if(!f)return;const r=f.querySelector('input[name=lang][value='+lang+']');if(r)r.checked=true;
     if(fmt!=null&&f.format)f.format.selectedIndex=fmt;f.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})};
   document.querySelectorAll('.pgo[data-fmt]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();toForm(document.getElementById('prices').dataset.plang||'en',+a.dataset.fmt)}));
-  document.querySelector('.zoom').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-price-lang]');if(!b)return;e.stopPropagation();const lg=b.dataset.priceLang;closeZoom();
-    const t=document.querySelector('.ltoggle [data-pl='+lg+']');if(t)t.click();setTimeout(()=>document.getElementById('prices').scrollIntoView({behavior:'smooth',block:'start'}),400)},true);
+  document.querySelector('.zoom').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-price-lang]');if(!b)return;e.stopPropagation();const lg=b.dataset.priceLang;closeZoom(true);location.href='tseny.html?pl='+lg},true);   /* the page of all prices, opened on this language (04.12) */
   const figs0=[...document.querySelectorAll('#gallery .gallery-grid figure')];document.querySelectorAll('.rv-n').forEach(n=>n.textContent=figs0.length);
   figs0.forEach(f=>{if(f.dataset.lg!=null)return;const a=(f.querySelector('img')||{}).alt||'';f.dataset.lg=/англ/i.test(a)?'en':/немец/i.test(a)?'de':''});
   document.querySelectorAll('.gfilter button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.gf;document.querySelectorAll('.gfilter button').forEach(x=>x.setAttribute('aria-pressed',x===b));

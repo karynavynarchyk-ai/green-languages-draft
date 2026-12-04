@@ -40,3 +40,20 @@
     els.forEach(e => { e.classList.add('gl-rv'); io.observe(e); });
   });
 })();
+/* menu and other in-page links glide to their block instead of jumping (Karyna 04.12): own easing, so Safari is as soft as Chrome.
+   The visitor's finger or wheel stops it. Keyboard activation keeps the browser's own jump (it also moves the focus there), as does «Reduce motion» */
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented || !e.detail || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.hash.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const t = document.getElementById(a.hash.slice(1)); if (!t) return;
+  e.preventDefault(); history.pushState(null, '', a.hash);
+  const R = document.documentElement, gapTop = (parseFloat(getComputedStyle(R).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(t).scrollMarginTop) || 0);
+  const goal = () => Math.max(0, Math.min(t.getBoundingClientRect().top + scrollY - gapTop, R.scrollHeight - innerHeight));   /* asked every frame: the page may still grow */
+  const from = scrollY, ms = Math.min(1300, 700 + Math.abs(goal() - from) * .1), t0 = performance.now(), stop = new AbortController();
+  for (const v of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(v, () => stop.abort(), { passive: true, signal: stop.signal });
+  requestAnimationFrame(function step(now) {
+    if (stop.signal.aborted) return; const k = Math.min(1, Math.max(0, now - t0) / ms), s = k < .5 ? 4 * k * k * k : 1 - Math.pow(2 - 2 * k, 3) / 2;
+    scrollTo({ top: from + (goal() - from) * s, behavior: 'instant' });
+    if (k < 1) requestAnimationFrame(step); else stop.abort();
+  });
+});

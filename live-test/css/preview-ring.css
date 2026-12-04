@@ -105,3 +105,14 @@ html.rg-edit .rg-lvls .lvl{pointer-events:auto;cursor:grab;touch-action:none;opa
 /* 360 px: the C2 tag Karyna hung by the form's corner touched «Пройдіть тест» (the UK line is longer, 04.12); her tag stays where she put it,
    the line under the form steps 8 px lower instead (the cord is tied to the section, so it does not move) */
 @media (max-width:374px){#contacts .ltests{margin-top:calc(var(--s6) + 8px)}}
+
+/* polaroids and their notes (04.12): the frames and notes are rectangles, so their shadow is a plain box-shadow, light and short.
+   The drop-shadow filters they had piled up into grey bands under the notes, were cut into rectangles by iOS on the swinging
+   layers, and were repainted on every frame of the flip. Only a 1 px one stays: without it WebKit draws the tilted edges jagged. */
+html[data-theme=warm][data-theme] .pc img.pc-fr{filter:saturate(.22) brightness(1.03) drop-shadow(0 0 1px rgba(40,40,38,.16));box-shadow:0 1px 3px rgba(40,40,38,.14),0 10px 22px -6px rgba(40,40,38,.2);border-radius:2px;transition:box-shadow .5s var(--ease)}
+html[data-theme=warm][data-theme] .rnote img{filter:saturate(.22) brightness(1.03) drop-shadow(0 0 1px rgba(48,45,41,.14));box-shadow:0 1px 2px rgba(48,45,41,.1),0 6px 14px -6px rgba(48,45,41,.16);border-radius:2px}
+@media (hover:hover){html[data-theme=warm][data-theme] :is(.hang,.tcard,.rcard):hover .pc img.pc-fr{box-shadow:0 1px 3px rgba(40,40,38,.14),0 18px 30px -8px rgba(40,40,38,.24)}}
+html[data-theme] .zoom .zoom-front .pc,html[data-theme] .zoom .zoom-back{filter:none}
+html[data-theme] .zoom .zoom-back,html[data-theme=warm][data-theme] .zoom .zoom-front .pc img.pc-fr{box-shadow:0 24px 48px -10px rgba(20,12,20,.4)}
+/* phones and tablets: no blur of the whole page behind an open card — Safari redrew it on every frame of opening and closing */
+@media (hover:none){.zoom .zoom-bg{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(48,45,41,.64)}}

@@ -601,7 +601,11 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
   }
   let raf = 0; const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
   let PIN = false;   /* tags held on their stretches until the width or the language changes */
-  let rb = 0; const redo = () => { clearTimeout(rb); lastW = document.documentElement.clientWidth; lastVH = innerHeight;
+  /* while a card, a video or the menu is open the body is pinned and scrollY reads 0: anything measured then is off by the whole
+     scroll, so nothing is rebuilt until the page is let go (04.12: after closing a card the cord stood a screen or more away) */
+  const locked = () => document.body.style.position === 'fixed';
+  let stale = false, acted = false;   /* acted: the visitor has touched the form or the questions */
+  let rb = 0; const redo = () => { clearTimeout(rb); if (locked()) { stale = true; return; } stale = false; lastW = document.documentElement.clientWidth; lastVH = innerHeight;
     const old = C, tied = old && REV >= old.cum[old.n - 1] - 2; build();
     if (C !== old && (tied || PIN)) { if (tied) REV = C.cum[C.n - 1]; frame(); REV = revT; frame(); } };   /* a tied bow stays tied and the tip stays put when the cord's length changes */
   const rebuild = () => { clearTimeout(rb); rb = setTimeout(redo, 120); };
@@ -761,16 +765,17 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
   function init() {
     if (EDIT) ED = editor(); else appear();
     addEventListener('scroll', kick, { passive: true });
-    addEventListener('resize', () => { const w = document.documentElement.clientWidth; if (w !== lastW) PIN = false; if (w !== lastW || Math.abs(innerHeight - lastVH) > 140) rebuild(); else kick(); });
+    addEventListener('resize', () => { const w = document.documentElement.clientWidth; if (w !== lastW) PIN = acted = false; if (w !== lastW || Math.abs(innerHeight - lastVH) > 140) rebuild(); else kick(); });
     /* the text can get wider without the page getting taller (the other language, the web fonts arriving): the line keeps off it */
-    new MutationObserver(() => { PIN = false; rebuild(); }).observe(H, { attributes: true, attributeFilter: ['data-lang'] }); if (document.fonts) document.fonts.ready.then(() => rebuild());
-    if ('ResizeObserver' in window) { let h0 = 0; new ResizeObserver(() => { const h = document.body.scrollHeight; if (Math.abs(h - h0) > 4) { h0 = h; rebuild(); } }).observe(document.body); }
+    new MutationObserver(() => { PIN = acted = false; rebuild(); }).observe(H, { attributes: true, attributeFilter: ['data-lang'] }); if (document.fonts) document.fonts.ready.then(() => rebuild());
+    if ('ResizeObserver' in window) { let h0 = 0; new ResizeObserver(() => { const h = document.body.scrollHeight; if (!locked() && Math.abs(h - h0) > 4) { h0 = h; rebuild(); } }).observe(document.body); }
+    new MutationObserver(() => { if (stale && !locked()) rebuild(); }).observe(document.body, { attributes: true, attributeFilter: ['style'] });
     document.fonts && document.fonts.ready.then(rebuild); addEventListener('load', rebuild);
     strip.complete ? rebuild() : strip.addEventListener('load', rebuild);
     /* the form or the questions changed size (a switch, a message, an answer opening): redrawn right in the observer, before the frame is
        painted, so the cord never lags behind. Redrawing resizes neither, so no loop */
     const box = [$('#aform'), $('#faq')].filter(Boolean); if ('ResizeObserver' in window) { let was = ''; const size = () => box.map(e => e.offsetHeight).join() + (bookNow() || '');
-      const ro = new ResizeObserver(() => { const k = size(); if (was && k !== was && C) { PIN = true; redo(); } was = k; }); box.forEach(e => ro.observe(e)); }
+      const ro = new ResizeObserver(() => { const k = size(); if (was && k !== was && C) { PIN = acted; redo(); } if (!locked()) was = k; }); box.forEach(e => { ro.observe(e); for (const t of ['pointerdown', 'keydown']) e.addEventListener(t, () => { acted = true; }, true); }); }
     window.GL_ring = { line: () => C && { pts: C.pts, rng: C.rng, eye: C.iEye, lv: LV.map(d => [+d.dataset.f, parseFloat(d.style.left), parseFloat(d.style.top)]) }, marks: () => Object.assign(Object.fromEntries(SECS().map(s => [s.id, marks(s)])), { _t: Object.fromEntries(SECS().map(s => [s.id, texts(s)])), _w: innerWidth }), c: () => C && { n: C.n, L: Math.round(C.cum[C.n - 1]), iEye: C.iEye, win: C.win, rev: REV, tip: C.pts[Math.max(0, C.cum.findIndex(v => v >= REV))] }, at: L => C && C.pts[Math.max(0, C.cum.findIndex(v => v >= L))], frame };
   }
   /* measure only once Dayana's card has landed (it flies in) and the content has been laid */
