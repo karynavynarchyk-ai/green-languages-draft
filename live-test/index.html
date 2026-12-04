@@ -1257,6 +1257,8 @@ html[data-theme][data-btn] .zoom-text.lzt .lb-go:not(.btn-ghost):not(.btn-sm):ac
 #tscroll:not(.fits){padding-right:calc(var(--edge,var(--pad)) + 16px)!important}
 /* no floating «Записаться» button following the scroll on phones and tablets */
 .sticky{display:none!important}
+/* …so its 96 px of room under the page go too: the page ends after the footer's own padding (that keeps the Safari bar off the ©) (Karyna 04.12) */
+@media (max-width:1023px){body{padding-bottom:0}}
 @media (max-width:767px){.bigmark-foot{font-size:14.4vw;margin-top:24px;line-height:1}.final{padding-bottom:24px!important}}
 </style>
 <link rel="stylesheet" href="css/preview-buttons.css?v=20"><link rel="stylesheet" href="css/preview-ring.css?v=18"></head>
