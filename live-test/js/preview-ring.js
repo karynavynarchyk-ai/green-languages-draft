@@ -565,6 +565,11 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
       const K = C.knots; if (K && PIN && d.dataset.seg) { const j = +d.dataset.seg, L = C.cum[K[j]] + +d.dataset.t * (C.cum[K[j + 1]] - C.cum[K[j]]); k = K[j]; while (k < K[j + 1] && C.cum[k] < L) k++; }
       else if (K) { let j = 0; while (j < K.length - 2 && K[j + 1] <= k) j++; d.dataset.seg = j; d.dataset.t = (C.cum[k] - C.cum[K[j]]) / ((C.cum[K[j + 1]] - C.cum[K[j]]) || 1); }
       const p = C.pts[k]; placed.push(p); d.dataset.f = f; d.dataset.at = C.cum[k]; d.style.left = p[0] + 'px'; d.style.top = p[1] + 'px';
+      /* the same share of the cord lands elsewhere in the other language (the line is longer or shorter): a tag that would hang past
+         the screen edge slides along its cord to the nearest place where it is whole (04.12: B2 at 375, РУС) */
+      const box = d.querySelector('.lvl-t'), q0 = box && box.getBoundingClientRect(), W0 = document.documentElement.clientWidth;
+      if (q0 && (q0.left < 0 || q0.right > W0 - 2)) for (let j = 1; j < 200; j++) { const n = [k - j, k + j].find(i => i >= C.iEye && i < C.n && q0.left + C.pts[i][0] - p[0] >= 0 && q0.right + C.pts[i][0] - p[0] <= W0 - 2);
+        if (n != null) { d.dataset.at = C.cum[n]; d.style.left = C.pts[n][0] + 'px'; d.style.top = C.pts[n][1] + 'px'; break; } }
       /* a tag beside the send button that only clips its edge (320 px) steps those few px aside */
       const sb = $('#aform .btn-lg'), t = d.querySelector('.lvl-t'); if (sb && t) { const r = sb.getBoundingClientRect(), q = t.getBoundingClientRect(), o = q.right - r.left + 2;
         if (o > 0 && o < 16 && q.top < r.bottom && q.bottom > r.top) d.style.left = (p[0] - o) + 'px'; } });
