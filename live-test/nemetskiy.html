@@ -12,7 +12,7 @@ window.GL_EARLY={rows:fetch(U,{cache:'no-store',priority:'high'}).then(function(
 var go=function(){window.GL_PARSED=performance.now();setTimeout(function(){H.classList.remove('gl-wait')},1500)};
 if(document.readyState!=='loading')go();else document.addEventListener('readystatechange',function f(){if(document.readyState!=='loading'){document.removeEventListener('readystatechange',f);go()}})})();
 </script>
-<link rel="preload" href="js/gl-content.js?v=4" as="script" fetchpriority="high">
+<link rel="preload" href="js/gl-content.js?v=5" as="script" fetchpriority="high">
 <style>html.gl-wait body{visibility:hidden}</style>
 <title>Немецкий с нуля до C2 | Green Languages</title>
 <meta name="description" content="Онлайн-школа Даяны: немецкий с нуля до C2 в Zoom/Teams. Индивидуально, в паре и в группе. Первое занятие бесплатно.">
@@ -121,7 +121,7 @@ html[data-lang=ru] [data-l=ru],html[data-lang=uk] [data-l=uk]{display:revert}
   .lang{margin-left:0}
   .burger{display:none}
 }
-.mnav{position:fixed;inset:0;z-index:50;background:rgba(232,219,210,.97);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);padding:96px var(--pad) var(--s6);display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility 0s .3s}
+.mnav{position:fixed;inset:0;z-index:50;background:rgb(232,219,210);padding:96px var(--pad) var(--s6);display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility 0s .3s}
 .menu-open .mnav{opacity:1;visibility:visible;transition:opacity .3s var(--ease)}
 .mnav a.lnk{font-family:var(--serif);font-size:30px;line-height:36px;padding:var(--s4) 0;border-bottom:1px solid var(--line);opacity:0;transform:translateY(24px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .menu-open .mnav a.lnk{opacity:1;transform:none}
@@ -1040,7 +1040,7 @@ html:not(.fx-motion) :is(.shade,.hang,.tcard,.rcard,.ptag){animation:none!import
 .row-foot,.rq-more{justify-content:center!important;flex-wrap:wrap;column-gap:24px}
 @media (min-width:1024px){.rq-grid{--cw:320px}}
 #tline .tcard,#rline .rcard,.rq-grid>.rq{scroll-snap-align:center!important}
-#tline .tcard,#rline .rcard,.rq-grid>.rq{transition:scale .35s var(--ease),opacity .35s var(--ease)}
+#tline .tcard,#rline .rcard,.rq-grid>.rq{transition:scale .35s var(--ease),opacity .35s var(--ease);will-change:scale,opacity}   /* own layers: the photos' shadows are not repainted while the strip moves */
 #tline .tcard:not(.is-c),#rline .rcard:not(.is-c),.rq-grid>.rq:not(.is-c){scale:.92;opacity:.86}
 #tscroll:not(.fits),#rline:not(.fits),.rq-grid:not(.fits){cursor:grab}
 .dragging{cursor:grabbing!important;user-select:none}
@@ -1123,6 +1123,8 @@ html.zoomed .totop,.menu-open .totop{visibility:hidden;opacity:0}
   .foot .wrap>img{order:1}.foot .foot-soc{order:2;justify-content:center;flex-wrap:wrap}.foot .wrap>nav:not(.foot-soc){order:3;justify-content:center;flex-wrap:wrap}.foot .wrap>span{order:4}
 }
 @media (min-width:1024px){.foot .wrap{display:grid;grid-template-columns:auto auto 1fr auto;column-gap:var(--s6);align-items:center}.foot .foot-soc{justify-self:center}}
+/* 1024–1279: the footer does not fit one line (links ran into each other), so two even rows: logo over ©, social links over the legal ones */
+@media (min-width:1024px) and (max-width:1279px){.foot .wrap{grid-template-columns:auto 1fr auto;row-gap:12px}.foot .wrap>img{grid-column:1;grid-row:1}.foot .foot-soc{grid-column:3;grid-row:1;justify-self:end}.foot .wrap>span{grid-column:1;grid-row:2}.foot .wrap>nav:not(.foot-soc){grid-column:3;grid-row:2;justify-self:end}}
 /* desktop first screen (29.11, variant 1): text and Dayana in two equal halves of one centred grid, both on the vertical centre of the screen below the header */
 @media (min-width:1024px){
   html:not([data-edit="1"]) .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;min-height:100svh;padding-top:104px;padding-bottom:96px;column-gap:clamp(40px,5vw,96px)}
@@ -1216,7 +1218,8 @@ html[data-theme][data-btn] .zoom-text.lzt .lb-go:not(.btn-ghost):not(.btn-sm):ac
   .mdd-p a{min-height:44px;padding:10px 0;white-space:normal}
   .mdd-p .dd-foot{flex-direction:column;gap:0;padding-top:8px;border-top:1px solid var(--line)}
   /* scrolled menu items fade out under the header instead of running into the logo and the language switch */
-  .mnav{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 76px,#000 100px);mask-image:linear-gradient(to bottom,transparent 0,transparent 76px,#000 100px)}
+  /* (a solid cover in the menu's own colour, not a mask on the panel: a mask let the page show through under the logo, Karyna 04.12) */
+  .mnav::before{content:"";position:fixed;z-index:2;top:0;left:0;right:0;height:100px;background:inherit;-webkit-mask-image:linear-gradient(to bottom,#000 76px,transparent 100px);mask-image:linear-gradient(to bottom,#000 76px,transparent 100px);pointer-events:none}
   .foot-soc{row-gap:8px}
 }
 /* elements the app switches off must really disappear (the page's own display rules — .btn, menu rows — would otherwise win over [hidden]) */
@@ -1250,6 +1253,8 @@ html[data-theme][data-btn] .zoom-text.lzt .lb-go:not(.btn-ghost):not(.btn-sm):ac
 /* carousels of teachers and stories (02.12): the first card rests at the block's left text edge and the last at the right one —
    no half-screen padding that let the end cards travel to the middle and left an empty field; --edge is measured in JS */
 #tscroll,#rline,.rq-grid:not(.fits){padding-inline:var(--edge,var(--pad))!important;scroll-padding-inline:var(--edge,var(--pad))!important}
+/* the tape on the last polaroid's corner sticks out ~11 px once that card grows to the centre size: room for it, so the strip's length never changes mid-swipe (Karyna 04.12: рывки справа) */
+#tscroll:not(.fits){padding-right:calc(var(--edge,var(--pad)) + 16px)!important}
 /* no floating «Записаться» button following the scroll on phones and tablets */
 .sticky{display:none!important}
 @media (max-width:767px){.bigmark-foot{font-size:14.4vw;margin-top:24px;line-height:1}.final{padding-bottom:24px!important}}
@@ -1323,7 +1328,7 @@ html[data-theme][data-btn] .zoom-text.lzt .lb-go:not(.btn-ghost):not(.btn-sm):ac
 .pg-ph .pc-nm{top:88%}
 .pc-nm small{display:block;margin-top:.45em;font-family:var(--sans,Manrope),system-ui,sans-serif;font-size:max(3.4cqw,9px);line-height:1.2;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
 </style>
-<script src="js/gl-content.js?v=4" defer></script>
+<script src="js/gl-content.js?v=5" defer></script>
 </head>
 <body>
 <a class="skip" href="#main"><span data-l="ru" data-k="nemetskiy.3960167">К содержанию</span><span data-l="uk" data-k="nemetskiy.3960167">До змісту</span></a>

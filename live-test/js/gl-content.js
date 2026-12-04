@@ -473,3 +473,7 @@
     if (live) try { localStorage.setItem(CACHE, JSON.stringify(c)); } catch (e) {}   /* only content that really came from the app is remembered */
   }, show);
 })();
+
+/* questions: opening one closes the others in the same list (Karyna 04.12); the «Направления» menu (details.mdd) is not a list of questions */
+document.addEventListener('toggle', e => { const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.open || d.classList.contains('mdd') || !d.parentElement) return;
+  for (const o of d.parentElement.children) if (o !== d && o.tagName === 'DETAILS' && o.open && !o.classList.contains('mdd')) o.open = false; }, true);

@@ -12,7 +12,7 @@ window.GL_EARLY={rows:fetch(U,{cache:'no-store',priority:'high'}).then(function(
 var go=function(){window.GL_PARSED=performance.now();setTimeout(function(){H.classList.remove('gl-wait')},1500)};
 if(document.readyState!=='loading')go();else document.addEventListener('readystatechange',function f(){if(document.readyState!=='loading'){document.removeEventListener('readystatechange',f);go()}})})();
 </script>
-<link rel="preload" href="js/gl-content.js?v=4" as="script" fetchpriority="high">
+<link rel="preload" href="js/gl-content.js?v=5" as="script" fetchpriority="high">
 <style>html.gl-wait body{visibility:hidden}</style>
 <title>Английский и немецкий онлайн | Green Languages</title>
 <meta name="description" content="Онлайн-школа Даяны: английский и немецкий в Zoom/Teams с нуля до C2. Для учёбы, работы и жизни в Европе. Первое занятие бесплатно.">
@@ -121,7 +121,7 @@ html[data-lang=ru] [data-l=ru],html[data-lang=uk] [data-l=uk]{display:revert}
   .lang{margin-left:0}
   .burger{display:none}
 }
-.mnav{position:fixed;inset:0;z-index:50;background:rgba(232,219,210,.97);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);padding:96px var(--pad) var(--s6);display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility 0s .3s}
+.mnav{position:fixed;inset:0;z-index:50;background:rgb(232,219,210);padding:96px var(--pad) var(--s6);display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility 0s .3s}
 .menu-open .mnav{opacity:1;visibility:visible;transition:opacity .3s var(--ease)}
 .mnav a.lnk{font-family:var(--serif);font-size:30px;line-height:36px;padding:var(--s4) 0;border-bottom:1px solid var(--line);opacity:0;transform:translateY(24px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .menu-open .mnav a.lnk{opacity:1;transform:none}
@@ -1040,7 +1040,7 @@ html:not(.fx-motion) :is(.shade,.hang,.tcard,.rcard,.ptag){animation:none!import
 .row-foot,.rq-more{justify-content:center!important;flex-wrap:wrap;column-gap:24px}
 @media (min-width:1024px){.rq-grid{--cw:320px}}
 #tline .tcard,#rline .rcard,.rq-grid>.rq{scroll-snap-align:center!important}
-#tline .tcard,#rline .rcard,.rq-grid>.rq{transition:scale .35s var(--ease),opacity .35s var(--ease)}
+#tline .tcard,#rline .rcard,.rq-grid>.rq{transition:scale .35s var(--ease),opacity .35s var(--ease);will-change:scale,opacity}   /* own layers: the photos' shadows are not repainted while the strip moves */
 #tline .tcard:not(.is-c),#rline .rcard:not(.is-c),.rq-grid>.rq:not(.is-c){scale:.92;opacity:.86}
 #tscroll:not(.fits),#rline:not(.fits),.rq-grid:not(.fits){cursor:grab}
 .dragging{cursor:grabbing!important;user-select:none}
@@ -1123,6 +1123,8 @@ html.zoomed .totop,.menu-open .totop{visibility:hidden;opacity:0}
   .foot .wrap>img{order:1}.foot .foot-soc{order:2;justify-content:center;flex-wrap:wrap}.foot .wrap>nav:not(.foot-soc){order:3;justify-content:center;flex-wrap:wrap}.foot .wrap>span{order:4}
 }
 @media (min-width:1024px){.foot .wrap{display:grid;grid-template-columns:auto auto 1fr auto;column-gap:var(--s6);align-items:center}.foot .foot-soc{justify-self:center}}
+/* 1024–1279: the footer does not fit one line (links ran into each other), so two even rows: logo over ©, social links over the legal ones */
+@media (min-width:1024px) and (max-width:1279px){.foot .wrap{grid-template-columns:auto 1fr auto;row-gap:12px}.foot .wrap>img{grid-column:1;grid-row:1}.foot .foot-soc{grid-column:3;grid-row:1;justify-self:end}.foot .wrap>span{grid-column:1;grid-row:2}.foot .wrap>nav:not(.foot-soc){grid-column:3;grid-row:2;justify-self:end}}
 /* desktop first screen (29.11, variant 1): text and Dayana in two equal halves of one centred grid, both on the vertical centre of the screen below the header */
 @media (min-width:1024px){
   html:not([data-edit="1"]) .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;min-height:100svh;padding-top:104px;padding-bottom:96px;column-gap:clamp(40px,5vw,96px)}
@@ -1216,7 +1218,8 @@ html[data-theme][data-btn] .zoom-text.lzt .lb-go:not(.btn-ghost):not(.btn-sm):ac
   .mdd-p a{min-height:44px;padding:10px 0;white-space:normal}
   .mdd-p .dd-foot{flex-direction:column;gap:0;padding-top:8px;border-top:1px solid var(--line)}
   /* scrolled menu items fade out under the header instead of running into the logo and the language switch */
-  .mnav{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 76px,#000 100px);mask-image:linear-gradient(to bottom,transparent 0,transparent 76px,#000 100px)}
+  /* (a solid cover in the menu's own colour, not a mask on the panel: a mask let the page show through under the logo, Karyna 04.12) */
+  .mnav::before{content:"";position:fixed;z-index:2;top:0;left:0;right:0;height:100px;background:inherit;-webkit-mask-image:linear-gradient(to bottom,#000 76px,transparent 100px);mask-image:linear-gradient(to bottom,#000 76px,transparent 100px);pointer-events:none}
   .foot-soc{row-gap:8px}
 }
 /* elements the app switches off must really disappear (the page's own display rules — .btn, menu rows — would otherwise win over [hidden]) */
@@ -1250,6 +1253,8 @@ html[data-theme][data-btn] .zoom-text.lzt .lb-go:not(.btn-ghost):not(.btn-sm):ac
 /* carousels of teachers and stories (02.12): the first card rests at the block's left text edge and the last at the right one —
    no half-screen padding that let the end cards travel to the middle and left an empty field; --edge is measured in JS */
 #tscroll,#rline,.rq-grid:not(.fits){padding-inline:var(--edge,var(--pad))!important;scroll-padding-inline:var(--edge,var(--pad))!important}
+/* the tape on the last polaroid's corner sticks out ~11 px once that card grows to the centre size: room for it, so the strip's length never changes mid-swipe (Karyna 04.12: рывки справа) */
+#tscroll:not(.fits){padding-right:calc(var(--edge,var(--pad)) + 16px)!important}
 /* no floating «Записаться» button following the scroll on phones and tablets */
 .sticky{display:none!important}
 @media (max-width:767px){.bigmark-foot{font-size:14.4vw;margin-top:24px;line-height:1}.final{padding-bottom:24px!important}}
@@ -1517,7 +1522,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
     +'<div><button type="button" class="btn btn-ghost" data-ck="no"><span data-l="ru">Отказать</span><span data-l="uk">Відмовити</span></button><button type="button" class="btn" data-ck="yes"><span data-l="ru">Принять</span><span data-l="uk">Прийняти</span></button></div>';
   b.addEventListener('click',e=>{const k=e.target.closest('[data-ck]');if(!k)return;try{localStorage.setItem('gl-cookie',k.dataset.ck)}catch(_){}b.remove()});document.body.appendChild(b)})();
 /* photos further down start loading once the page itself is in (iPhone Safari waits too long with loading=lazy, so frames showed up empty while scrolling); cards laid in later from the app are caught by the second pass */
-addEventListener('load',()=>{const go=()=>document.querySelectorAll('img[loading="lazy"]:not(#gallery img)').forEach(i=>{i.loading='eager'});/* the 76 screenshots in «Все отзывы» (6 MB) load when that window opens, not for every visitor */setTimeout(go,800);setTimeout(go,4000)});
+addEventListener('load',()=>{/* 04.12: not all at once (7 MB for a visitor who never scrolls): a photo starts loading two screens before it comes into view, and a card strip loads whole when the strip comes near (its own scroll box clips the cards to the side, so they are watched through it), so a fast swipe finds them ready; pictures this layout hides (old cords, eucalyptus on other widths) are not fetched; the 76 screenshots in «Все отзывы» (6 MB) load when that window opens */const strip=i=>i.closest('#tscroll,#rline,.rq-grid')||i,load=t=>(t.tagName==='IMG'?[t]:t.querySelectorAll('img[loading="lazy"]')).forEach(i=>{if(i.getClientRects().length){i.loading='eager';/* decoded ahead, not on the frame a swipe first shows it */if(i.decode)i.decode().catch(()=>{})}});const seen=new WeakSet(),done=new WeakSet(),io='IntersectionObserver' in window&&new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){done.add(e.target);load(e.target);io.unobserve(e.target)}}),{rootMargin:'200% 0px'});/* the second pass catches cards the app laid in later: in a strip already near, they load at once */const go=()=>document.querySelectorAll('img[loading="lazy"]:not(#gallery img)').forEach(i=>{if(!i.getClientRects().length)return;const t=strip(i);if(!io||done.has(t))return load(i);if(!seen.has(t)){seen.add(t);io.observe(t)}});setTimeout(go,800);setTimeout(go,4000)});
 addEventListener('scroll',()=>{if(document.body.style.position!=='fixed')root.classList.toggle('scrolled',scrollY>8)},{passive:true});
 /* back to top: shows after the first screen; steps aside while the request form or the footer is on screen, so it never covers a field or a link */
 (()=>{const b=document.createElement('button');b.type='button';b.className='totop';b.setAttribute('aria-label','Наверх');b.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 14V4M4.5 8.5 9 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(b);b.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));const near=new Set(),tick=()=>{if(document.body.style.position==='fixed')return;b.classList.toggle('on',scrollY>innerHeight*.9&&!near.size)};addEventListener('scroll',tick,{passive:true});if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?near.add(e.target):near.delete(e.target));tick()});document.querySelectorAll('#aform,footer').forEach(el=>io.observe(el))}tick()})();
@@ -1744,7 +1749,7 @@ addEventListener('scroll',revKick,{passive:true});
 /* ---- level tags hanging on the thread ---- */
 const LVBOX=document.createElement('div');LVBOX.className='lvls';LVBOX.id='lvls';LVBOX.setAttribute('aria-hidden','true');document.body.appendChild(LVBOX);
 const LV=LEVELS.map((t,i)=>{const d=document.createElement('div');d.className='lvl';d.style.setProperty('--a',[-6,5,-4,6,-5,4,-5][i]+'deg');
-  d.innerHTML='<span class="lvl-p"><span class="lvl-t"><img src="img/kit/tag.webp" alt=""><b>'+t+'</b></span><img class="lvl-bow" src="img/bow.webp" alt=""></span>';LVBOX.appendChild(d);return d});
+  d.innerHTML='<span class="lvl-p"><span class="lvl-t"><img src="img/kit/tag-s.webp" alt=""><b>'+t+'</b></span><img class="lvl-bow" src="img/bow.webp" alt=""></span>';LVBOX.appendChild(d);return d});
 function atLen(f){const L=CUM[CUM.length-1]*f;let i=1;while(i<CUM.length-1&&CUM[i]<L)i++;return PATH[i]}
 const LVBLOCK='.pc,.rq,.pbox,.pick,h1,h2,.sub,.hint,.btn,.eyebrow,.qa,.more,.pnote,.contacts,.ltoggle,.knot,.dcard,.rnote,.sig,.vseal';
 function placeLevels(){LVBOX.style.height=document.documentElement.scrollHeight+'px';const tot=CUM[CUM.length-1]||0;if(!PATH.length){LV.forEach(d=>d.style.display='none');return}
@@ -1796,8 +1801,9 @@ function initCarousels(){
       sc.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
 /* the scroll range ends where the cards end: the slightly turned paper notes under the polaroids must not add an empty strip at the end */
       const limit=()=>{if(sc.id!=='tscroll'&&sc.id!=='rline'&&!sc.matches('.rq-grid')||sc.classList.contains('fits'))return;const its=items(),l=its[its.length-1];if(!l)return;
-        const e=parseFloat(getComputedStyle(sc).paddingRight)||0,mx=Math.max(0,Math.round(l.offsetLeft+l.offsetWidth+e-sc.clientWidth));if(sc.scrollLeft>mx+1)sc.scrollLeft=mx};
-      sc.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;limit();mark()})},{passive:true});
+        const e=parseFloat(getComputedStyle(sc).paddingRight)||0,mx=Math.max(0,Math.round(l.offsetLeft+l.offsetWidth+e-sc.clientWidth));if(sc.scrollLeft>mx+1)sc.scrollTo({left:mx,behavior:'smooth'})};
+      /* the range is trimmed once the strip stops, never mid-swipe: pulling it back during a fling fought the finger and the snapping (Karyna 04.12: рывки справа) */
+      let te=0;sc.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;mark()});clearTimeout(te);te=setTimeout(limit,160)},{passive:true});
       /* resize: new inset; the card in the middle stays in the middle; when the cards start or stop fitting, rebuild */
       let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{GL_edge(sc);const was=sc.classList.contains('fits'),c=sc.querySelector('.is-c');if(fit()!==was){initCarousels();return}if(!was&&c)center(c);mark()})})}})}
 const __gd=window.GL_decorate;window.GL_decorate=()=>{__gd();requestAnimationFrame(initCarousels)};
@@ -2131,6 +2137,6 @@ const RMQ2=matchMedia('(prefers-reduced-motion: reduce)').matches;document.query
 (()=>{const ss=document.querySelectorAll('main section');if(!('IntersectionObserver' in window)){ss.forEach(x=>x.classList.add('cord-on'));return}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('cord-on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -15% 0px'});ss.forEach(x=>io.observe(x))})();
 </script>
-<script src="js/gl-content.js?v=4" defer></script>
+<script src="js/gl-content.js?v=5" defer></script>
 </body>
 </html>
