@@ -1010,8 +1010,24 @@ html #hero .sub{color:#A07A3A;text-shadow:0 1px 0 rgba(255,255,255,.75),0 -1px 0
 .fbow{position:absolute;z-index:3;width:150px;max-width:none;height:auto;right:-62px;top:-128px;clip-path:inset(33% 0 0 0);transform-origin:49.2% 54.4%;transform:rotate(-32deg);pointer-events:none;filter:drop-shadow(0 4px 6px rgba(59,40,40,.18))}
 .af-via .seg label>span{display:flex;align-items:center;gap:8px}
 .af-via svg,.contacts a svg{width:18px;height:18px;flex:0 0 18px}
-.via-note{display:block;margin-top:8px;font-size:13px;line-height:18px;color:var(--ink-2)}
-.via-note[hidden],.knot .btn [hidden]{display:none}
+/* one slot under the messenger switch holds both notes, both languages and the status message, stacked in one grid cell:
+   its height is that of the longest note at this width, so switching never moves the button (and the cord and the bow with it) */
+.via-slot{display:grid;margin-top:8px}
+.via-slot>*{grid-area:1/1;margin:0;min-width:0}
+.via-note{font-size:13px;line-height:18px;color:var(--ink-2)}
+.via-slot .via-note,.via-slot .via-note[hidden]{display:grid}
+.via-slot .via-note[hidden]{visibility:hidden}
+.via-slot .af-msg{font-size:13px;line-height:18px}   /* the note's own type, so a message takes its place line for line */
+.via-slot:has(.af-msg:not(:empty)) .via-note{visibility:hidden}
+#aform .btn[type=submit]{display:inline-grid;grid-template-columns:minmax(0,auto);justify-content:center;align-content:center;justify-items:center;text-align:center}
+#aform .btn[type=submit]>[data-for]{grid-area:1/1;display:grid}
+#aform .btn[type=submit]>[data-for][hidden]{display:grid;visibility:hidden}
+#aform .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+#aform .seg label>span{height:100%;justify-content:center;text-align:center}
+#aform .seg label>span:not(:has(svg)){display:grid;justify-items:center;align-content:center}
+html[data-lang] #aform :is(.via-note,.btn>[data-for],.seg label>span)>[data-l]{grid-area:1/1;display:block;visibility:hidden}
+html[data-lang=ru] #aform :is(.via-note,.btn>[data-for],.seg label>span)>[data-l=ru],html[data-lang=uk] #aform :is(.via-note,.btn>[data-for],.seg label>span)>[data-l=uk]{visibility:inherit}
+@media (max-width:374px){#aform .btn[type=submit]{padding-left:12px!important;padding-right:12px!important;white-space:normal!important}}
 .contacts a{padding:12px 18px 12px 16px;font-weight:600}
 .contacts a .go{width:14px;height:14px;flex:0 0 14px;opacity:.55;transition:transform .25s var(--ease),opacity .25s}
 .contacts a:hover .go,.contacts a:focus-visible .go{transform:translate(2px,-2px);opacity:1}
@@ -1467,8 +1483,7 @@ html[data-theme][data-btn] .zoom-text.lzt .lb-go:not(.btn-ghost):not(.btn-sm):ac
         <label class="af"><span class="af-l"><span data-l="ru">Уровень</span><span data-l="uk">Рівень</span></span><select name="level" data-opts="lvl"></select></label>
         <label class="af af-wide"><span class="af-l"><span data-l="ru">Комментарий или вопрос</span><span data-l="uk">Коментар або питання</span></span><textarea name="note" rows="4"></textarea></label>
         <label class="af-ok af-wide"><input type="checkbox" name="consent" required><span><span data-l="ru">Согласен(на) на обработку данных (<a href="datenschutz.html">Datenschutz</a>)</span><span data-l="uk">Погоджуюся на обробку даних (<a href="datenschutz.html">Datenschutz</a>)</span></span></label>
-        <p class="af-msg" id="afmsg" role="status" aria-live="polite"></p>
-        <div class="af af-wide af-via"><span class="af-l"><span data-l="ru">Куда отправить заявку</span><span data-l="uk">Куди надіслати заявку</span></span><div class="seg" role="radiogroup"><label><input type="radio" name="via" value="tg" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z M9 13l9-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Telegram</span></label><label><input type="radio" name="via" value="wa"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>WhatsApp</span></label></div><small class="via-note" data-for="tg"><span data-l="ru">Откроется чат с Даяной. Текст заявки подставится сам, а если нет — он уже скопирован: останется вставить и отправить.</span><span data-l="uk">Відкриється чат із Даяною. Текст заявки підставиться сам, а якщо ні — він уже скопійований: залишиться вставити й надіслати.</span></small><small class="via-note" data-for="wa" hidden><span data-l="ru">Откроется WhatsApp с готовым текстом заявки: останется нажать «Отправить».</span><span data-l="uk">Відкриється WhatsApp із готовим текстом заявки: залишиться натиснути «Надіслати».</span></small></div>
+        <div class="af af-wide af-via"><span class="af-l"><span data-l="ru">Куда отправить заявку</span><span data-l="uk">Куди надіслати заявку</span></span><div class="seg" role="radiogroup"><label><input type="radio" name="via" value="tg" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z M9 13l9-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Telegram</span></label><label><input type="radio" name="via" value="wa"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>WhatsApp</span></label></div><div class="via-slot"><small class="via-note" data-for="tg"><span data-l="ru">Откроется чат с Даяной. Текст заявки подставится сам, а если нет — он уже скопирован: останется вставить и отправить.</span><span data-l="uk">Відкриється чат із Даяною. Текст заявки підставиться сам, а якщо ні — він уже скопійований: залишиться вставити й надіслати.</span></small><small class="via-note" data-for="wa" hidden><span data-l="ru">Откроется WhatsApp с готовым текстом заявки: останется нажать «Отправить».</span><span data-l="uk">Відкриється WhatsApp із готовим текстом заявки: залишиться натиснути «Надіслати».</span></small><p class="af-msg" id="afmsg" role="status" aria-live="polite"></p></div></div>
         <div class="knot af-wide" id="knot"><button class="btn btn-lg" type="submit" data-via="tg"><span data-for="tg"><span data-l="ru">Отправить заявку в Telegram</span><span data-l="uk">Надіслати заявку в Telegram</span></span><span data-for="wa" hidden><span data-l="ru">Отправить заявку в WhatsApp</span><span data-l="uk">Надіслати заявку у WhatsApp</span></span></button></div>
       </form>
       <p class="ltests"><span data-l="ru"><span>Не знаете уровень?</span> Пройдите тест: </span><span data-l="uk"><span>Не знаєте рівень?</span> Пройдіть тест: </span><span class="nw"><a href="test-en.html">English</a> · <a href="test-de.html">Deutsch</a></span></p>
@@ -2083,7 +2098,8 @@ addEventListener('resize',rejoin);addEventListener('load',rejoin);heroImg.addEve
     lvl:[['С нуля','З нуля'],['A1','A1'],['A2','A2'],['B1','B1'],['B2','B2'],['C1','C1'],['C2','C2'],['Не знаю','Не знаю']]};
   const uk=()=>document.documentElement.dataset.lang==='uk',fill=()=>f.querySelectorAll('select[data-opts]').forEach(sel=>{const i=sel.selectedIndex;sel.innerHTML=T[sel.dataset.opts].map(o=>'<option>'+o[uk()?1:0]+'</option>').join('');sel.selectedIndex=Math.max(0,i)});
   fill();new MutationObserver(fill).observe(document.documentElement,{attributes:true,attributeFilter:['data-lang']});
-  const msg=document.getElementById('afmsg'),say=(ru,ukr)=>{msg.textContent=uk()?ukr:ru};
+  /* one status message, in both languages (it follows the switch); each new one replaces the last */
+  const msg=document.getElementById('afmsg'),say=(ru,ukr)=>msg.replaceChildren(...[['ru',ru],['uk',ukr]].map(([l,t])=>{const s=document.createElement('span');s.dataset.l=l;s.textContent=t;return s}));
   let via='tg';document.querySelectorAll('[data-via]').forEach(b=>b.addEventListener('click',()=>{via=b.dataset.via}));
   f.addEventListener('submit',async e=>{e.preventDefault();const d=new FormData(f),name=(d.get('name')||'').trim(),U=uk();
     f.name.classList.toggle('bad',!name);if(!name){say('Напишите, пожалуйста, имя.','Напишіть, будь ласка, ім’я.');f.name.focus();return}
@@ -2099,12 +2115,12 @@ addEventListener('resize',rejoin);addEventListener('load',rejoin);heroImg.addEve
     /* copy first (the page must still be in front), open the chat in the same click so the browser allows it */
     const cp=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(text).then(()=>true,()=>false):Promise.resolve(false);
     window.open('https://t.me/'+tgU+'?text='+encodeURIComponent(text),'_blank','noopener');
-    const ok=await cp;
+    const ok=await cp;if(via!=='tg')return;
     if(ok)say('Открываем Telegram. Если текста заявки нет в поле сообщения, вставьте его: он скопирован.','Відкриваємо Telegram. Якщо тексту заявки немає в полі повідомлення, вставте його: він скопійований.');
     else{say('Открываем Telegram. Если текст не подставился, скопируйте заявку отсюда и вставьте в чат:\n\n'+text,'Відкриваємо Telegram. Якщо текст не підставився, скопіюйте заявку звідси й вставте в чат:\n\n'+text);msg.style.whiteSpace='pre-wrap'}})})();
 
 /* where the request goes: the choice above the button sets its text and what happens */
-(()=>{const f=document.getElementById('aform'),b=f&&f.querySelector('.btn[type=submit]');if(!b)return;f.addEventListener('change',e=>{if(e.target.name!=='via')return;const w=e.target.value;b.dataset.via=w;f.querySelectorAll('[data-for]').forEach(x=>x.hidden=x.dataset.for!==w)})})();
+(()=>{const f=document.getElementById('aform'),b=f&&f.querySelector('.btn[type=submit]');if(!b)return;f.addEventListener('change',e=>{if(e.target.name!=='via')return;const w=e.target.value,m=document.getElementById('afmsg');m.textContent='';m.style.whiteSpace='';b.dataset.via=w;f.querySelectorAll('[data-for]').forEach(x=>x.hidden=x.dataset.for!==w)})})();
 /* prices, variant C: the five plans become a list of formats and one large card; the card is rebuilt from the plan (prices from the app land in the plan first) */
 (()=>{const sec=document.getElementById('prices'),wrap=sec&&sec.querySelector('.pbox-wrap');if(!wrap)return;const items=()=>[...sec.querySelectorAll('#pline .pitem')];
   const box=document.createElement('div');box.className='pc-c';box.innerHTML='<div class="fm" role="tablist"></div><div class="big pitem" role="tabpanel" aria-live="polite"></div>';wrap.appendChild(box);

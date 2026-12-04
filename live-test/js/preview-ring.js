@@ -64,8 +64,16 @@
     return o;
   }
   let mapKey = '', maps = {};
+  /* her own lines run through the last section as fixed offsets from its top, but the form changes height (language, message, a resized
+     comment field). [form top, form bottom] from the section's top as she drew each width (04.12): the line is tied to the form's
+     edges, its last 260 px and the bow rigidly to the bottom one */
+  const BOOK = { m360: [340, 1412], m375: [312, 1388], m390: [272, 1330], m393: [272, 1330], m402: [272, 1330], m412: [272, 1330], m430: [272, 1330],
+    w768: [264, 1084], w820: [264, 1084], w1024: [96, 1132], w1280: [96, 932], w1366: [96, 932], w1440: [96, 932], w1536: [96, 932], w1920: [96, 932] };
+  const bookNow = () => { const e = document.getElementById('book'), f = document.getElementById('aform'); if (!e || !f) return null; const t = lay(f) - lay(e); return [t, t + f.offsetHeight]; };
+  function bookMap(bp) { const r = BOOK[bp], c = r && bookNow(); return c ? [[0, 0], [r[0], c[0]], [r[1] - 260, c[1] - 260], [r[1], c[1]]] : null; }
   /* pairs [y at 390, y here] of one section, both ways increasing */
   function secMap(id, bp) {
+    if (id === 'book' && BOOK[bp]) return bookMap(bp);
     const ref = MK[bp] && MK[bp][id], e = document.getElementById(id); if (!ref || !e) return null;
     const k = innerWidth + '|' + innerHeight + '|' + document.documentElement.scrollHeight; if (k !== mapKey) { mapKey = k; maps = {}; }
     if (maps[bp + id] !== undefined) return maps[bp + id];
@@ -551,7 +559,10 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
       if (!saved) {   /* where she hung a tag, it stays (Karyna 04.12) */ let best = Math.max(f, prev + .02), bc = 1e18; const st = [0]; for (let k = 1; k <= 75; k++) st.push(k * .004, -k * .004);
         /* the levels keep their order along the cord */
         for (const v of st) { const g = f + v; if (g < .02 || g > .98 - (LEVELS.length - 1 - i) * .02 || g < prev + .02) continue; const c = cost(C.pts[at(g)], placed) + Math.abs(v) * 2000; if (c < bc) { bc = c; best = g; } if (c < 1) break; } f = best; }
-      prev = f; const k = at(f), p = C.pts[k]; placed.push(p); d.dataset.f = f; d.dataset.at = C.cum[k]; d.style.left = p[0] + 'px'; d.style.top = p[1] + 'px'; });
+      prev = f; const k = at(f), p = C.pts[k]; placed.push(p); d.dataset.f = f; d.dataset.at = C.cum[k]; d.style.left = p[0] + 'px'; d.style.top = p[1] + 'px';
+      /* a tag beside the send button that only clips its edge (320 px) steps those few px aside */
+      const sb = $('#aform .btn-lg'), t = d.querySelector('.lvl-t'); if (sb && t) { const r = sb.getBoundingClientRect(), q = t.getBoundingClientRect(), o = q.right - r.left + 2;
+        if (o > 0 && o < 16 && q.top < r.bottom && q.bottom > r.top) d.style.left = (p[0] - o) + 'px'; } });
   }
   const inView = el => { const r = el.getBoundingClientRect(); return r.bottom > -40 && r.top < innerHeight + 40; };
   let REV = 0, revT = 0, T0 = 0, TIP = 1, tAt = 0, HI = 0;   /* TIP: the sharp tip, it melts away once the cord is tied (Karyna 03.12) */   /* T0: when the cord was first shown; it starts drawing from the top a moment later */
@@ -584,7 +595,10 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     if (LY.end.on && inView(LY.end.cv)) draw(LY.end, ph, pull, amp);
   }
   let raf = 0; const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
-  let rb = 0; const rebuild = () => { clearTimeout(rb); rb = setTimeout(() => { lastW = document.documentElement.clientWidth; lastVH = innerHeight; build(); }, 120); };
+  let rb = 0; const redo = () => { clearTimeout(rb); lastW = document.documentElement.clientWidth; lastVH = innerHeight;
+    const old = C, tied = old && REV >= old.cum[old.n - 1] - 2; build();
+    if (tied && C !== old) { REV = C.cum[C.n - 1]; frame(); } };   /* a tied bow stays tied when the cord's length changes */
+  const rebuild = () => { clearTimeout(rb); rb = setTimeout(redo, 120); };
 
 
   /* ---- the editor (preview-ring.html?nit): the blocks are locked, only the line moves ---- */
@@ -747,6 +761,8 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     if ('ResizeObserver' in window) { let h0 = 0; new ResizeObserver(() => { const h = document.body.scrollHeight; if (Math.abs(h - h0) > 4) { h0 = h; rebuild(); } }).observe(document.body); }
     document.fonts && document.fonts.ready.then(rebuild); addEventListener('load', rebuild);
     strip.complete ? rebuild() : strip.addEventListener('load', rebuild);
+    /* the form changed size: the cord and the bow follow in the very next frame. Redrawing never resizes the form, so no loop */
+    const fm = $('#aform'); if (fm && 'ResizeObserver' in window) { let was = '', req = 0; new ResizeObserver(() => { const k = (bookNow() || []).join(); if (was && k !== was && C && !req) req = requestAnimationFrame(() => { req = 0; redo(); }); was = k; }).observe(fm); }
     window.GL_ring = { line: () => C && { pts: C.pts, rng: C.rng, eye: C.iEye, lv: LV.map(d => [+d.dataset.f, parseFloat(d.style.left), parseFloat(d.style.top)]) }, marks: () => Object.assign(Object.fromEntries(SECS().map(s => [s.id, marks(s)])), { _t: Object.fromEntries(SECS().map(s => [s.id, texts(s)])), _w: innerWidth }), c: () => C && { n: C.n, L: Math.round(C.cum[C.n - 1]), iEye: C.iEye, win: C.win, rev: REV, tip: C.pts[Math.max(0, C.cum.findIndex(v => v >= REV))] }, at: L => C && C.pts[Math.max(0, C.cum.findIndex(v => v >= L))], frame };
   }
   /* measure only once Dayana's card has landed (it flies in) and the content has been laid */
