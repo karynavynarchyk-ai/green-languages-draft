@@ -1,0 +1,11 @@
+# системные файлы, копии Finder/iCloud и временное
+.DS_Store
+._*
+* [2-9]
+* [2-9].*
+__pycache__/
+*.log
+*.tmp
+*.bak
+.env
+.env.*
