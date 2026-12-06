@@ -1538,7 +1538,7 @@ html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lan
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .ckb .btn:not(#_) *{color:#302D29!important}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang]:is(.fr-on,:has(.ckb)) .totop:not(#_),html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang].scrolled.fr-on .burger:not(#_){opacity:0!important;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.totop,.burger){transition:opacity .25s,visibility 0s}
-html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang].scrolled.sc-down:not(.menu-open) body:not(.menu-open) .burger:not(#_):not(:focus-visible){opacity:0!important;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}   /* the floating menu steps aside while reading down and comes back on the first move up (audit 06.12: it covered FAQ arrows and line ends) */
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang].scrolled.sc-down:not(.menu-open) body:not(.menu-open) .burger:not(#_):not(:focus-visible){opacity:0!important;pointer-events:none;transition:opacity .25s}   /* the floating menu steps aside while reading down and comes back on the first move up (audit 06.12: it covered FAQ arrows and line ends); no visibility:hidden, so Tab still reaches it and :focus-visible shows it */
 html.ring.ring-nogl .hero .dcard{opacity:1!important}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.btn *,.fr-btn,.qz-opt,.qz-opt *){text-shadow:none!important}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] [lang=de] :is(p,li){-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
@@ -1650,6 +1650,7 @@ html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lan
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][data-x^=test] .qz-opt input{accent-color:#707D6C}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][data-x^=test] .qz-opt:has(input:checked){border-color:#707D6C;background:rgba(112,125,108,.12);box-shadow:none;color:#302D29}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][data-x^=test] .qz-opt:has(input:focus-visible){outline:2px solid #707D6C;outline-offset:2px}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .seg label:has(input:focus-visible)>span{outline:2px solid #707D6C;outline-offset:2px}   /* the form's language choice: its radio is hidden, so keyboard focus shows on the chip (audit 06.12) */
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][data-x^=test] #qz-run .qz-nav{flex-wrap:nowrap;gap:8px}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][data-x^=test] #qz-run .qz-nav{margin-top:0}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][data-x^=test] #qz-run .qz-nav .btn{flex:1 1 0;justify-content:center;margin:16px 0 0}
@@ -1870,7 +1871,7 @@ root.classList.toggle('scrolled',scrollY>8);
     $('qz-warn').textContent='';$('qz-prev').hidden=cur===0;$('qz-next').hidden=cur===Q.length-1;$('qz-done').hidden=cur!==Q.length-1}
   $('qz-opts').addEventListener('change',e=>{ans[cur]=+e.target.value;$('qz-warn').textContent=''});
   const need=()=>{if(ans[cur]==null){$('qz-warn').textContent=uk()?'Оберіть відповідь.':'Выберите ответ.';return true}};
-  window.GL_testData=q=>{if(Array.isArray(q)&&q.length&&ans.every(a=>a==null)){Q=q;ans.length=0;ans.push(...new Array(Q.length).fill(null));document.querySelectorAll('.qz-total').forEach(n=>n.textContent=Q.length)}};
+  window.GL_testData=q=>{if(Array.isArray(q)&&q.length&&ans.every(a=>a==null)){Q=q;ans.length=0;ans.push(...new Array(Q.length).fill(null));document.querySelectorAll('.qz-total').forEach(n=>n.textContent=Q.length);if(!$('qz-run').hidden)draw()}};   /* questions from the app came after «Начать», before any answer: show the new question 1 (audit D5) */
   $('qz-start').addEventListener('click',()=>{show('qz-run');draw();$('qz-run').scrollIntoView({block:'start'})});
   $('qz-next').addEventListener('click',()=>{if(need())return;cur++;draw()});
   $('qz-prev').addEventListener('click',()=>{cur--;draw()});

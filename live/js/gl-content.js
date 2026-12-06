@@ -42,7 +42,7 @@
   const img = s => (/^https?:/.test(s) ? s : (WEBP[s] || s)); // uploaded photos are full URLs, the starting ones are relative
   /* a link written in the app may only lead to a web page, a file of the site, mail or phone — never «javascript:» or other schemes */
   /* browsers drop tabs and control characters inside a URL, so «java\tscript:» would pass as a relative link: they go first */
-  const safeUrl = u => { u = String(u == null ? '' : u).replace(/[\u0000-\u0020\u007f]/g, ''); return /^(https?:|mailto:|tel:)/i.test(u) || (u && !/^[a-z][\w+.-]*:/i.test(u) && !/^\/\//.test(u)) ? u : '#'; };
+  const safeUrl = u => { u = String(u == null ? '' : u).replace(/[\u0000-\u0020\u007f]/g, ''); return /^(https?:|mailto:|tel:)/i.test(u) || (u && !/^[a-z][\w+.-]*:/i.test(u) && !/^[\\/]{2}/.test(u)) ? u : '#'; };   // browsers read «\» as «/»: «/\evil» is another site
 
   /* the requests were started in <head> (window.GL_EARLY); pages without that snippet ask here */
   /* data/content.json (≈90 KB) is the site's own copy of the content: needed only when the base does not answer, or when this page draws a
