@@ -1054,7 +1054,7 @@ async function mfaLoginScreen(msg){navOff();
    +'<form id="mf"><label class="f"><span>Код</span><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><p class="msg" id="mm"></p><button class="btn" type="submit" style="width:100%">Войти</button></form>'
    +'<p style="margin-top:16px"><button class="link" id="mfaout" type="button">Выйти</button></p></div>';
   const mm=$('#mm');if(msg){mm.className='msg err';mm.textContent=msg}
-  $('#mfaout').addEventListener('click',()=>sb.auth.signOut());
+  $('#mfaout').addEventListener('click',()=>sb.auth.signOut({scope:'local'}));
   $('#mf').addEventListener('submit',async e=>{e.preventDefault();mm.className='msg';mm.textContent='Проверяю…';
     try{const c=await sb.auth.mfa.challenge({factorId:f.id});if(c.error)throw c.error;const v=await sb.auth.mfa.verify({factorId:f.id,challengeId:c.data.id,code:e.target.code.value.trim()});if(v.error)throw v.error;mfaOk=true;home()}
     catch(er){mm.className='msg err';mm.textContent=isNet(why(er))?fail(er):'Неверный код. Проверьте, что время на телефоне стоит по сети, и введите новый код.'}})}
@@ -1234,7 +1234,7 @@ window.GL_refresh=()=>refresh();
 window.GL_state=()=>({screen:SCREEN?SCREEN.join(':'):'',dirty:dirty||'',signedIn:!!user,last:LAST_OK,busy:!!RF});
 
 /* ---------------- version, updates, offline shell ---------------- */
-const APP_VERSION='2026.12.03-11';
+const APP_VERSION='2026.12.06-1';
 async function newVersion(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VERSION='([^']+)'/);return m&&m[1]!==APP_VERSION?m[1]:null}catch(e){return null}}
 let offered=null;
 function offerUpdate(v){if(offered===v||document.querySelector('.upd'))return;offered=v;note('update','Доступна новая версия '+v,'Нажмите «Обновить сейчас» внизу экрана или в «Настройках».','upd-'+v);const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');
@@ -1260,7 +1260,7 @@ async function enablePush(){if(!VAPID_PUBLIC_KEY||!('PushManager' in window))ret
 
 /* ---------------- auth flow ---------------- */
 const outBtn=document.getElementById('out'),who=document.getElementById('who');
-outBtn.addEventListener('click',async()=>{if(dirty&&!await ask('Есть несохранённые изменения. Выйти?'))return;clean();await sb.auth.signOut()});
+outBtn.addEventListener('click',async()=>{if(dirty&&!await ask('Есть несохранённые изменения. Выйти?'))return;clean();await sb.auth.signOut({scope:'local'})});
 const wantsPassword=()=>/type=(recovery|invite)/.test(location.hash)||/type=(recovery|invite)/.test(location.search);
 let inside=false; // the app is open: token refreshes must not throw Dayana back to the start mid-edit
 sb.auth.onAuthStateChange((ev,session)=>{user=session&&session.user;who.textContent=user?user.email:'';outBtn.hidden=!user;if(window.GL_refreshButton)GL_refreshButton();if(!user)SCREEN=null;

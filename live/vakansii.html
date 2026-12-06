@@ -12,7 +12,7 @@ window.GL_EARLY={rows:fetch(U,{cache:'no-store',priority:'high'}).then(function(
 var go=function(){window.GL_PARSED=performance.now();setTimeout(function(){H.classList.remove('gl-wait')},1500)};
 if(document.readyState!=='loading')go();else document.addEventListener('readystatechange',function f(){if(document.readyState!=='loading'){document.removeEventListener('readystatechange',f);go()}})})();
 </script>
-<link rel="preload" href="js/gl-content.js?v=6" as="script" fetchpriority="high">
+<link rel="preload" href="js/gl-content.js?v=7" as="script" fetchpriority="high">
 <style>html.gl-wait body{visibility:hidden}</style>
 <title>Стать преподавателем | Green Languages</title>
 <meta name="description" content="Вакансия преподавателя английского или немецкого в онлайн-школе Даяны: студенты, обучение, гибкий график.">
@@ -1347,7 +1347,7 @@ html[data-theme][data-btn] .zoom-text.lzt .lb-go:not(.btn-ghost):not(.btn-sm):ac
 .pg-ph .pc-nm{top:88%}
 .pc-nm small{display:block;margin-top:.45em;font-family:var(--sans,Manrope),system-ui,sans-serif;font-size:max(3.4cqw,9px);line-height:1.2;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
 </style>
-<script src="js/gl-content.js?v=6" defer></script>
+<script src="js/gl-content.js?v=7" defer></script>
 
 <style>
 .flt{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--s5)}
@@ -1560,6 +1560,7 @@ html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lan
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .ckb .btn:not(#_) *{color:#302D29!important}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang]:is(.fr-on,:has(.ckb)) .totop:not(#_),html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang].scrolled.fr-on .burger:not(#_){opacity:0!important;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.totop,.burger){transition:opacity .25s,visibility 0s}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang].scrolled.sc-down:not(.menu-open) body:not(.menu-open) .burger:not(#_):not(:focus-visible){opacity:0!important;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}   /* the floating menu steps aside while reading down and comes back on the first move up (audit 06.12: it covered FAQ arrows and line ends) */
 html.ring.ring-nogl .hero .dcard{opacity:1!important}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.btn *,.fr-btn,.qz-opt,.qz-opt *){text-shadow:none!important}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] [lang=de] :is(p,li){-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
@@ -1572,10 +1573,10 @@ html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lan
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.pg-hero:not(.pg),.x-panel,.x-dark,.x-price .card) :is(.eyebrow,.badge):not(#_) *{color:#302D29!important}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .qa summary i::before{border-color:#302D29!important}
 /* second actions as outlines (system C). The old "every button green" rule carries an id (#vid .close), so these need one too: :not(#_) */
-html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .btn.btn-ghost:not(#_){background:transparent!important;background-image:none!important;color:#302D29!important;border:1.5px solid rgba(48,45,41,.35)!important;box-shadow:none!important}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .btn.btn-ghost:not(#_){background:transparent!important;background-image:none!important;color:#302D29!important;border:0!important;box-shadow:inset 0 0 0 1.5px rgba(48,45,41,.35)!important}   /* ring inside: same height as the filled button next to it */
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .btn.btn-ghost:not(#_) :is(span,svg){color:#302D29!important}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .btn.btn-ghost:not(#_):hover{background:rgba(48,45,41,.06)!important;filter:none!important}
-html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.pg-hero:not(.pg),.x-panel,.x-dark,.x-price .card) .btn.btn-ghost:not(#_#_){background:transparent!important;box-shadow:none!important;color:#F4F1EB!important;border-color:rgba(244,241,235,.55)!important}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.pg-hero:not(.pg),.x-panel,.x-dark,.x-price .card) .btn.btn-ghost:not(#_#_){background:transparent!important;box-shadow:inset 0 0 0 1.5px rgba(244,241,235,.55)!important;color:#F4F1EB!important}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.pg-hero:not(.pg),.x-panel,.x-dark,.x-price .card) .btn.btn-ghost:not(#_#_) :is(span,svg){color:#F4F1EB!important}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.pg-hero:not(.pg),.x-panel,.x-dark,.x-price .card) .btn.btn-ghost:not(#_#_):hover{background:rgba(244,241,235,.08)!important}
 /* a chip with a long note from the app (group announcements) grows into a rounded block instead of an oval */
@@ -1621,6 +1622,13 @@ html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lan
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .icard .sum{color:#707D6C!important}html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .icard .int-when{color:#5E5852!important}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .icard .badge:not(#_),html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .icard .badge:not(#_) *{background:#302D29!important;color:#ECE8E2!important}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .icard img{border-radius:16px}
+/* a club list next to a side note (Sprachclub: one club + «Ведущие»): the club fills its column, the note keeps its own height; one column below 1024 (audit 06.12) */
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .grid.g2:has(>[data-clubs]){align-items:start}html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] [data-clubs]>.card:only-child{flex:1 1 100%!important}
+@media(max-width:1023px){html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .grid.g2:has(>[data-clubs]){grid-template-columns:1fr}html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .grid.g2:has(>[data-clubs])>*{flex:1 1 100%!important}}   /* between 768 and 1023 this row is a wrapping flex row */
+/* prices list on 320-359 px: «Индивидуально» at 20 px was 13 px wider than its column (audit 06.12) */
+@media(max-width:359px){html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .prow b{font-size:18px!important;min-width:0;hyphens:auto}}
+/* teacher profile: certificates fill the card in even columns instead of one narrow column (audit 06.12) */
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] #pf-certs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] #pf-certs img{width:100%;height:auto;aspect-ratio:7/5}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.icard,.x-price .card) .sum{font-size:56px!important}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .x-price .card{margin-inline:auto;padding:40px 32px;border-radius:32px;background:#515E4E;box-shadow:0 1px 2px rgba(48,45,41,.08),0 8px 20px -10px rgba(48,45,41,.24)}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .x-price .card ul li::marker{color:#B9C2B4}
@@ -1859,6 +1867,7 @@ root.classList.toggle('scrolled',scrollY>8);
 }
 </script>
 <script>
+{let y0=scrollY;addEventListener('scroll',()=>{const y=scrollY,d=y-y0;if(Math.abs(d)<6&&y>0)return;document.documentElement.classList.toggle('sc-down',d>0&&y>240);y0=y},{passive:true})}
 {
 const f=document.querySelector('.fr'),page=document.querySelector('main'),dim=f.querySelector('.fr-dim'),still=matchMedia('(prefers-reduced-motion: reduce)')
 const parts=[...f.querySelectorAll('.fr-in,.fr-name')]
