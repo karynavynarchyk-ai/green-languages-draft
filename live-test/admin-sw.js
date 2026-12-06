@@ -3,7 +3,7 @@
    - Requests to Supabase and other sites are never cached here: the data must always be fresh.
    - Push: shows notifications it receives (new app version, new requests, system messages, database or storage problems).
      Nothing is subscribed yet: that needs a VAPID key and a server function (see docs/ARCHITECTURE.md). */
-const CACHE = 'gl-app-v1';
+const CACHE = 'gl-app-v2';   /* a new name re-fetches the icons and the manifest once */
 const SHELL = ['admin.html', 'admin.webmanifest', 'img/app/icon-192.png', 'img/app/icon-512.png', 'img/wordmark.svg'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;           /* Supabase, CDN: straight to the network */
   if (e.request.mode === 'navigate') {                                                /* the app page: network first, saved copy offline */
-    e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put('admin.html', c)); return r; })
+    e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put('admin.html', c)); } return r; })   /* an error page is never kept as the offline copy */
       .catch(() => caches.match('admin.html')));
     return;
   }

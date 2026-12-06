@@ -12,7 +12,7 @@ window.GL_EARLY={rows:fetch(U,{cache:'no-store',priority:'high'}).then(function(
 var go=function(){window.GL_PARSED=performance.now();setTimeout(function(){H.classList.remove('gl-wait')},1500)};
 if(document.readyState!=='loading')go();else document.addEventListener('readystatechange',function f(){if(document.readyState!=='loading'){document.removeEventListener('readystatechange',f);go()}})})();
 </script>
-<link rel="preload" href="js/gl-content.js?v=6" as="script" fetchpriority="high">
+<link rel="preload" href="js/gl-content.js?v=7" as="script" fetchpriority="high">
 <style>html.gl-wait body{visibility:hidden}</style>
 <title>Английский и немецкий онлайн | Green Languages</title>
 <meta name="description" content="Онлайн-школа Даяны: английский и немецкий в Zoom/Teams с нуля до C2. Для учёбы, работы и жизни в Европе. Первое занятие бесплатно.">
@@ -1436,6 +1436,7 @@ html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lan
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .ckb .btn:not(#_) *{color:#302D29!important}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang]:is(.fr-on,:has(.ckb)) .totop:not(#_),html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang].scrolled.fr-on .burger:not(#_){opacity:0!important;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.totop,.burger){transition:opacity .25s,visibility 0s}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang].scrolled.sc-down:not(.menu-open) body:not(.menu-open) .burger:not(#_):not(:focus-visible){opacity:0!important;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}   /* the floating menu steps aside while reading down and comes back on the first move up (audit 06.12: it covered FAQ arrows and line ends) */
 html.ring.ring-nogl .hero .dcard{opacity:1!important}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.btn *,.fr-btn,.qz-opt,.qz-opt *){text-shadow:none!important}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] [lang=de] :is(p,li){-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
@@ -2318,8 +2319,9 @@ const RMQ2=matchMedia('(prefers-reduced-motion: reduce)').matches;document.query
 (()=>{const ss=document.querySelectorAll('main section');if(!('IntersectionObserver' in window)){ss.forEach(x=>x.classList.add('cord-on'));return}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('cord-on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -15% 0px'});ss.forEach(x=>io.observe(x))})();
 </script>
-<script src="js/gl-content.js?v=6" defer></script>
+<script src="js/gl-content.js?v=7" defer></script>
 <script src="js/ring-line.js?v=29" defer></script><script src="js/ring-marks.js?v=6" defer></script><script src="js/preview-ring.js?v=96" defer></script><script>
+{let y0=scrollY;addEventListener('scroll',()=>{const y=scrollY,d=y-y0;if(Math.abs(d)<6&&y>0)return;document.documentElement.classList.toggle('sc-down',d>0&&y>240);y0=y},{passive:true})}
 {
 const f=document.querySelector('.fr'),page=document.querySelector('main'),dim=f.querySelector('.fr-dim'),still=matchMedia('(prefers-reduced-motion: reduce)')
 const parts=[...f.querySelectorAll('.fr-in,.fr-name')]

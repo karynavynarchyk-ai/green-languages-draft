@@ -7,7 +7,8 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const L = (o, fb) => { o = o || {}; return '<span data-l="ru">' + esc(o.ru || fb || '') + '</span><span data-l="uk">' + esc(o.uk || o.ru || fb || '') + '</span>'; };
-  const eur = n => (n == null || n === '' ? '' : n + ' €');
+  /* a price is shown only as a positive number (nothing else can reach the page), 12,5 € as in the texts */
+  const eur = n => (+n > 0 ? String(+n).replace('.', ',') + ' €' : '');
   const FROM = n => L({ ru: 'от ' + eur(n), uk: 'від ' + eur(n) });
   /* pictures saved in the app before the lossless WebP versions existed still name the PNG: the PNG stays in the repository, the lighter WebP is shown */
 
@@ -40,7 +41,8 @@
   const WEBP = { 'img/intensive-de.png': 'img/intensive-de.webp' };
   const img = s => (/^https?:/.test(s) ? s : (WEBP[s] || s)); // uploaded photos are full URLs, the starting ones are relative
   /* a link written in the app may only lead to a web page, a file of the site, mail or phone — never «javascript:» or other schemes */
-  const safeUrl = u => { u = String(u == null ? '' : u).trim(); return /^(https?:|mailto:|tel:)/i.test(u) || (u && !/^[a-z][\w+.-]*:/i.test(u) && !/^\/\//.test(u)) ? u : '#'; };
+  /* browsers drop tabs and control characters inside a URL, so «java\tscript:» would pass as a relative link: they go first */
+  const safeUrl = u => { u = String(u == null ? '' : u).replace(/[\u0000-\u0020\u007f]/g, ''); return /^(https?:|mailto:|tel:)/i.test(u) || (u && !/^[a-z][\w+.-]*:/i.test(u) && !/^\/\//.test(u)) ? u : '#'; };
 
   /* the requests were started in <head> (window.GL_EARLY); pages without that snippet ask here */
   /* data/content.json (≈90 KB) is the site's own copy of the content: needed only when the base does not answer, or when this page draws a
@@ -87,15 +89,15 @@
     const tl = $('#tline');
     if (tl) { $$('.tcard', tl).forEach(n => n.remove()); tl.insertAdjacentHTML('beforeend', T.map(teacherCard).join('')); window.GL_decorate && window.GL_decorate(); }
     const tg = $('#tg');
-    if (tg) tg.innerHTML = T.map(t => '<a href="prepodavatel.html?id=' + encodeURIComponent(t.id) + '" data-langs="' + esc((t.langs || []).join(' ')) + '"><span class="pc"><img class="pc-ph"' + (t.img ? ' src="' + esc(img(t.img)) + '"' : '') + ' alt="' + esc(t.name.ru) + '" loading="lazy"><img class="pc-fr" src="img/kit/frame.webp" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">' + L(t.name) + '</span></span><small>' + L(t.lang) + '</small></a>').join('');
+    if (tg) tg.innerHTML = T.map(t => '<a href="prepodavatel.html?id=' + encodeURIComponent(t.id) + '" data-langs="' + esc((t.langs || []).join(' ')) + '"><span class="pc"><img class="pc-ph"' + (t.img ? ' src="' + esc(img(t.img)) + '"' : '') + ' alt="' + esc((t.name || {}).ru) + '" loading="lazy"><img class="pc-fr" src="img/kit/frame.webp" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">' + L(t.name) + '</span></span><small>' + L(t.lang) + '</small></a>').join('');
     $$('.team-row[data-lang]').forEach(row => {
       const lg = row.dataset.lang, list = T.filter(t => (t.langs || []).includes(lg)); toggle(row.closest('section') || row, !list.length); if (!list.length) return;
-      row.innerHTML = list.map(t => '<figure><a href="prepodavatel.html?id=' + encodeURIComponent(t.id) + '"><span class="pc"><img class="pc-ph"' + (t.img ? ' src="' + esc(img(t.img)) + '"' : '') + ' alt="' + esc(t.name.ru) + '" loading="lazy"><img class="pc-fr" src="img/kit/frame.webp" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">' + L(t.name) + '</span></span></a><figcaption>' + L(t.short) + '</figcaption></figure>').join('');
+      row.innerHTML = list.map(t => '<figure><a href="prepodavatel.html?id=' + encodeURIComponent(t.id) + '"><span class="pc"><img class="pc-ph"' + (t.img ? ' src="' + esc(img(t.img)) + '"' : '') + ' alt="' + esc((t.name || {}).ru) + '" loading="lazy"><img class="pc-fr" src="img/kit/frame.webp" alt="" aria-hidden="true" loading="lazy"><span class="pc-nm">' + L(t.name) + '</span></span></a><figcaption>' + L(t.short) + '</figcaption></figure>').join('');
     });
     const pd = $('#pf-data');
     if (pd) {
-      const D = {}; T.forEach(t => D[t.id] = { img: img(t.img).replace(/^img\//, ''), abs: /^https?:/.test(t.img) ? t.img : '', name: [t.name.ru, t.name.uk], lang: [t.lang.ru, t.lang.uk], lv: t.lv || '', langs: t.langs || ['en'],
-        exp: [t.exp.ru, t.exp.uk], spec: [t.spec.ru, t.spec.uk], bio: [t.bio.ru, t.bio.uk], certs: t.certs || [], video: t.video || '' });
+      const D = {}, B = o => o || {}; T.forEach(t => D[t.id] = { img: (img(t.img) || '').replace(/^img\//, ''), abs: /^https?:/.test(t.img) ? t.img : '', name: [B(t.name).ru, B(t.name).uk], lang: [B(t.lang).ru, B(t.lang).uk], lv: t.lv || '', langs: t.langs || ['en'],
+        exp: [B(t.exp).ru, B(t.exp).uk], spec: [B(t.spec).ru, B(t.spec).uk], bio: [B(t.bio).ru, B(t.bio).uk], certs: t.certs || [], video: t.video || '' });
       window.GL_profile && window.GL_profile(D);
     }
   }
@@ -105,16 +107,16 @@
     const P = c.prices; if (!P) return;
     const keys = ['group', 'pair', 'ind', 'club', 'exam'];
     // main page: five price cards, each has an en and a de sum
-    $$('#pline .pitem').forEach((it, i) => { const k = keys[i]; if (!k) return; ['en', 'de'].forEach(lg => { const s = $('.sum [data-p="' + lg + '"]', it); if (s && P[lg] && P[lg][k] != null) s.innerHTML = FROM(P[lg][k]); }); });
+    $$('#pline .pitem').forEach((it, i) => { const k = keys[i]; if (!k) return; ['en', 'de'].forEach(lg => { const s = $('.sum [data-p="' + lg + '"]', it); if (s && P[lg] && +P[lg][k] > 0) s.innerHTML = FROM(P[lg][k]); }); });
     // prices page rows
-    $$('.prow').forEach(row => { const a = $('[data-go-fmt]', row); if (!a) return; const k = keys[+a.dataset.goFmt]; ['en', 'de'].forEach(lg => { const s = $('.sum [data-p="' + lg + '"]', row); if (s && P[lg] && P[lg][k] != null) s.innerHTML = FROM(P[lg][k]); }); });
+    $$('.prow').forEach(row => { const a = $('[data-go-fmt]', row); if (!a) return; const k = keys[+a.dataset.goFmt]; ['en', 'de'].forEach(lg => { const s = $('.sum [data-p="' + lg + '"]', row); if (s && P[lg] && +P[lg][k] > 0) s.innerHTML = FROM(P[lg][k]); }); });
     // language page cards: «Выбрать» buttons carry the format
     $$('.card [data-go-lang][data-go-fmt]').forEach(a => { const lg = a.dataset.goLang, k = keys[+a.dataset.goFmt], card = a.closest('.card'), s = card && $('.sum', card);
-      if (s && !card.dataset.club && P[lg] && P[lg][k] != null && k !== 'club') s.innerHTML = FROM(P[lg][k]); });
+      if (s && !card.dataset.club && P[lg] && +P[lg][k] > 0 && k !== 'club') s.innerHTML = FROM(P[lg][k]); });
     // the language polaroids on the main page: «от 15 €»
     if (P.cardFrom) {
-      $$('.lback').forEach(b => { const lg = (b.id || '').replace('lb-', ''); const bb = $('p b', b); if (bb && P.cardFrom[lg] != null) bb.innerHTML = L({ ru: 'от ' + eur(P.cardFrom[lg]) + ' за урок', uk: 'від ' + eur(P.cardFrom[lg]) + ' за урок' }); });
-      $$('#line .hang').forEach(h => { const lg = h.classList.contains('de') ? 'de' : 'en', n = $('.rnote-t', h); if (n && P.cardFrom[lg] != null) n.innerHTML = L({ ru: 'от ' + eur(P.cardFrom[lg]) + ' · курсы →', uk: 'від ' + eur(P.cardFrom[lg]) + ' · курси →' }); });
+      $$('.lback').forEach(b => { const lg = (b.id || '').replace('lb-', ''); const bb = $('p b', b); if (bb && +P.cardFrom[lg] > 0) bb.innerHTML = L({ ru: 'от ' + eur(P.cardFrom[lg]) + ' за урок', uk: 'від ' + eur(P.cardFrom[lg]) + ' за урок' }); });
+      $$('#line .hang').forEach(h => { const lg = h.classList.contains('de') ? 'de' : 'en', n = $('.rnote-t', h); if (n && +P.cardFrom[lg] > 0) n.innerHTML = L({ ru: 'от ' + eur(P.cardFrom[lg]) + ' · курсы →', uk: 'від ' + eur(P.cardFrom[lg]) + ' · курси →' }); });
     }
     // clubs (club pages)
     $$('[data-clubs]').forEach(box => { const lg = box.dataset.clubs, list = (P.clubs || {})[lg]; if (!list || !list.length) return;
@@ -469,6 +471,7 @@
     show();
   }, Math.max(0, (window.GL_PARSED || 0) + 1300 - performance.now()));   /* 1.3 s after the page itself arrived */
   load().then(({ c, live }) => {
+    if (!live) try { c = JSON.parse(localStorage.getItem(CACHE) || 'null') || c; } catch (e) {}   /* no database: the copy of the last visit beats the starting file */
     fresh = true; apply(c); show();
     if (live) try { localStorage.setItem(CACHE, JSON.stringify(c)); } catch (e) {}   /* only content that really came from the app is remembered */
   }, show);
