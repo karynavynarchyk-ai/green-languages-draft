@@ -1,0 +1,118 @@
+/* «Нить с кольцом» (preview only: site/preview-ring.html). See js/preview-ring.js. */
+.rg-layer{position:absolute !important;margin:0 !important;display:block;pointer-events:none;   /* the site makes every child of the contacts block relative */
+  opacity:0;transition:opacity .6s ease}
+html.ring-on .rg-layer{opacity:1}
+.rg-eye,.rg-eye-top{position:absolute !important;pointer-events:none;opacity:0;transition:opacity .6s ease}
+html.ring-on :is(.rg-eye,.rg-eye-top){opacity:1}
+/* the ring (img/kit/eyelet-cut.png: cut round, the hole empty — the card shows through); its own soft round shadow */
+.rg-eye{z-index:2}
+/* the hole of the eyelet goes through the card (sizes from js): the page shows inside the ring */
+html.ring-on .hero .dcard{-webkit-mask:radial-gradient(circle at var(--rg-hx) var(--rg-hy),transparent var(--rg-hole,0px),#000 calc(var(--rg-hole,0px) + .7px));mask:radial-gradient(circle at var(--rg-hx) var(--rg-hy),transparent var(--rg-hole,0px),#000 calc(var(--rg-hole,0px) + .7px))}
+.rg-eye img,.rg-far img{display:block;width:100%;height:100%}
+.rg-eye img{filter:drop-shadow(0 1.5px 1.5px rgba(59,40,40,.34))}
+/* over the cord: the far half of the ring */
+.rg-eye-top{z-index:4}
+.rg-far{position:absolute;inset:0;clip-path:inset(-2px -2px -2px 51%)}
+.rg-bow{position:absolute !important;margin:0 !important;z-index:21;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(70,58,48,.22))}
+.rg-bow img{display:block;position:absolute;inset:0;width:100%;height:100%}
+/* everything else: a quiet appearance, once */
+html.ring .rg-ap{opacity:0;transform:translateY(12px);transition:opacity .8s cubic-bezier(.22,.61,.36,1),transform .8s cubic-bezier(.22,.61,.36,1)}
+html.ring .rg-ap.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rg-layer,.rg-eye{transition:none}html.ring .rg-ap{opacity:1;transform:none;transition:none}}
+
+/* ---- editor (preview-ring.html?nit): the page is locked, only the line moves ---- */
+html.rg-edit :is(main,header,.hdr,footer,.sticky,.totop,.mnav){pointer-events:none !important}
+.rg-ed{position:absolute;left:0;top:0;z-index:65;overflow:visible;pointer-events:none}
+.rg-ed .rg-guide{fill:none;stroke:#4F4254;stroke-width:1.5;stroke-dasharray:4 6;opacity:.55}
+.rg-ed .rg-hit{fill:none;stroke:transparent;stroke-width:20;stroke-linecap:round;stroke-linejoin:round;pointer-events:stroke;cursor:copy}
+.rg-ed circle{pointer-events:all;cursor:grab;touch-action:none;fill:#fff;stroke:#4F4254;stroke-width:2;filter:drop-shadow(0 1px 2px rgba(40,30,30,.3))}
+.rg-ed circle.o{fill:#7C8463;stroke:#fff}
+.rg-ed circle.sel{stroke:#4F4254;stroke-width:3}
+.rg-ed circle.o.sel{stroke:#4F4254}
+.rg-ed circle:active{cursor:grabbing}
+.rg-pan{position:fixed;left:16px;bottom:16px;z-index:70;width:304px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:16px;border-radius:16px;
+  background:#FBF8F5;color:#4F4254;box-shadow:0 8px 32px rgba(60,44,44,.18),0 1px 2px rgba(60,44,44,.12);font:14px/1.45 Manrope,system-ui,sans-serif}
+.rg-pan-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rg-pan-h b{font-size:15px}
+.rg-pan button{font:inherit;font-size:13px;color:#4F4254;background:#EFE8E2;border:0;border-radius:999px;min-height:32px;padding:0 12px;cursor:pointer}
+.rg-pan button:hover{background:#E6DDD5}
+.rg-pan button:disabled{opacity:.45;cursor:default}
+.rg-pan button[aria-pressed="true"]{background:#7C8463;color:#fff}
+.rg-pan button.rg-main{background:#4F4254;color:#fff;width:100%}
+.rg-pan [data-a=fold]{width:32px;padding:0}
+.rg-pan p{margin:8px 0}
+.rg-pan .rg-bp{font-weight:600}
+.rg-pan .rg-help{color:#6E6170;font-size:13px}
+.rg-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.rg-row:has(> :only-child){grid-template-columns:1fr}
+.rg-wide{width:100%;margin-top:8px}
+.rg-sel{padding:8px 0;border-top:1px solid #E6DDD5;border-bottom:1px solid #E6DDD5;margin:8px 0}
+.rg-sel p{margin:0}
+.rg-th{display:flex;align-items:center;gap:8px;margin:8px 0}
+.rg-th input{flex:1;accent-color:#7C8463}
+.rg-pan [hidden]{display:none !important}
+@media (max-width:599px){.rg-pan{left:8px;bottom:8px;max-width:calc(100vw - 16px);padding:12px}.rg-pan .rg-help{font-size:12px}}
+/* the two handles of the selected point (they bend the line) */
+.rg-ed .rg-hl{fill:none;stroke:#4F4254;stroke-width:1.25;opacity:.8}
+.rg-ed circle.rg-h{fill:#4F4254;stroke:#fff;stroke-width:2;cursor:move}
+/* the bow's handle (on its knot) */
+.rg-ed circle.rg-bk{fill:#4F4254;stroke:#fff;stroke-width:2.5;cursor:move}
+.rg-ed circle.rg-br{fill:#fff;stroke:#4F4254;stroke-width:2;cursor:grab}
+/* the bow ties itself when the tip of the cord reaches the knot (Karyna 03.12): its cord draws the left loop, turns into the right one,
+   then the tails come out one after another (strokes along each part, js BP); then the whole picture takes over, the knot is pulled tight. Going back up, it fades */
+.rg-bow{transition:opacity .4s ease}
+.rg-bow.rg-wait{opacity:0}
+.rg-bow svg.bs{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rg-bow .bs path{fill:none;stroke:#fff;stroke-width:46;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1;stroke-opacity:0}
+.rg-bow img.b0{opacity:0}
+.rg-bow.rg-tied .bs .p0{animation:rg-draw .75s 0s cubic-bezier(.45,.1,.4,1) both}
+.rg-bow.rg-tied .bs .p1{animation:rg-draw .75s .7s cubic-bezier(.45,.1,.4,1) both}
+.rg-bow.rg-tied .bs .p2{animation:rg-draw .5s 1.4s cubic-bezier(.3,.6,.4,1) both}
+.rg-bow.rg-tied .bs .p3{animation:rg-draw .4s 1.7s cubic-bezier(.3,.6,.4,1) both}
+.rg-bow.rg-tied .bs .p4{animation:rg-draw .45s 1.9s cubic-bezier(.3,.6,.4,1) both}
+.rg-bow.rg-tied img.b0{animation:rg-whole .25s 2.35s linear both}
+.rg-bow.rg-tied{animation:rg-tug .45s 2.3s ease-in-out both}
+@keyframes rg-draw{0%{stroke-dashoffset:1;stroke-opacity:0}3%{stroke-opacity:1}100%{stroke-dashoffset:0;stroke-opacity:1}}
+@keyframes rg-whole{0%{opacity:0}100%{opacity:1}}
+@keyframes rg-tug{0%,100%{scale:1}45%{scale:.97}}
+@media (prefers-reduced-motion:reduce){.rg-bow{transition:none}.rg-bow.rg-tied,.rg-bow.rg-tied *{animation:none}.rg-bow svg.bs{display:none}.rg-bow img.b0{opacity:1}}
+/* less empty space under «Направления» (Karyna 03.12): the section ended 160 px under its last line */
+@media (min-width:1024px){html.ring .langs{padding-bottom:48px !important}}
+/* the line and the bow may run past the screen edge (Karyna 03.12), the page must not get wider: on a phone that zooms it out */
+html.ring-on body{position:relative}
+.rg-edge{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+
+/* Dayana's card comes in as one piece: photo, name, video seal and eyelet together, once the cord is laid (Karyna 03.12) */
+@keyframes rg-hold{from{opacity:0}to{opacity:0}}
+html.ring .hero .dcard{animation:rg-hold .2s;opacity:0;transition:opacity .6s ease}
+html.ring.ring-on .hero .dcard{opacity:1}
+html.ring .hero .dcard :is(.sig,.vseal){animation:none}
+/* nothing is see-through: the side cards of the carousels are solid, so the cord under them does not show */
+html.ring :is(#tline .tcard:not(.is-c),#rline .rcard:not(.is-c),.rq-grid>.rq:not(.is-c)){opacity:1}
+/* the open menu covers the cord */
+.menu-open :is(.rg-lvls,.rg-layer,.rg-edge,.rg-eye,.rg-eye-top,.rg-bow){visibility:hidden}
+/* level tags 0 → C2 on the cord (the .lvl look comes from the site) */
+.rg-lvls{position:absolute !important;left:0;top:0;width:100%;overflow:hidden;pointer-events:none;z-index:5}
+html.rg-edit .rg-lvls .lvl{pointer-events:auto;cursor:grab;touch-action:none;opacity:1}
+
+@media (min-width:768px) and (max-width:1023px){
+  html #line .ltests{top:calc(74% + 24px)}
+}
+@media (min-width:1024px) and (max-width:1199px) and (orientation:portrait){
+  html:not([data-edit="1"]) .hero,
+  html:not([data-edit="1"]) .hero .wrap{min-height:min(100svh,85vw)}
+}
+/* 360 px: the C2 tag Karyna hung by the form's corner touched «Пройдіть тест» (the UK line is longer, 04.12); her tag stays where she put it,
+   the line under the form steps 8 px lower instead (the cord is tied to the section, so it does not move) */
+@media (max-width:374px){#contacts .ltests{margin-top:calc(var(--s6) + 8px)}}
+
+/* polaroids and their notes (04.12): the frames and notes are rectangles, so their shadow is a plain box-shadow, light and short.
+   The drop-shadow filters they had piled up into grey bands under the notes, were cut into rectangles by iOS on the swinging
+   layers, and were repainted on every frame of the flip. Only a 1 px one stays: without it WebKit draws the tilted edges jagged. */
+html[data-theme=warm][data-theme] .pc img.pc-fr{filter:saturate(.22) brightness(1.03) drop-shadow(0 0 1px rgba(40,40,38,.16));box-shadow:0 1px 3px rgba(40,40,38,.14),0 10px 22px -6px rgba(40,40,38,.2);border-radius:2px;transition:box-shadow .5s var(--ease)}
+html[data-theme=warm][data-theme] .rnote img{filter:saturate(.22) brightness(1.03) drop-shadow(0 0 1px rgba(48,45,41,.14));box-shadow:0 1px 2px rgba(48,45,41,.1),0 6px 14px -6px rgba(48,45,41,.16);border-radius:2px}
+@media (hover:hover){html[data-theme=warm][data-theme] :is(.hang,.tcard,.rcard):hover .pc img.pc-fr{box-shadow:0 1px 3px rgba(40,40,38,.14),0 18px 30px -8px rgba(40,40,38,.24)}}
+html[data-theme] .zoom .zoom-front .pc,html[data-theme] .zoom .zoom-back{filter:none}
+html[data-theme] .zoom .zoom-back,html[data-theme=warm][data-theme] .zoom .zoom-front .pc img.pc-fr{box-shadow:0 24px 48px -10px rgba(20,12,20,.4)}
+/* phones and tablets: no blur of the whole page behind an open card — Safari redrew it on every frame of opening and closing */
+@media (hover:none){.zoom .zoom-bg{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(48,45,41,.64)}}

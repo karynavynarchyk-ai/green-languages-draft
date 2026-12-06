@@ -1,0 +1,54 @@
+/* final polish (Karyna 04.12): a soft answer of the buttons, the sliding plate of the switchers, a very light appearing of the cards.
+   Only translate / scale / opacity, so the pages' own transforms and layout are never touched. */
+
+/* ---- buttons: lift 1 px under the mouse, settle a hair under a finger or a click ---- */
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.pgo,.contacts a,.rq-nav button,.zoom-x){transform:none!important;
+  transition:translate .45s cubic-bezier(.22,1,.36,1),scale .45s cubic-bezier(.22,1,.36,1),box-shadow .55s cubic-bezier(.22,1,.36,1),background-color .35s,color .35s,opacity .35s!important}
+@media (hover:hover) and (pointer:fine){
+  html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.pgo,.contacts a,.rq-nav button,.zoom-x):hover:not(:disabled){translate:0 -1px}
+}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.pgo,.contacts a,.rq-nav button,.zoom-x):active:not(:disabled){translate:0 0;scale:.975;transition-duration:.14s!important}
+/* the button the thread's bow is tied on stays where the bow is */
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(#aform .btn-lg,.knot .btn):is(:hover,:active){translate:0 0;scale:1}
+
+/* ---- switchers: one plate that rolls to the chosen side ---- */
+:is(.lang,.ltoggle,.seg,.pc-c .fm,.flt).gl-seg{position:relative;isolation:isolate}
+.gl-seg::before{content:"";position:absolute;left:0;top:0;width:var(--pw,0);height:var(--ph,0);translate:var(--px,0) var(--py,0);border-radius:9999px;pointer-events:none}
+/* switchers on a track: the raised light pill rolls under the words */
+:is(.lang,.ltoggle,.seg).gl-seg::before{z-index:-1;background:var(--sf-hi);box-shadow:-3px -3px 8px var(--hi),4px 5px 10px var(--lo)}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.lang,.ltoggle).gl-seg button,html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .seg.gl-seg input+span{background:transparent!important;box-shadow:none!important}
+/* rows of separate pills (formats, teacher filter): the pressed-in hollow glides to the chosen one */
+:is(.pc-c .fm,.flt).gl-seg::before{z-index:2;box-shadow:inset 4px 4px 10px rgba(120,100,80,.2),inset -4px -4px 10px rgba(255,255,255,.75)}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.pc-c .fm,.flt).gl-seg button:is([aria-selected=true],[aria-pressed=true]){box-shadow:none!important}
+.gl-seg.gl-go::before{transition:translate .5s cubic-bezier(.34,1.2,.4,1),width .5s cubic-bezier(.22,1,.36,1),height .5s cubic-bezier(.22,1,.36,1)}
+.gl-seg.gl-go :is(button,span){transition:color .4s,box-shadow .4s}
+
+/* ---- one button style on every page (Karyna 04.12): green = the main action (the matte pill of the home page), light = secondary; one serif ---- */
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn:not(.btn-ghost):not(.btn-sm),.pgo[href="#book"]){background:linear-gradient(180deg,#7A8776 0%,#707D6C 45%,#67745F 100%)!important;color:#FBF9F6!important;border:0!important;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.32),inset 0 -3px 0 rgba(52,60,48,.22),inset 0 0 0 1px rgba(60,70,56,.18),12px 16px 18px -4px rgba(60,52,44,.4),26px 34px 44px -8px rgba(60,52,44,.24)!important}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn:not(.btn-ghost):not(.btn-sm),.pgo[href="#book"]) svg{border:0!important}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn:not(.btn-sm),.pgo){font-family:var(--serif)!important;font-weight:400!important;letter-spacing:.015em}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .pgo{font-size:18px!important}
+/* inside a content block (price, course card, price row, form, test card, opened polaroid) no drop shadow weighs the block down */
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.pitem,.card,.prow,#aform,.qz-card,.lb-acts) :is(.btn:not(.btn-ghost):not(.btn-sm),.pgo){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.32),inset 0 -3px 0 rgba(52,60,48,.22),inset 0 0 0 1px rgba(60,70,56,.18)!important}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.pitem,.card,.prow,#aform,.qz-card,.lb-acts) .btn-ghost{box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.85),inset -2px -3px 8px rgba(120,106,92,.16),inset 0 0 0 1px rgba(120,106,92,.14)!important}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.pitem,.card,.prow,#aform,.qz-card,.lb-acts) :is(.btn,.pgo):active{box-shadow:inset 0 3px 8px rgba(40,48,38,.3),inset 0 0 0 1px rgba(60,70,56,.2)!important}
+
+/* ---- prices page: the language switch stands in the middle under the centred heading ---- */
+@media (min-width:768px){main:has(.ptable) .ltoggle{display:flex;width:max-content;margin-inline:auto}}
+
+/* ---- phones: «Онлайн-школа Green Languages» in one line; the margins keep its former height, so the thread below does not move ---- */
+@media (max-width:479px){html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] #hero .eyebrow{white-space:nowrap;font-size:11px!important;line-height:16px!important;letter-spacing:.08em!important;padding:10px 14px!important;gap:8px;margin-block:8px!important;max-width:100%}}
+
+/* ---- computer: the header over the scrolled page is solid, no text shows through ---- */
+@media (min-width:1024px){html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang].scrolled .hdr{background:rgb(238,234,228)!important}}
+
+/* ---- cards appear once, the first time they are scrolled to ---- */
+.gl-rv{opacity:0;translate:0 12px;transition:opacity .7s cubic-bezier(.22,1,.36,1),translate .7s cubic-bezier(.22,1,.36,1)}
+html.ring .gl-rv{translate:none}   /* the main page's thread measures the cards where they stand */
+.gl-rv.gl-in{opacity:1;translate:0 0}
+@media (prefers-reduced-motion:reduce){
+  .gl-rv{opacity:1;translate:none;transition:none}
+  .gl-seg.gl-go::before{transition:none}
+  html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.pgo,.contacts a,.rq-nav button,.zoom-x):is(:hover,:active){translate:0 0;scale:1}
+}
