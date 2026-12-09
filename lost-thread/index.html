@@ -100,7 +100,7 @@ footer p{font:italic 15px/1.35 var(--serif);margin:0;color:#666957}
     yarn:'assets/yarn.webp', books:'assets/books.webp', cup:'assets/cup.webp',
     pencil:'assets/pencil.webp', letter:'assets/letter.webp', clip:'assets/clip.webp'
   };
-  const heights = {yarn:31, books:34, cup:36, pencil:37, letter:32, clip:30};
+  const heights = {yarn:31, books:34, cup:33, pencil:37, letter:32, clip:27};
   const items = Object.keys(heights), art = {}, masks = {};
   const memory = {
     read(key){try{return localStorage.getItem('green-languages.404.'+key)}catch{return null}},
@@ -161,7 +161,7 @@ footer p{font:italic 15px/1.35 var(--serif);margin:0;color:#666957}
   function fit(){
     const r=canvas.getBoundingClientRect();
     const old=width;
-    scale=Math.min(1,Math.max(.60,r.width/675));
+    scale=Math.min(1,Math.max(.70,r.width/675));
     width=r.width/scale; height=r.height/scale; pixelRatio=Math.min(devicePixelRatio||1,2);
     canvas.width=Math.max(1,Math.round(r.width*pixelRatio));canvas.height=Math.max(1,Math.round(r.height*pixelRatio));
     ground=height-13/scale;left=Math.min(width*.12,140);
@@ -254,7 +254,7 @@ footer p{font:italic 15px/1.35 var(--serif);margin:0;color:#666957}
   }
   function tick(){
     elapsed+=step;
-    const speed=Math.min(width*.82,440,Math.min(width*.53,300)+elapsed*4);
+    const speed=Math.min(width*.82,440,300+elapsed*4);
     distance+=speed*step;
     if(buffered>0)buffered=Math.max(0,buffered-step);
     if(prepare>0){
@@ -352,7 +352,14 @@ footer p{font:italic 15px/1.35 var(--serif);margin:0;color:#666957}
   // Start with the chosen pet; the other one loads quietly afterwards.
   Promise.all([pet,...items].map(need)).then(()=>{
     const other=pet==='cat'?'dog':'cat';
-    reset();need(other).catch(()=>{delete loading[other]});
+    reset();
+    // Prepare the second pet while nobody is playing, so a run never stutters.
+    const later=window.requestIdleCallback||(f=>setTimeout(f,300));
+    const prepare2=()=>{
+      if(state==='running'){setTimeout(prepare2,1000);return}
+      need(other).catch(()=>{delete loading[other]});
+    };
+    later(prepare2,{timeout:2000});
   }).catch(fail);
 })();
 </script></body></html>
