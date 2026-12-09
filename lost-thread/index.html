@@ -37,9 +37,9 @@ h2{font:italic 17px var(--serif);font-weight:400;color:var(--deep);margin:0}
 .meters{gap:12px;font:12px var(--sans);color:#5f6357}
 .meters b{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600;margin-left:4px}
 .meters i{height:14px;border-left:1px solid var(--faint)}
-.stage{position:relative;height:clamp(154px,20vh,204px)}
+.stage{position:relative;height:clamp(154px,20vh,204px);--lift:40px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #field{display:block;width:100%;height:100%;padding:0;touch-action:manipulation;border-radius:8px}
-canvas{display:block;width:100%;height:100%;pointer-events:none}
+canvas{position:absolute;left:0;bottom:0;display:block;width:100%;height:calc(100% + var(--lift));pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 93%,transparent)}
 .thread{position:absolute;bottom:1px;left:0;width:100%;height:27px;pointer-events:none;fill:none;stroke:var(--green);stroke-width:1.8}
 #pause{position:absolute;top:2px;right:0;width:44px;height:44px;color:var(--deep);font:bold 20px var(--sans)}
 .controls{justify-content:center;gap:12px;min-height:47px;font:13px var(--sans);color:#5b6052}
@@ -92,8 +92,8 @@ footer p{font:italic 15px/1.35 var(--serif);margin:0;color:#666957}
   const $ = id => document.getElementById(id);
   const field = $('field'), canvas = field.querySelector('canvas'), ctx = canvas.getContext('2d');
   const words = {
-    ru: {title:'Кажется, мы потеряли нить…',sub:'Но наши маленькие помощники уже её ищут',name:'Потерянная нить',cat:'Котик',dog:'Собачка',choose:'Выберите персонажа',score:'Счёт',record:'Рекорд',hint:'Нажмите пробел или коснитесь экрана',jumpHint:'Пробел, ↑ или касание — прыжок',home:'Вернуться на главную',quote:'Даже маленькие ошибки — часть большого пути',ready:'Начать игру',running:'Прыгнуть',paused:'Продолжить',over:'Попробовать ещё раз',again:'Попробуем найти нить ещё раз?',pause:'Пауза',loading:'Загружаем рисунки…',error:'Не удалось загрузить рисунки. Откройте страницу ещё раз.'},
-    uk: {title:'Здається, ми загубили нитку…',sub:'Але наші маленькі помічники вже її шукають',name:'Загублена нитка',cat:'Котик',dog:'Собачка',choose:'Оберіть персонажа',score:'Рахунок',record:'Рекорд',hint:'Натисніть пробіл або торкніться екрана',jumpHint:'Пробіл, ↑ або дотик — стрибок',home:'Повернутися на головну',quote:'Навіть маленькі помилки — частина великого шляху',ready:'Почати гру',running:'Стрибнути',paused:'Продовжити',over:'Спробувати ще раз',again:'Спробуємо знайти нитку ще раз?',pause:'Пауза',loading:'Завантажуємо малюнки…',error:'Не вдалося завантажити малюнки. Відкрийте сторінку ще раз.'}
+    ru: {title:'Кажется, мы потеряли нить…',sub:'Но наши маленькие помощники уже её ищут',name:'Потерянная нить',cat:'Котик',dog:'Собачка',choose:'Выберите персонажа',score:'Счёт',record:'Рекорд',hint:'Нажмите пробел или коснитесь экрана',jumpHint:'Пробел, ↑ или касание — прыжок',home:'Вернуться на главную',quote:'Даже маленькие ошибки — часть большого пути',ready:'Начать игру',running:'Прыгнуть',paused:'Продолжить',over:'Попробовать ещё раз',again:'Попробуем найти нить ещё раз?',pause:'Пауза',loading:'Загружаем рисунки…',error:'Не удалось загрузить рисунки. Откройте страницу ещё раз.',touchHint:'Коснитесь поля, чтобы начать',touchJump:'Касание — прыжок',newBest:'Новый рекорд!'},
+    uk: {title:'Здається, ми загубили нитку…',sub:'Але наші маленькі помічники вже її шукають',name:'Загублена нитка',cat:'Котик',dog:'Собачка',choose:'Оберіть персонажа',score:'Рахунок',record:'Рекорд',hint:'Натисніть пробіл або торкніться екрана',jumpHint:'Пробіл, ↑ або дотик — стрибок',home:'Повернутися на головну',quote:'Навіть маленькі помилки — частина великого шляху',ready:'Почати гру',running:'Стрибнути',paused:'Продовжити',over:'Спробувати ще раз',again:'Спробуємо знайти нитку ще раз?',pause:'Пауза',loading:'Завантажуємо малюнки…',error:'Не вдалося завантажити малюнки. Відкрийте сторінку ще раз.',touchHint:'Торкніться поля, щоб почати',touchJump:'Дотик — стрибок',newBest:'Новий рекорд!'}
   };
   const assets = {
     cat:'assets/cat-sprites.webp', dog:'assets/dog-sprites.webp',
@@ -113,7 +113,11 @@ footer p{font:italic 15px/1.35 var(--serif);margin:0;color:#666957}
   let width=0, height=0, scale=1, ground=0, left=0, pixelRatio=1;
   let obstacles=[], elapsed=0, distance=0, rise=0, velocity=0, prepare=0, landing=0;
   let frame=0, accumulator=0, previous=0, idleTimer=0, overAt=0, idlePose=0;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)'), coarse=matchMedia('(hover: none) and (pointer: coarse)');
+  let tilt=0, phase=0, buffered=0, overLock=0, newBest=false, pointerHandled=false;
+  // Jump: quick take-off, a short hang at the top, a slightly faster fall.
+  const JUMP=500, RISE_G=1550, FALL_G=1950, APEX=90, HANG=.62, BUFFER=.13, TOUCHDOWN=.06, STRIDE=118, TILT=.075;
+  const loading={};
   const step=1/120, petWidth=125, petHeight=petWidth*192/256;
   function refresh(){
     const t=words[lang];
@@ -129,7 +133,8 @@ footer p{font:italic 15px/1.35 var(--serif);margin:0;color:#666957}
     field.setAttribute('aria-label',label);
     $('pause').hidden=state!=='running';
     $('pause').setAttribute('aria-label',t.pause);
-    $('hint').textContent=state==='over'?t.again:state==='running'?t.jumpHint:state==='paused'?t.pause:t.hint;
+    const touch=coarse.matches;
+    $('hint').textContent=state==='over'?(newBest?t.newBest+' ':'')+t.again:state==='running'?(touch?t.touchJump:t.jumpHint):state==='paused'?t.pause:(touch?t.touchHint:t.hint);
     $('score').textContent=score; $('record').textContent=best;
   }
   function stopClocks(){
@@ -143,7 +148,7 @@ footer p{font:italic 15px/1.35 var(--serif);margin:0;color:#666957}
     obstacles=[makeObject('yarn',width*.48),makeObject('books',width*.78)];
   }
   function reset(){
-    stopClocks(); state='ready'; score=distance=elapsed=rise=velocity=prepare=landing=idlePose=0;
+    stopClocks(); state='ready'; score=distance=elapsed=rise=velocity=prepare=landing=idlePose=tilt=phase=buffered=0; newBest=false;
     idleScene(); refresh(); draw(); idleAnimation();
   }
   function idleAnimation(){
@@ -154,14 +159,14 @@ footer p{font:italic 15px/1.35 var(--serif);margin:0;color:#666957}
     },idlePose===0?2350:idlePose===1?125:430);
   }
   function fit(){
-    const r=field.getBoundingClientRect();
+    const r=canvas.getBoundingClientRect();
     const old=width;
     scale=Math.min(1,Math.max(.60,r.width/675));
     width=r.width/scale; height=r.height/scale; pixelRatio=Math.min(devicePixelRatio||1,2);
     canvas.width=Math.max(1,Math.round(r.width*pixelRatio));canvas.height=Math.max(1,Math.round(r.height*pixelRatio));
-    ground=height-13/scale;left=Math.min(width*.10,109);
+    ground=height-13/scale;left=Math.min(width*.12,140);
     if(state==='ready')idleScene();
-    else if(old&&old!==width)obstacles.forEach(o=>{o.x=left+(o.x-Math.min(old*.10,109))*width/old});
+    else if(old&&old!==width)obstacles.forEach(o=>{o.x=left+(o.x-Math.min(old*.12,140))*width/old});
     draw();
   }
   const gait = [4,12,5,13,6,14,7,15];
@@ -170,9 +175,9 @@ footer p{font:italic 15px/1.35 var(--serif);margin:0;color:#666957}
     if(state==='over')return performance.now()-overAt<550&&!reduced.matches?10:11;
     if(state==='ready')return idlePose;
     if(prepare>0)return 3;
-    if(rise>0)return 8;
-    if(landing>0)return 9;
-    return reduced.matches?4:gait[Math.floor(elapsed*18)%gait.length];
+    if(rise>0)return velocity>-60?8:9;
+    if(landing>settleTime-TOUCHDOWN&&!reduced.matches)return 3;
+    return reduced.matches?4:gait[Math.floor(phase)%gait.length];
   }
   function spriteHeight(){
     if(reduced.matches || landing<=0)return petHeight;
@@ -180,17 +185,28 @@ footer p{font:italic 15px/1.35 var(--serif);margin:0;color:#666957}
     const progress=1-landing/settleTime;
     return petHeight*(1-.036*Math.sin(Math.PI*progress)**2);
   }
+  function box(){
+    const h=spriteHeight(), top=ground-rise-h+2;
+    return {h,top,px:left+petWidth*.56,py:top+h*.78};
+  }
   function draw(){
     ctx.setTransform(scale*pixelRatio,0,0,scale*pixelRatio,0,0);
     ctx.clearRect(0,0,width+2,height+2);
     if(!art[pet]||state==='loading'||state==='error')return;
-    const n=pose();
-    const h=spriteHeight();
-    ctx.drawImage(art[pet],(n%4)*256,Math.floor(n/4)*192,256,192,left,ground-rise-h+2,petWidth,h);
+    const n=pose(), b=box();
+    // A soft contact shadow keeps the pet on the thread and shows the height of a jump.
+    const air=Math.min(1,rise/85);
+    ctx.globalAlpha=.15*(1-air*.65);ctx.fillStyle='#53634f';
+    ctx.beginPath();ctx.ellipse(left+petWidth*.55,ground+1,petWidth*(.3-.09*air),3.2-1.2*air,0,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=1;
+    ctx.save();
+    if(tilt){ctx.translate(b.px,b.py);ctx.rotate(tilt);ctx.translate(-b.px,-b.py)}
+    ctx.drawImage(art[pet],(n%4)*256,Math.floor(n/4)*192,256,192,left,b.top,petWidth,b.h);
+    ctx.restore();
     for(const o of obstacles)ctx.drawImage(art[o.kind],o.x,ground-o.h,o.w,o.h);
   }
   function start(){
-    stopClocks();state='running';score=distance=elapsed=rise=velocity=prepare=landing=0;
+    stopClocks();state='running';score=distance=elapsed=rise=velocity=prepare=landing=tilt=phase=buffered=0;newBest=false;
     obstacles=[makeObject('yarn',width*.90)];refresh();draw();frame=requestAnimationFrame(loop);
   }
   function pause(){
@@ -198,27 +214,38 @@ footer p{font:italic 15px/1.35 var(--serif);margin:0;color:#666957}
     stopClocks();state='paused';refresh();$('announce').textContent=words[lang].pause;
   }
   function act(){
+    if(state==='over'&&performance.now()<overLock)return;
     if(state==='ready'||state==='over'){start();return}
     if(state==='paused'){state='running';refresh();frame=requestAnimationFrame(loop);return}
-    if(state==='running'&&rise===0&&prepare===0){prepare=.033;landing=0}
+    if(state!=='running')return;
+    // A press shortly before touching down is remembered instead of being lost.
+    if(rise===0&&prepare===0){prepare=.033;landing=0}else buffered=BUFFER;
   }
   function finish(){
-    stopClocks();state='over';overAt=performance.now();
-    best=Math.max(score,best,Number(memory.read('best'))||0);memory.write('best',best);
-    refresh();$('announce').textContent=words[lang].again+' '+words[lang].score+' '+score;
+    stopClocks();state='over';overAt=performance.now();overLock=overAt+450;tilt=0;
+    const stored=Math.max(best,Number(memory.read('best'))||0);
+    newBest=score>stored&&score>0;
+    best=Math.max(score,stored);memory.write('best',best);
+    refresh();$('announce').textContent=(newBest?words[lang].newBest+' ':'')+words[lang].again+' '+words[lang].score+' '+score;
     draw();idleTimer=setTimeout(draw,575);
   }
   // Sample the overlapping opaque silhouettes. Exclude the tail and wispy fur.
   function hit(o){
-    const h=spriteHeight(), top=ground-rise-h+2, n=pose();
-    const x0=Math.max(left+petWidth*.22,o.x),x1=Math.min(left+petWidth*.97,o.x+o.w);
-    const y0=Math.max(top,ground-o.h),y1=Math.min(top+h,ground);
-    const pm=masks[pet],om=masks[o.kind];
+    const b=box(), h=b.h, top=b.top, n=pose(), m=tilt?9:0;
+    const xa=left+petWidth*.22, xb=left+petWidth*.97;
+    const x0=Math.max(xa-m,o.x),x1=Math.min(xb+m,o.x+o.w);
+    const y0=Math.max(top-m,ground-o.h),y1=Math.min(top+h+m,ground);
+    if(x0>=x1||y0>=y1)return false;
+    const pm=masks[pet],om=masks[o.kind],cos=Math.cos(tilt),sin=Math.sin(tilt);
     for(let y=y0+1;y<y1;y+=3){
-      const py=Math.floor(n/4)*192+Math.floor((y-top)*192/h);
       const oy=Math.floor((y-ground+o.h)*om.h/o.h);
       for(let x=x0+1;x<x1;x+=3){
-        const px=n%4*256+Math.floor((x-left)*256/petWidth);
+        // Undo the drawn tilt to find the matching pixel of the sprite.
+        let sx=x,sy=y;
+        if(tilt){const dx=x-b.px,dy=y-b.py;sx=b.px+dx*cos+dy*sin;sy=b.py-dx*sin+dy*cos}
+        if(sx<xa||sx>=xb||sy<top||sy>=top+h)continue;
+        const py=Math.floor(n/4)*192+Math.floor((sy-top)*192/h);
+        const px=n%4*256+Math.floor((sx-left)*256/petWidth);
         const ox=Math.floor((x-o.x)*om.w/o.w);
         if(pm.a[py*pm.w+px]>205 && om.a[oy*om.w+ox]>205)return true;
       }
@@ -227,16 +254,25 @@ footer p{font:italic 15px/1.35 var(--serif);margin:0;color:#666957}
   }
   function tick(){
     elapsed+=step;
-    const speed=Math.min(width*.82,440,Math.min(width*.47,258)+elapsed*4);
+    const speed=Math.min(width*.82,440,Math.min(width*.53,300)+elapsed*4);
     distance+=speed*step;
+    if(buffered>0)buffered=Math.max(0,buffered-step);
     if(prepare>0){
       prepare=Math.max(0,prepare-step);
-      if(prepare===0)velocity=475;
+      if(prepare===0)velocity=JUMP;
     }
     if(velocity!==0||rise>0){
-      velocity-=1480*step;rise+=velocity*step;
-      if(rise<=0){velocity=rise=0;landing=settleTime}
-    }else landing=Math.max(0,landing-step);
+      const g=(velocity>0?RISE_G:FALL_G)*(Math.abs(velocity)<APEX?HANG:1);
+      velocity-=g*step;rise+=velocity*step;
+      if(rise<=0){velocity=rise=0;landing=settleTime;if(buffered>0){buffered=0;prepare=.033}}
+    }else{
+      landing=Math.max(0,landing-step);
+      // Legs follow the ground speed, so the paws do not slide along the thread.
+      phase=(phase+speed*step*gait.length/STRIDE)%gait.length;
+    }
+    const lean=reduced.matches||rise<=0?0:-TILT*Math.max(-1,Math.min(1,velocity/JUMP));
+    tilt+=(lean-tilt)*Math.min(1,step*16);
+    if(Math.abs(tilt)<.001)tilt=0;
     for(const o of obstacles){o.x-=speed*step;if(hit(o)){finish();return}}
     obstacles=obstacles.filter(o=>o.x+o.w>0);
     const last=obstacles[obstacles.length-1];
@@ -262,11 +298,27 @@ footer p{font:italic 15px/1.35 var(--serif);margin:0;color:#666957}
   for(const el of document.querySelectorAll('[data-pet]'))el.onclick=()=>{
     if(pet!==el.dataset.pet){
       pet=el.dataset.pet;memory.write('pet',pet);
-      if(state!=='loading'&&state!=='error')reset();else refresh();
+      if(state==='error')refresh();
+      else if(art[pet])reset();
+      else{
+        stopClocks();state='loading';refresh();draw();
+        const wanted=pet;
+        need(wanted).then(()=>{if(pet===wanted&&state==='loading')reset()}).catch(fail);
+      }
     }
     if(!field.disabled)field.focus({preventScroll:true});
   };
-  field.onclick=act;$('action').onclick=act;$('pause').onclick=pause;
+    // Jump on touch-down, not on release; keyboard activation still arrives as a click.
+  field.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button>0||field.disabled)return;
+    pointerHandled=true;act();
+  });
+  field.addEventListener('click',e=>{
+    if(pointerHandled&&e.detail>0){pointerHandled=false;return}
+    pointerHandled=false;act();
+  });
+  $('action').onclick=act;$('pause').onclick=pause;
+  coarse.addEventListener('change',refresh);
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'){pause();return}
     if(!['Space','ArrowUp'].includes(e.code)||e.altKey||e.ctrlKey||e.metaKey)return;
@@ -284,7 +336,7 @@ footer p{font:italic 15px/1.35 var(--serif);margin:0;color:#666957}
   new ResizeObserver(fit).observe(field);
   refresh();fit();
   async function load(key,src){
-    const im=new Image();
+    const im=new Image();im.decoding='async';
     await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=reject;im.src=src});
     art[key]=im;
     const buffer=document.createElement('canvas');
@@ -295,8 +347,12 @@ footer p{font:italic 15px/1.35 var(--serif);margin:0;color:#666957}
     for(let i=0;i<a.length;i++)a[i]=pixels[i*4+3];
     masks[key]={w:im.width,h:im.height,a};
   }
-  Promise.all(Object.entries(assets).map(([key,src])=>load(key,src))).then(reset).catch(()=>{
-    state='error';refresh();
-  });
+  function need(key){return loading[key]||(loading[key]=load(key,assets[key]))}
+  function fail(){stopClocks();state='error';refresh();draw()}
+  // Start with the chosen pet; the other one loads quietly afterwards.
+  Promise.all([pet,...items].map(need)).then(()=>{
+    const other=pet==='cat'?'dog':'cat';
+    reset();need(other).catch(()=>{delete loading[other]});
+  }).catch(fail);
 })();
 </script></body></html>
