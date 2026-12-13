@@ -14,10 +14,10 @@
   const H = document.documentElement; H.classList.add('ring');
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* tools/cut_bow_thread.py → img/nit/meta.json (px of the 2000 px reference) */
-  const JIN = [104, 148], JOIN = [394, 187];   /* in bow-live.png (no cord of its own inside): the line goes in under the left loop at JIN and runs on right into the knot, its end hidden under it at JOIN (Karyna 03.12: «до узелка довести») */
+  const JIN = [104, 148], JOIN = [394, 187];   /* in bow-live.webp (no cord of its own inside): the line goes in under the left loop at JIN and runs on right into the knot, its end hidden under it at JOIN (Karyna 03.12: «до узелка довести») */
   const M = { enter: [0, 158.7], knot: [402, 185], bow: [722, 515], thick: 11.86, stripH: 32 };
   const strip = new Image(); strip.src = 'img/nit/cord.png'; const XF = 96;   /* px of the strip cross-faded so it repeats without a seam */
-  const eyeSrc = 'img/kit/eyelet-cut.png';   /* tools/cut_eyelet.py: cut round, the hole empty */
+  const eyeSrc = 'img/kit/eyelet-cut.webp';   /* tools/cut_eyelet.py: cut round, the hole empty */
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = t => t * t * (3 - 2 * t);
   const nz = v => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
@@ -39,8 +39,18 @@
   /* a width she has not drawn yet takes her 1440 line (Karyna 03.12: «на других уже было то что я сделала в 1440») */
   const webBase = vw => LINE && LINE[bpKey(vw) === 't' ? 't' : 'w1440'] ? (bpKey(vw) === 't' ? 't' : 'w1440') : LINE && LINE.w1440 ? 'w1440' : bpKey(vw);
   const lineKey = vw => vw >= 600 ? (EDIT || (LINE && LINE[wbKey(vw)]) ? wbKey(vw) : webBase(vw)) : EDIT || (LINE && LINE[phKey(vw)]) ? phKey(vw) : 'm';
-  let LINE = null; try { LINE = JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch (e) { LINE = null; }
+  /* her unsaved draft only in the editor and its previews (iframes of nit-phones / nit-web); a plain visit always shows the baked line
+     (Karyna 10.12: an old draft left in her phone's browser hid the line she had just sent) */
+  let LINE = null; if (EDIT || window.top !== window) try { LINE = JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch (e) { LINE = null; }
   if (!LINE && window.GL_RING_LINE) LINE = JSON.parse(JSON.stringify(window.GL_RING_LINE));
+  /* Karyna 09.12 «и на 2 языках чтобы я могла редактировать»: the Ukrainian page may have its own line and tags. ALL keeps the Russian
+     widths plus ALL.uk with only the widths she changed in Ukrainian; a width she has not touched there shows the Russian one */
+  let ALL = LINE, CUR = H.dataset.lang === 'uk' ? 'uk' : 'ru';
+  const ruOf = A => { const o = {}; for (const k in A || {}) if (k !== 'uk') o[k] = A[k]; return o; };
+  const pickLang = () => { CUR = H.dataset.lang === 'uk' ? 'uk' : 'ru'; if (!ALL || CUR === 'ru') return ALL; return JSON.parse(JSON.stringify(Object.assign(ruOf(ALL), ALL.uk || {}))); };
+  const SAVE = () => { if (!LINE) return ALL; if (CUR === 'uk') { ALL = ALL || {}; const ru = ruOf(ALL), d = {}; for (const k in LINE) if (k !== 'uk' && JSON.stringify(LINE[k]) !== JSON.stringify(ru[k])) d[k] = LINE[k]; ALL.uk = d; }
+    else { const uk = ALL && ALL.uk; ALL = LINE; if (uk) ALL.uk = uk; } return ALL; };
+  LINE = pickLang();
   const SECS = () => $$('main > section[id]');
   /* Karyna draws the phone line once, at 390 px (03.12). On other phones the text wraps differently and the blocks shift, so a
      point's y (px from its section's top) is carried along with the blocks around it: window.GL_RING_MARKS holds, for 390 px,
@@ -64,6 +74,11 @@
     return o;
   }
   let mapKey = '', maps = {};
+  /* FAST: a redraw inside the animation of a question or the form (Karyna 09.12: the cord must follow the answer frame by frame).
+     Then only the sections whose size changed are measured again; the others keep their blocks and text (they are kept relative to
+     their own section, so they hold when the section only moves). Every other build measures everything afresh. */
+  let FAST = false, SIG = {};
+  const sigOf = e => e.offsetWidth + 'x' + e.offsetHeight + '|' + H.dataset.lang;
   /* her own lines run through the last section as fixed offsets from its top, but the form changes height (language, message, a resized
      comment field). [form top, form bottom] from the section's top as she drew each width (04.12): the line is tied to the form's
      edges, its last 260 px and the bow rigidly to the bottom one */
@@ -75,7 +90,7 @@
   function secMap(id, bp) {
     if (id === 'book' && BOOK[bp]) return bookMap(bp);
     const ref = MK[bp] && MK[bp][id], e = document.getElementById(id); if (!ref || !e) return null;
-    const k = innerWidth + '|' + innerHeight + '|' + document.documentElement.scrollHeight; if (k !== mapKey) { mapKey = k; maps = {}; }
+    const k = innerWidth + '|' + innerHeight + '|' + document.documentElement.scrollHeight; if (k !== mapKey) { mapKey = k; if (!FAST) maps = {}; }
     if (maps[bp + id] !== undefined) return maps[bp + id];
     const cur = marks(e), P = [[0, 0], [ref._h, cur._h]];
     for (const q in ref) if (q !== '_h' && cur[q]) { P.push([ref[q][0], cur[q][0]], [ref[q][1], cur[q][1]]); }
@@ -249,6 +264,8 @@
   /* ---- the route ---- */
   function route(vw) {
     mapKey = "";   /* blocks and text measured afresh on every build: the language or the content may have changed the text, not the height */
+    if (FAST) SECS().forEach(e => { const g = sigOf(e); if (SIG[e.id] !== g) { SIG[e.id] = g; for (const q in maps) if (q.endsWith(e.id)) delete maps[q]; } });
+    else { maps = {}; SIG = {}; SECS().forEach(e => { SIG[e.id] = sigOf(e); }); }
     const thr = $('.hero .thread'), dc = $('.hero .dcard'), dEye = $('.hero .deye'), dA = $('.hero .da-r');
     const btn = $('#aform .btn-lg') || $('#book .btn-lg'), form = $('#aform');
     if (!thr || !dc || !dEye || !dA || !btn || !form) return null;
@@ -284,7 +301,7 @@
     /* 3 the end: down beside the form, out in front of it and into a bow on the form's edge */
     const Bk = $('#book'), bh = U([$('.eyebrow', Bk), $('h2', Bk)]), f = R(form), b = R(btn), sc = th / M.thick, stacked = f.t > bh.b;
     /* the knot: where she put it (bow = {s, x, y, r: turn in degrees}), otherwise on the form's left edge level with the button.
-       img/nit/bow-live.png has no cord of its own on the left (tools/cut_bow_live.py): the line runs on under the left loop to JOIN,
+       img/nit/bow-live.webp has no cord of its own on the left (tools/cut_bow_live.py): the line runs on under the left loop to JOIN,
        where the picture's cord comes out of the loop towards the knot, so there is no seam; turning the bow turns that point too */
     const bw0 = mine && mine.bow, bR = ((bw0 && bw0.r) || 0) * Math.PI / 180, rot = v => [v[0] * Math.cos(bR) - v[1] * Math.sin(bR), v[0] * Math.sin(bR) + v[1] * Math.cos(bR)];
     const K = bw0 ? toDoc(bw0, vw) : [Math.max(f.l, M.knot[0] * sc * .55), b.t + b.h / 2 + 4], eo = rot([(JOIN[0] - M.knot[0]) * sc, (JOIN[1] - M.knot[1]) * sc]), Eb = [K[0] + eo[0], K[1] + eo[1]];
@@ -373,13 +390,6 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
   function glLayer(host, z) {
     const cv = document.createElement('canvas'); cv.className = 'rg-layer'; cv.setAttribute('aria-hidden', 'true'); cv.style.zIndex = z; host.appendChild(cv);
     const gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true }); if (!gl) return null;
-    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
-    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error('ring: ' + gl.getProgramInfoLog(pr) + ' ' + gl.getAttachedShaders(pr).map(s => gl.getShaderInfoLog(s)).join(' ')); return null; }
-    gl.useProgram(pr);
-    const u = {}; ['uO', 'uSz', 'uHalf', 'uAmp', 'uPh', 'uK', 'uPull', 'uOff', 'uWide', 'uT', 'uTexLen', 'uSh', 'uRev', 'uTip'].forEach(k => u[k] = gl.getUniformLocation(pr, k));
-    const at = {}; ['aP', 'aN', 'aS', 'aSide', 'aW', 'aF'].forEach(k => at[k] = gl.getAttribLocation(pr, k));
-    const buf = gl.createBuffer(), tex = gl.createTexture();
     /* the cord strip stretched to a power-of-two width, so it can repeat with mip levels (crisp at 2–3 px) */
     const SW = strip.naturalWidth, c1 = document.createElement('canvas'), g = document.createElement('canvas'); c1.width = SW - XF; c1.height = g.height = 32; g.width = XF;
     const x1 = c1.getContext('2d'), gx = g.getContext('2d'); x1.drawImage(strip, 0, 0);
@@ -390,16 +400,33 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     tx.globalCompositeOperation = 'destination-in'; const g2 = tx.createLinearGradient(0, 0, XF, 0); g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(1, '#000'); tx.fillStyle = g2; tx.fillRect(0, 0, XF, 32);
     x1.clearRect(0, 0, XF, 32); x1.globalCompositeOperation = 'lighter'; x1.drawImage(tmp, 0, 0); x1.drawImage(g, 0, 0); x1.globalCompositeOperation = 'source-over';
     const tc = document.createElement('canvas'); tc.width = 1024; tc.height = 32; tc.getContext('2d').drawImage(c1, 0, 0, 1024, 32);
-    gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc); gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1i(u.uT, 0);
-    return { cv, gl, u, at, buf, runs: [], o: [0, 0], w: 0, h: 0, dpr: 1, last: '' };
+    /* T-01 (08.12): iOS may drop the WebGL of a page in the background or short of memory; then the same canvas gets a new context:
+       the program, buffer and texture are made again on it and the line is rebuilt from the same route (nothing of its shape changes) */
+    const init = () => {
+     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error('ring: ' + gl.getProgramInfoLog(pr) + ' ' + gl.getAttachedShaders(pr).map(s => gl.getShaderInfoLog(s)).join(' ')); return null; }
+     gl.useProgram(pr);
+     const u = {}; ['uO', 'uSz', 'uHalf', 'uAmp', 'uPh', 'uK', 'uPull', 'uOff', 'uWide', 'uT', 'uTexLen', 'uSh', 'uRev', 'uTip'].forEach(k => u[k] = gl.getUniformLocation(pr, k));
+     const at = {}; ['aP', 'aN', 'aS', 'aSide', 'aW', 'aF'].forEach(k => at[k] = gl.getAttribLocation(pr, k));
+     const buf = gl.createBuffer(), tex = gl.createTexture();
+     gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc); gl.generateMipmap(gl.TEXTURE_2D);
+     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+     const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1i(u.uT, 0);
+     return { gl, u, at, buf };
+    };
+    const r0 = init(); if (!r0) return null;
+    const Ly = Object.assign({ cv, runs: [], o: [0, 0], w: 0, h: 0, dpr: 1, last: '', lost: false }, r0);
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); Ly.lost = true; });
+    cv.addEventListener('webglcontextrestored', () => { const r = init(); if (!r) return; Object.assign(Ly, r, { lost: false, last: '' }); glRestored(); });
+    return Ly;
   }
   /* ribbon vertices for index ranges of the path: two per point (both edges), drawn as one strip per range */
   function fill(Ly, c, ranges) {
+    if (Ly.lost) return;
     const { gl, at } = Ly, F = 8, n = ranges.reduce((s, [a, b]) => s + (b - a) * 2, 0), d = new Float32Array(n * F); let k = 0; Ly.runs = [];
     for (const [i0, i1] of ranges) { const first = k / F;
       for (let i = i0; i < i1; i++) { const p = c.pts[i], q = c.pts[Math.min(c.n - 1, i + 1)], o = c.pts[Math.max(0, i - 1)], t = nz([q[0] - o[0], q[1] - o[1]]), N = [-t[1], t[0]];
@@ -414,6 +441,7 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     const bw = Math.round(w * dpr), bh = Math.round(h * dpr); if (Ly.cv.width !== bw || Ly.cv.height !== bh) { Ly.cv.width = bw; Ly.cv.height = bh; }
     Ly.cv.style.width = w + 'px'; Ly.cv.style.height = h + 'px'; Ly.w = w; Ly.h = h; Ly.dpr = dpr; Ly.gl.viewport(0, 0, bw, bh); Ly.last = ''; }
   function draw(Ly, ph, pull, amp) {
+    if (Ly.lost) return;
     const key = ph.toFixed(4) + '|' + Ly.o[1] + '|' + REV.toFixed(1) + '|' + TIP.toFixed(3); if (key === Ly.last) return; Ly.last = key;
     const { gl, u } = Ly; gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(u.uO, Ly.o[0], Ly.o[1]); gl.uniform2f(u.uSz, Ly.w, Ly.h); gl.uniform1f(u.uHalf, C.half); gl.uniform1f(u.uAmp, amp);
@@ -433,15 +461,15 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     const ey = document.createElement('span'); ey.className = 'rg-eye'; ey.setAttribute('aria-hidden', 'true'); ey.innerHTML = img; thr.appendChild(ey);
     const et = document.createElement('span'); et.className = 'rg-eye-top'; et.setAttribute('aria-hidden', 'true'); et.innerHTML = `<span class="rg-far">${img}</span>`; thr.appendChild(et);
     const bow = document.createElement('div'); bow.className = 'rg-bow rg-wait'; bow.setAttribute('aria-hidden', 'true'); /* the bow is drawn by its own cord (Karyna 03.12: «заходит, ведёт дугу одну, потом поворачивается в другую, потом хвостик, потом другой»):
-       the picture shows through thick strokes along each part's centre line (traced on bow-live.png, 722×515, knot 402,185),
+       the picture shows through thick strokes along each part's centre line (traced on bow-live.webp, 722×515, knot 402,185),
        which grow one after another (css); then the whole picture takes over */
     const BP = ['M402 185 C370 165 320 130 260 100 C200 72 130 70 105 105 C85 150 120 215 190 230 C270 240 340 215 400 188',   /* left loop */
       'M402 185 C430 150 480 90 530 45 C575 10 640 5 655 45 C670 90 640 130 580 152 C520 170 450 178 404 186',   /* right loop */
       'M395 192 C370 200 345 220 330 240 C305 280 285 330 270 380 C255 440 200 495 95 505',   /* long tail (measured on the picture, row by row) */
       'M410 192 C440 205 465 220 480 238 C505 270 525 310 533 340 C538 360 538 375 537 385',   /* short tail */
       'M410 190 C450 205 500 220 540 240 C580 262 610 288 650 302 C680 308 700 302 712 297'];   /* right tail */
-    bow.innerHTML = '<img class="b0" src="img/nit/bow-live.png?v=3" alt="" draggable="false"><svg class="bs" viewBox="0 0 722 515" preserveAspectRatio="none"><defs><mask id="rg-bm" maskUnits="userSpaceOnUse" x="-40" y="-40" width="802" height="595">'
-      + BP.map((d, i) => `<path class="p${i}" pathLength="1" d="${d}"/>`).join('') + '</mask></defs><image href="img/nit/bow-live.png?v=3" width="722" height="515" mask="url(#rg-bm)"/></svg>'; edge(21).appendChild(bow);   /* over the line (its end hides under the left loop) */
+    bow.innerHTML = '<img class="b0" src="img/nit/bow-live.webp?v=3" alt="" draggable="false"><svg class="bs" viewBox="0 0 722 515" preserveAspectRatio="none"><defs><mask id="rg-bm" maskUnits="userSpaceOnUse" x="-40" y="-40" width="802" height="595">'
+      + BP.map((d, i) => `<path class="p${i}" pathLength="1" d="${d}"/>`).join('') + '</mask></defs><image href="img/nit/bow-live.webp?v=3" width="722" height="515" mask="url(#rg-bm)"/></svg>'; edge(21).appendChild(bow);   /* over the line (its end hides under the left loop) */
     return LY = { back, hero, end, over, ey, et, bow };
   }
   /* place an absolute layer at document coords (l, t): set, then correct by where it really is (grid hosts, transforms) */
@@ -456,7 +484,9 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
   function build() {
     trimLangs();
     if (!strip.complete || !strip.naturalWidth) return;
-    const L = layers(); if (!L) { H.classList.add('ring-nogl'); return; }
+    /* Karyna 09.12: data-nit="off" on <html> (tools/make_footer_preview.py NIT_OFF) — no cord, tags or bow while the home page's geometry
+       is settled; everything else (appearances, trimLangs) runs as usual. The editor (?nit) always draws it */
+    const L = H.dataset.nit === 'off' && !EDIT ? null : layers(); if (!L) { H.classList.add('ring-nogl'); return; }
     const vw = document.documentElement.clientWidth, vh = innerHeight;
     const rt = route(vw); if (!rt) return;
     const pts = [...rt.back, ...rt.front, ...rt.main], n = pts.length, nB = rt.back.length, nF = rt.front.length, iEye = rt.user ? rt.user.iE : nB + nF;
@@ -515,22 +545,41 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     const bw = M.bow[0] * sc, bh = M.bow[1] * sc, kx = M.knot[0] * sc, ky = M.knot[1] * sc; Object.assign(L.bow.style, { width: bw + 'px', height: bh + 'px' });
     place(L.bow, rt.bow.K[0] - kx, rt.bow.K[1] - ky); L.bow.style.transformOrigin = `${kx}px ${ky}px`; L.bow.style.setProperty('--kx', kx + 'px'); L.bow.style.setProperty('--ky', ky + 'px'); L.bow.style.transform = rt.bow.r ? `rotate(${rt.bow.r}rad)` : '';
     tags();
-    if (!T0) T0 = performance.now(); H.classList.add('ring-on'); frame(); if (ED) ED.paint();
+    if (!T0) { T0 = performance.now(); enter(); } H.classList.add('ring-on'); frame(); if (ED) ED.paint();
   }
 
   /* ---- level tags 0 → C2 hanging on the cord (as on the live site, Karyna 04.12): the school leads you by the thread from zero to C2.
      Placed by her in the editor (drag a tag along the line → lv: fractions of the cord after the ring), otherwise in the freest spots ---- */
   const LEVELS = ['0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'], LVBLOCK = '.pc,.rq,.pbox,.pick,h1,h2,.sub,.hint,.btn,.eyebrow,.qa,.more,.pnote,.contacts,.ltoggle,.knot,.dcard,.rnote,.sig,.vseal,.ptag,.story,.rg-bow,.tcard,.rcard,.hang,.rv,.rq,p,a,h3,h4,li,summary,label,input,textarea,button,img:not(.lvl img),.pbox-wrap,.pc-c,.pitem,#aform,form';
-  let LVB = null, LV = [];
+  let LVB = null, LV = [], LVU = null, LVT = null;
+  /* Karyna 10.12 «над линией / под линией»: a tag she set under the cord lives in a box below its back layer, one set over it in a box
+     above the front layer (z 22); the rest stay in LVB between the two, as before. lvz: 'u' / 'o' per tag */
+  const lvBox = (host, z) => { const b = document.createElement('div'); b.className = 'rg-lvls'; b.setAttribute('aria-hidden', 'true'); b.style.zIndex = z; host.appendChild(b); return b; };
+  /* a free tag shows when the drawing cord reaches the point of the line nearest to it (dataset.at, as for a hung tag) */
+  const nearAt = q => { let bi = C.iEye, bd = 1e18; for (let k = C.iEye; k < C.n; k++) { const dd = (C.pts[k][0] - q[0]) ** 2 + (C.pts[k][1] - q[1]) ** 2; if (dd < bd) { bd = dd; bi = k; } } return C.cum[bi]; };
+  function lvLayer() { const vw = document.documentElement.clientWidth, L = LINE && LINE[lineKey(vw)], z = (L && L.lvz) || [], h = Math.min(document.documentElement.scrollHeight, C.topB) + 'px';
+    if (!LVU) { LVU = lvBox($('#top') || document.body, 0); LVT = lvBox(edge(22), 22); }
+    for (const b of [LVU, LVT]) { place(b, 0, 0); b.style.height = h; }
+    LV.forEach((d, i) => { const t = z[i] === 'u' ? LVU : z[i] === 'o' ? LVT : LVB; if (d.parentNode !== t) t.appendChild(d); d.dataset.z = z[i] || ''; }); }
   function tags() {
+    if (FAST && LV.length && LV.every(d => d.dataset.seg != null) && C.knots) {
+      const K = C.knots, FL = LINE && LINE[lineKey(document.documentElement.clientWidth)]; LV.forEach((d, i) => { const fp = FL && FL.lvp && FL.lvp[i]; if (fp) { const q = toDoc(fp, document.documentElement.clientWidth); d.dataset.at = nearAt(q); d.style.left = q[0] + 'px'; d.style.top = q[1] + 'px'; return; } const j = +d.dataset.seg; if (!K[j + 1]) return; const L = C.cum[K[j]] + +d.dataset.t * (C.cum[K[j + 1]] - C.cum[K[j]]); let k = K[j]; while (k < K[j + 1] && C.cum[k] < L) k++;
+        const p = C.pts[k]; d.dataset.at = C.cum[k]; d.style.left = p[0] + 'px'; d.style.top = p[1] + 'px'; }); lvLayer(); return; }
     if (!LVB) { LVB = document.createElement('div'); LVB.className = 'rg-lvls'; LVB.setAttribute('aria-hidden', 'true'); ($('#top') || document.body).appendChild(LVB);   /* with the cord, under the fixed header */
       LV = LEVELS.map((t, i) => { const d = document.createElement('div'); d.className = 'lvl'; d.style.setProperty('--a', [-6, 5, -4, 6, -5, 4, -5][i] + 'deg');
         d.innerHTML = '<span class="lvl-p"><span class="lvl-t"><img src="img/kit/tag-s.webp" alt=""><b>' + t + '</b></span><img class="lvl-bow" src="img/bow.webp" alt=""></span>'; LVB.appendChild(d); return d; });
-      if (EDIT) LV.forEach((d, i) => d.addEventListener('pointerdown', e => { e.preventDefault(); d.setPointerCapture(e.pointerId);
-        const mv = ev => { const x = ev.pageX, y = ev.pageY; let bi = C.iEye, bd = 1e18; for (let k = C.iEye; k < C.n; k++) { const dd = (C.pts[k][0] - x) ** 2 + (C.pts[k][1] - y) ** 2; if (dd < bd) { bd = dd; bi = k; } }
-          const L = LINE && LINE[lineKey(document.documentElement.clientWidth)]; if (!L) return; L.lv = (L.lv || LV.map(q => +q.dataset.f)).slice(); const c0 = C.cum[C.iEye]; L.lv[i] = Math.round((C.cum[bi] - c0) / ((C.cum[C.n - 1] - c0) || 1) * 1000) / 1000;
-          try { localStorage.setItem(LKEY, JSON.stringify(LINE)); } catch (er) { /* private mode */ } tags(); };
-        const up = () => { d.removeEventListener('pointermove', mv); d.removeEventListener('pointerup', up); }; d.addEventListener('pointermove', mv); d.addEventListener('pointerup', up); })); }
+      /* Karyna 10.12 «отсоединить от нити»: in the editor a tag goes wherever she drops it (lvp: her spot, like a point of the line) */
+      if (EDIT) LV.forEach((d, i) => d.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); d.setPointerCapture(e.pointerId);
+        const ox = e.pageX - parseFloat(d.style.left), oy = e.pageY - parseFloat(d.style.top), sx = e.pageX, sy = e.pageY; let moved = false;
+        const mv = ev => { const vw = document.documentElement.clientWidth, L = LINE && LINE[lineKey(vw)]; if (!L) return;
+          if (!moved && Math.hypot(ev.pageX - sx, ev.pageY - sy) < 5) return; moved = true;
+          L.lvp = (L.lvp || []).slice(); while (L.lvp.length < LV.length) L.lvp.push(null); L.lvp[i] = fromDoc(ev.pageX - ox, ev.pageY - oy, vw);
+          try { localStorage.setItem(LKEY, JSON.stringify(SAVE())); } catch (er) { /* private mode */ } tags(); };
+        const up = () => { d.removeEventListener('pointermove', mv); d.removeEventListener('pointerup', up);
+          if (moved) return; const L = LINE && LINE[lineKey(document.documentElement.clientWidth)]; if (!L) return;   /* a click: over the line ⇄ under it */
+          L.lvz = (L.lvz || []).slice(); while (L.lvz.length < LV.length) L.lvz.push(null); L.lvz[i] = L.lvz[i] === 'o' ? 'u' : 'o';
+          try { localStorage.setItem(LKEY, JSON.stringify(SAVE())); } catch (er) { /* private mode */ } lvLayer(); };
+        d.addEventListener('pointermove', mv); d.addEventListener('pointerup', up); })); }
     place(LVB, 0, 0); LVB.style.height = Math.min(document.documentElement.scrollHeight, C.topB) + 'px';
     const c0 = C.cum[C.iEye], len = C.cum[C.n - 1] - c0, frac = k => (C.cum[k] - c0) / (len || 1);
     const at = f => { const L = c0 + len * f; let i = C.iEye; while (i < C.n - 1 && C.cum[i] < L) i++; return i; };
@@ -547,6 +596,8 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
       for (const r of range.getClientRects()) if (r.width && r.height && r.right > 0 && r.left < innerWidth)
         lettering.push([r.left + scrollX, r.top + scrollY, r.right + scrollX, r.bottom + scrollY]);
     }
+    const solid = lettering.concat([...document.querySelectorAll('main :is(a,button,input,textarea,select,label,summary):not(.hang,.tcard,.rcard,.rq,.pick)')].map(e => e.getBoundingClientRect())
+      .filter(r => r.width && r.height).map(r => [r.left + scrollX, r.top + scrollY, r.right + scrollX, r.bottom + scrollY]));
     const vw = document.documentElement.clientWidth, s = vw < 768 ? 38 / 48 : 1;
     /* how badly a tag at p would cover things (0 = a free spot) */
     const cost = (p, placed) => { const t = [p[0] - 40 * s, p[1] - 28 * s, p[0] + 40 * s, p[1] + 100 * s]; let c = 0; if (t[0] < 4 || t[2] > vw - 4) c += 1e7;
@@ -554,7 +605,9 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
       for (const b of blocks) { const w = Math.min(t[2], b[2]) - Math.max(t[0], b[0]), h = Math.min(t[3], b[3]) - Math.max(t[1], b[1]); if (w > 0 && h > 0) c += w * h; }
       for (const q of placed) { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < 220) c += (220 - d) * 100; } return c; };
     const placed = []; let prev = -1;
-    LV.forEach((d, i) => { let f = own && own[i] != null ? own[i] : .07 + i * .14;
+    const ownL = LINE && LINE[lineKey(document.documentElement.clientWidth)], free = ownL && ownL.lvp;
+    LV.forEach((d, i) => { if (free && free[i]) { const q = toDoc(free[i], document.documentElement.clientWidth); placed.push(q); d.dataset.at = nearAt(q); d.style.left = q[0] + 'px'; d.style.top = q[1] + 'px'; return; }
+      let f = own && own[i] != null ? own[i] : .07 + i * .14;
       const saved = own && own[i] != null;
       if (!saved) {   /* where she hung a tag, it stays (Karyna 04.12) */ let best = Math.max(f, prev + .02), bc = 1e18; const st = [0]; for (let k = 1; k <= 75; k++) st.push(k * .004, -k * .004);
         /* the levels keep their order along the cord */
@@ -572,8 +625,23 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
         if (n != null) { d.dataset.at = C.cum[n]; d.style.left = C.pts[n][0] + 'px'; d.style.top = C.pts[n][1] + 'px'; break; } }
       /* a tag beside the send button that only clips its edge (320 px) steps those few px aside */
       const sb = $('#aform .btn-lg'), t = d.querySelector('.lvl-t'); if (sb && t) { const r = sb.getBoundingClientRect(), q = t.getBoundingClientRect(), o = q.right - r.left + 2;
-        if (o > 0 && o < 16 && q.top < r.bottom && q.bottom > r.top) d.style.left = (p[0] - o) + 'px'; } });
+        if (o > 0 && o < 16 && q.top < r.bottom && q.bottom > r.top) d.style.left = (p[0] - o) + 'px'; }
+      /* no tag and no bow over any text, link, button or field (Karyna 09.12: C2 over «Не знаете уровень?», C1 over the price notes):
+         the tag slides along its cord to the nearest free place, wherever it was hung */
+      const x0 = parseFloat(d.style.left), y0 = parseFloat(d.style.top), rel = [...d.querySelectorAll('.lvl-t,.lvl-bow')].map(e => e.getBoundingClientRect()).filter(q => q.width)
+        .map(q => [q.left + scrollX - x0, q.top + scrollY - y0, q.right + scrollX - x0, q.bottom + scrollY - y0]);
+      const busy = (x, y) => rel.some(q => x + q[0] < 2 || x + q[2] > W0 - 2 || solid.some(b => x + q[0] < b[2] + 4 && x + q[2] > b[0] - 4 && y + q[1] < b[3] + 4 && y + q[3] > b[1] - 4));
+      if (rel.length && busy(x0, y0)) { let k0 = C.iEye, bd = 1e18; for (let i = C.iEye; i < C.n; i++) { const dd = (C.pts[i][0] - x0) ** 2 + (C.pts[i][1] - y0) ** 2; if (dd < bd) { bd = dd; k0 = i; } }
+        for (let j = 2; j < 1200; j += 2) { const n = [k0 - j, k0 + j].find(i => i >= C.iEye && i < C.n && !busy(C.pts[i][0], C.pts[i][1]));
+          if (n != null) { d.dataset.at = C.cum[n]; d.style.left = C.pts[n][0] + 'px'; d.style.top = C.pts[n][1] + 'px'; break; } } } });
+    lvLayer();
   }
+  /* first showing, phone and computer (Karyna 07.12): the card comes in from the right, fading in, as the other polaroids; the cord waits and then
+     draws to the ring. The eyelet rides with the card. With the opening curtain the curtain moves the card itself (make_footer_preview.py) */
+  function enter() {
+    if (RM || EDIT || H.classList.contains('intro-fly')) return;
+    const f = [{ translate: '48px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], o = { duration: 1100, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' };
+    [$('.hero .dcard'), LY.ey, LY.et].forEach(e => e && e.animate && e.animate(f, o)); T0 += 700; }
   const inView = el => { const r = el.getBoundingClientRect(); return r.bottom > -40 && r.top < innerHeight + 40; };
   let REV = 0, revT = 0, T0 = 0, TIP = 1, tAt = 0, HI = 0;   /* TIP: the sharp tip, it melts away once the cord is tied (Karyna 03.12) */   /* T0: when the cord was first shown; it starts drawing from the top a moment later */
   function tipTarget() {
@@ -587,6 +655,7 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     /* a card, the gallery, a video or the menu is open: the page pins the body (scrollY reads 0 meanwhile), so the cord stays exactly as it is;
        redrawing it for «the top of the page» hid it behind the card and cost a frame on open and close (Karyna 04.12) */
     if (document.body.style.position === 'fixed') return;
+    if (innerWidth < 768 && H.classList.contains('intro-fly')) T0 = performance.now();   /* phone: the cord starts only after the curtain's card has landed */
     const wait = !RM && !EDIT && performance.now() - T0 < 450, tot = C.cum[C.n - 1];
     /* when the page opens the cord draws itself from the top into the ring and waits there; from the first scroll on it goes with the page
        (Karyna 03.12: «как только страница открывалась, линия дошла до кольца, и когда начинается скролл, линия ведёт по сайту») */
@@ -614,6 +683,8 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     const old = C, tied = old && REV >= old.cum[old.n - 1] - 2; build();
     if (C !== old && (tied || PIN)) { if (tied) REV = C.cum[C.n - 1]; frame(); REV = revT; frame(); } };   /* a tied bow stays tied and the tip stays put when the cord's length changes */
   const rebuild = () => { clearTimeout(rb); rb = setTimeout(redo, 120); };
+  /* a WebGL layer got its context back (T-01): its vertices are filled again by build(), then one frame draws it */
+  function glRestored() { rebuild(); setTimeout(() => { if (LY) ['back', 'hero', 'end', 'over'].forEach(k => { LY[k].last = ''; }); kick(); }, 200); }
 
 
   /* ---- the editor (preview-ring.html?nit): the blocks are locked, only the line moves ---- */
@@ -626,7 +697,7 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     const pan = document.createElement('div'); pan.className = 'rg-pan'; pan.setAttribute('role', 'region'); pan.setAttribute('aria-label', 'Редактор нити');
     pan.innerHTML = `<div class="rg-pan-h"><b>Нить: редактор</b><button type="button" data-a="fold" aria-expanded="true" title="Свернуть">—</button></div>
 <div class="rg-pan-b"><p class="rg-bp"></p>
-<p class="rg-help">Тяните точки. Нажмите на линию — новая точка. Двойной щелчок по точке — удалить. У выбранной точки две ручки: тяните их, чтобы изменить изгиб (дальше — шире дуга, поворот — направление). Белая точка — дальше нить под блоками, зелёная — поверх. Пунктир показывает нить под блоками. Бант двигается за тёмную точку на узле, крутится за круглую ручку над ним.</p>
+<p class="rg-help">Тяните точки. Нажмите на линию — новая точка. Двойной щелчок по точке — удалить. У выбранной точки две ручки: тяните их, чтобы изменить изгиб (дальше — шире дуга, поворот — направление). Белая точка — дальше нить под блоками, зелёная — поверх. Пунктир показывает нить под блоками. Бант двигается за тёмную точку на узле, крутится за круглую ручку над ним. Бирки уровней тяните куда угодно; щелчок по бирке — над линией (зелёная рамка) / под линией (пунктир).</p>
 <div class="rg-sel"><p>Участок после выбранной точки:</p><div class="rg-row"><button type="button" data-a="under">Под блоками</button><button type="button" data-a="over">Поверх блоков</button></div>
 <div class="rg-row"><button type="button" data-a="auto">Изгиб: авто</button><button type="button" data-a="del">Удалить точку</button></div>
 <div class="rg-row"><button type="button" data-a="smooth1">Сгладить участок</button></div></div>
@@ -640,7 +711,7 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     if (innerWidth < 600) { pan.querySelector('.rg-pan-b').hidden = true; const f = pan.querySelector('[data-a=fold]'); f.setAttribute('aria-expanded', 'false'); f.textContent = '+'; }   /* on a phone it starts folded, out of the way */
     const vw = () => document.documentElement.clientWidth, ln = () => LINE && LINE[lineKey(vw())], undo = [];
     let sel = -1, drag = null, q = 0, thSnap = true;
-    const save = () => { try { localStorage.setItem(LKEY, JSON.stringify(LINE)); } catch (e) { /* private mode: it still works on this page */ } };
+    const save = () => { try { localStorage.setItem(LKEY, JSON.stringify(SAVE())); } catch (e) { /* private mode: it still works on this page */ } };
     const snap = () => { undo.push(JSON.stringify(LINE)); if (undo.length > 100) undo.shift(); };
     const redo = () => { if (!q) q = requestAnimationFrame(() => { q = 0; build(); }); };
     const ref = j => C && C.user && C.user.ref[j], kget = j => { const r = ref(j); return r && ln()[r[0]][r[1]]; }, kset = (j, v) => { const r = ref(j); ln()[r[0]][r[1]] = v; };
@@ -663,7 +734,7 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
       const ra = (((ln() && ln().bow && ln().bow.r) || 0) - 90) * Math.PI / 180, RL = vw() < 600 ? 56 : 72, rp = [u.bowK[0] + Math.cos(ra) * RL, u.bowK[1] + Math.sin(ra) * RL];
       br.setAttribute('cx', rp[0].toFixed(1)); br.setAttribute('cy', rp[1].toFixed(1)); br.setAttribute('r', vw() < 600 ? 10 : 7);
       bl.setAttribute('d', `M${u.bowK[0].toFixed(1)} ${u.bowK[1].toFixed(1)}L${rp[0].toFixed(1)} ${rp[1].toFixed(1)}`);
-      const L = ln(); pan.querySelector('.rg-bp').textContent = 'Сейчас: ' + (vw() < 600 ? 'телефон ' : vw() < 1024 ? 'планшет ' : 'компьютер ') + lineKey(vw()).slice(1) + ' px' + '. У каждого размера экрана своя линия.';
+      const L = ln(); pan.querySelector('.rg-bp').textContent = 'Сейчас: ' + (vw() < 600 ? 'телефон ' : vw() < 1024 ? 'планшет ' : 'компьютер ') + lineKey(vw()).slice(1) + ' px, ' + (CUR === 'uk' ? 'украинский' : 'русский') + '. У каждого размера и языка своя линия.';
       const rg = pan.querySelector('input'), th = C.th; if (document.activeElement !== rg) rg.value = th; pan.querySelector('output').textContent = (+th).toFixed(2).replace(/\.?0+$/, '');
       const ok = sel >= 0 && L && sel < u.KS.length; pan.querySelector('.rg-sel').hidden = !ok;
       if (ok) { const k = u.KS[sel], ring = sel === u.nP - 1;   /* the stretch into the ring always lies over the card */
@@ -749,7 +820,7 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
       else if (a === 'undo') { if (!undo.length) return; LINE = JSON.parse(undo.pop()); sel = -1; }
       else if (a === 'reset') { if (!confirm('Начать заново? Линия для этого размера экрана вернётся к исходной.')) return; snap(); delete LINE[lineKey(vw())]; sel = -1; }
       else if (a === 'clear') { if (!confirm('Убрать все точки после кольца? Останется нить от кольца прямо к банту.')) return; snap(); L.pts = []; sel = -1; }
-      else if (a === 'file') { const bl = new Blob([JSON.stringify(LINE, null, 1)], { type: 'application/json' }), u = URL.createObjectURL(bl), el = document.createElement('a');
+      else if (a === 'file') { const bl = new Blob([JSON.stringify(SAVE(), null, 1)], { type: 'application/json' }), u = URL.createObjectURL(bl), el = document.createElement('a');
         el.href = u; el.download = 'nit-liniya.json'; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); return; }
       else if (a === 'view') { save(); location.href = location.pathname; return; }
       save(); build();
@@ -772,7 +843,7 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     addEventListener('scroll', kick, { passive: true });
     addEventListener('resize', () => { const w = document.documentElement.clientWidth; if (w !== lastW) PIN = acted = false; if (w !== lastW || Math.abs(innerHeight - lastVH) > 140) rebuild(); else kick(); });
     /* the text can get wider without the page getting taller (the other language, the web fonts arriving): the line keeps off it */
-    new MutationObserver(() => { PIN = acted = false; rebuild(); }).observe(H, { attributes: true, attributeFilter: ['data-lang'] }); if (document.fonts) document.fonts.ready.then(() => rebuild());
+    new MutationObserver(() => { SAVE(); LINE = pickLang(); PIN = acted = false; rebuild(); if (typeof ED !== 'undefined' && ED && ED.paint) ED.paint(); }).observe(H, { attributes: true, attributeFilter: ['data-lang'] }); if (document.fonts) document.fonts.ready.then(() => rebuild());
     if ('ResizeObserver' in window) { let h0 = 0; new ResizeObserver(() => { const h = document.body.scrollHeight; if (!locked() && Math.abs(h - h0) > 4) { h0 = h; rebuild(); } }).observe(document.body); }
     new MutationObserver(() => { if (stale && !locked()) rebuild(); }).observe(document.body, { attributes: true, attributeFilter: ['style'] });
     document.fonts && document.fonts.ready.then(rebuild); addEventListener('load', rebuild);
@@ -780,11 +851,25 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     /* the form or the questions changed size (a switch, a message, an answer opening): redrawn right in the observer, before the frame is
        painted, so the cord never lags behind. Redrawing resizes neither, so no loop */
     const box = [$('#aform'), $('#faq')].filter(Boolean); if ('ResizeObserver' in window) { let was = ''; const size = () => box.map(e => e.offsetHeight).join() + (bookNow() || '');
-      const ro = new ResizeObserver(() => { const k = size(); if (was && k !== was && C) { PIN = acted; redo(); } if (!locked()) was = k; }); box.forEach(e => { ro.observe(e); for (const t of ['pointerdown', 'keydown']) e.addEventListener(t, () => { acted = true; }, true); }); }
-    window.GL_ring = { line: () => C && { pts: C.pts, rng: C.rng, eye: C.iEye, lv: LV.map(d => [+d.dataset.f, parseFloat(d.style.left), parseFloat(d.style.top)]) }, marks: () => Object.assign(Object.fromEntries(SECS().map(s => [s.id, marks(s)])), { _t: Object.fromEntries(SECS().map(s => [s.id, texts(s)])), _w: innerWidth }), c: () => C && { n: C.n, L: Math.round(C.cum[C.n - 1]), iEye: C.iEye, win: C.win, rev: REV, tip: C.pts[Math.max(0, C.cum.findIndex(v => v >= REV))] }, at: L => C && C.pts[Math.max(0, C.cum.findIndex(v => v >= L))], frame };
+      const ro = new ResizeObserver(() => { const k = size(); if (was && k !== was && C) { PIN = acted; FAST = true; try { redo(); } finally { FAST = false; } } if (!locked()) was = k; }); box.forEach(e => { ro.observe(e); for (const t of ['pointerdown', 'keydown']) e.addEventListener(t, () => { acted = true; }, true); }); }
+    window.GL_ring = { redo: f => { FAST = !!f; try { redo(); } finally { FAST = false; } }, line: () => C && { pts: C.pts, rng: C.rng, eye: C.iEye, lv: LV.map(d => [+d.dataset.f, parseFloat(d.style.left), parseFloat(d.style.top)]) }, marks: () => Object.assign(Object.fromEntries(SECS().map(s => [s.id, marks(s)])), { _t: Object.fromEntries(SECS().map(s => [s.id, texts(s)])), _w: innerWidth }), c: () => C && { n: C.n, L: Math.round(C.cum[C.n - 1]), iEye: C.iEye, win: C.win, rev: REV, tip: C.pts[Math.max(0, C.cum.findIndex(v => v >= REV))] }, at: L => C && C.pts[Math.max(0, C.cum.findIndex(v => v >= L))], frame };
   }
+  /* «Направления» is pulled up while the page is still hidden, not after Dayana's card has landed and the cord's picture arrived
+     (06.12, L1: on a computer everything under it jumped 125 px some 0.2-0.6 s after the page was shown); the margin changes
+     neither observed box's size, so the observer does not loop */
+  const trimEarly = () => { trimLangs(); document.addEventListener('gl-content', trimLangs); if (document.fonts) document.fonts.ready.then(trimLangs);
+    if ('ResizeObserver' in window) { const ro = new ResizeObserver(trimLangs); document.querySelectorAll('#langs .line, #langs .ltests').forEach(e => ro.observe(e)); } };
+  /* Dayana's card on a computer (Karyna 10.12): under the cursor it sways a little round its eyelet, so the cord does not move;
+     when the cursor leaves, the swing dies down to rest. --sw turns the card in css/gl-system.css */
+  { const dc = $('.hero .dcard'), fine = matchMedia('(hover:hover) and (pointer:fine)');
+    if (dc && !RM && !EDIT && H.dataset.edit !== '1') { let on = false, amp = 0, t0 = 0, id = 0;
+      const step = now => { amp += ((on ? .7 : 0) - amp) * (on ? .03 : .045);
+        if (!on && amp < .01) { dc.style.removeProperty('--sw'); id = 0; return; }
+        dc.style.setProperty('--sw', (amp * Math.sin((now - t0) / 2600 * 2 * Math.PI)).toFixed(3) + 'deg'); id = requestAnimationFrame(step); };
+      dc.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || !fine.matches) return; on = true; if (!id) { t0 = performance.now(); id = requestAnimationFrame(step); } });
+      dc.addEventListener('pointerleave', () => { on = false; }); } }
   /* measure only once Dayana's card has landed (it flies in) and the content has been laid */
   const go = (k = 0) => { const thr = $('.hero .thread');
     if (H.classList.contains('gl-wait') || (!RM && thr && !thr.classList.contains('landed') && k < 40)) return setTimeout(() => go(k + 1), 80); init(); };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => go()); else go();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { trimEarly(); go(); }); else { trimEarly(); go(); }
 })();

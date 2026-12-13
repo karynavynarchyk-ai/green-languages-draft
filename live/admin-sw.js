@@ -3,8 +3,8 @@
    - Requests to Supabase and other sites are never cached here: the data must always be fresh.
    - Push: shows notifications it receives (new app version, new requests, system messages, database or storage problems).
      Nothing is subscribed yet: that needs a VAPID key and a server function (see docs/ARCHITECTURE.md). */
-const CACHE = 'gl-app-v2';   /* a new name re-fetches the icons and the manifest once */
-const SHELL = ['admin.html', 'admin.webmanifest', 'img/app/icon-192.png', 'img/app/icon-512.png', 'img/wordmark.svg'];
+const CACHE = 'gl-app-v3';   /* a new name re-fetches the icons and the manifest once */
+const SHELL = ['admin.html', 'admin.webmanifest', 'img/app/icon-192.png', 'img/app/icon-512.png', 'img/wordmark.svg', 'img/logo-line.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

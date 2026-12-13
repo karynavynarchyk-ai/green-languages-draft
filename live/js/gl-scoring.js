@@ -39,5 +39,5 @@
   }
   /* the maximum of points under the settings, for the app's summary */
   const maxPoints = (Q, S) => { const o = settings(S); return Q.reduce((a, q, i) => { const f = qInfo(q, i, Q.length); return a + f.points * (+o.weights[f.type] || 0); }, 0); };
-  g.GLScore = { LV, TYPES, DEFAULT, qInfo, settings, validate, level, maxPoints };
+  g.GLScore = { LV, TYPES, DEFAULT, qInfo, settings, validate, level, maxPoints, byShare };   /* byShare: the app's check that every level can be reached */
 })(window);

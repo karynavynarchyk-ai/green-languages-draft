@@ -80,7 +80,7 @@ html[data-sv]:not([data-sv="0"])[data-sv][data-sv][data-sv][data-sv] .pgo:focus-
 /* ---------- the first screen's «Записаться на пробное занятие» only: html[data-hb] 4 «Свечение», 5 «Стекло» (logo green #707D6C) ----------
    Everything else keeps the chosen relief 1–3. Each state keeps one shadow list, so the glow grows and the press sinks smoothly. */
 html[data-hb="4"][data-hb] .cta .se-well,html[data-hb="5"][data-hb] .cta .se-well{display:contents}
-html[data-hb]:not([data-hb="0"])[data-hb][data-hb][data-hb][data-hb] .cta .btn-lg:not(.btn-ghost){position:relative;isolation:isolate;overflow:hidden;color:#FBF9F6!important;transform:none!important;
+html[data-hb]:not([data-hb="0"])[data-hb][data-hb][data-hb][data-hb] .cta .btn-lg:not(.btn-ghost){overflow:hidden;transform:none!important;
   transition:box-shadow .6s var(--se-ease,cubic-bezier(.22,1,.36,1)),background-color .6s var(--se-ease,cubic-bezier(.22,1,.36,1))!important}
 html[data-hb]:not([data-hb="0"])[data-hb][data-hb][data-hb][data-hb] .cta .btn-lg:not(.btn-ghost)::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
   transition:opacity .6s var(--se-ease,cubic-bezier(.22,1,.36,1))}
@@ -114,8 +114,8 @@ html[data-hb="6"][data-hb][data-hb][data-hb][data-hb][data-hb] :is(.btn:not(.btn
 @media (prefers-reduced-motion:reduce){html[data-hb] .cta .btn-lg::before{transition:none}}
 
 /* 6 approved (Karyna 02.12): the button's own geometry, the same with any other controls — 56 px, serif 19 px milk text, the arrow without a separator */
-html[data-hb="6"][data-hb][data-hb][data-hb][data-hb][data-hb] .btn-lg:not(.btn-ghost){min-height:56px!important;padding:0 32px!important;gap:12px!important;font-family:var(--serif)!important;font-size:19px!important;letter-spacing:.015em;color:#FBF9F6!important;border:0!important;white-space:nowrap}
-html[data-hb="6"][data-hb][data-hb][data-hb][data-hb][data-hb] .btn-lg:not(.btn-ghost) svg{border:0!important;padding:0!important;margin:0!important;background:none!important;color:currentColor!important}
+html[data-hb="6"][data-hb][data-hb][data-hb][data-hb][data-hb] .btn-lg:not(.btn-ghost){min-height:56px!important;padding:0 32px!important;gap:12px!important;font-size:19px!important;white-space:nowrap}
+html[data-hb="6"][data-hb][data-hb][data-hb][data-hb][data-hb] .btn-lg:not(.btn-ghost) svg{padding:0!important;margin:0!important;background:none!important}
 @media (max-width:599px){html[data-hb="6"][data-hb][data-hb][data-hb][data-hb][data-hb] .btn-lg:not(.btn-ghost){font-size:17px!important;padding:0 24px!important;gap:10px!important}}
 
 /* 6 on every green sign-up button: the same layering as on the first screen (Karyna 02.12: «везде её заменить на такую») */
@@ -149,7 +149,7 @@ html[data-bg="3"] body{background:#E7E0D7!important}
 html[data-bg]:not([data-bg="0"]) .mnav{background:rgb(239,235,230)!important}
 
 /* inside an opened polaroid (.lb-acts) the buttons cast no shadow on the card: the moulded face stays, the drop shadow goes (Karyna 04.12: «утяжеляет карточку») */
-html[data-hb="6"][data-hb][data-hb][data-hb][data-hb][data-hb][data-hb] .lb-acts .btn:not(.btn-ghost){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.32),inset 0 -3px 0 rgba(52,60,48,.22),inset 0 0 0 1px rgba(60,70,56,.18)!important}
+
 html[data-hb="6"][data-hb][data-hb][data-hb][data-hb][data-hb][data-hb] .lb-acts .btn:not(.btn-ghost):hover{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.38),inset 0 -3px 0 rgba(52,60,48,.2),inset 0 0 0 1px rgba(60,70,56,.16)!important}
 html[data-hb="6"][data-hb][data-hb][data-hb][data-hb][data-hb][data-hb] .lb-acts .btn:not(.btn-ghost):active{box-shadow:inset 0 3px 8px rgba(40,48,38,.4),inset 0 -1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(60,70,56,.22)!important}
 html[data-hb="6"][data-hb][data-hb][data-hb][data-hb][data-hb][data-hb] .lb-acts .btn-ghost:not(:active){box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.85),inset -2px -3px 8px rgba(120,106,92,.16),inset 0 0 0 1px rgba(120,106,92,.12)!important}
