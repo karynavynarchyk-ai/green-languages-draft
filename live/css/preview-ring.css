@@ -119,3 +119,11 @@ html[data-theme] .zoom .zoom-front .pc,html[data-theme] .zoom .zoom-back{filter:
 html[data-theme] .zoom .zoom-back,html[data-theme=warm][data-theme] .zoom .zoom-front .pc img.pc-fr{box-shadow:0 24px 48px -10px rgba(20,12,20,.4)}
 /* phones and tablets: no blur of the whole page behind an open card — Safari redrew it on every frame of opening and closing */
 @media (hover:none){.zoom .zoom-bg{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(48,45,41,.64)}}
+
+/* thread lab (data-anim=lab, 14.12): the ring is part of Dayana's card — it shows and flies in with the card, also under the opening curtain;
+   the bow is tied by the scroll (js labBow), not by a timed animation */
+html[data-anim=lab].ring-on.intro-fly :is(.rg-eye,.rg-eye-top){opacity:1}
+html[data-anim=lab] .rg-bow{transition:none}
+
+/* living cord: the tag's paper swings about its knot */
+html[data-anim=lab] .lvl-t{transform-origin:50% 6px}

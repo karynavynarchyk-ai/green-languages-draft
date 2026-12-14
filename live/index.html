@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-nit="off" data-theme="warm" data-sv="0" data-hb="6" data-wm="0" data-bg="2" lang="ru" data-lang="ru" data-btn="d">
+<html data-theme="warm" data-sv="0" data-hb="6" data-wm="0" data-bg="2" lang="ru" data-lang="ru" data-btn="d">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,7 +29,7 @@ html.intro-lock .gl-curtain{display:flex;visibility:visible!important;position:f
 .gl-curtain p{margin:0;display:flex;align-items:center;gap:16px;font:400 clamp(40px,7vw,88px)/1.2 Oranienbaum,serif}
 .gl-curtain p::before{content:"";width:12px;height:12px;border-radius:50%;background:#8F9C86;flex:none}
 .gl-curtain small span{counter-reset:n var(--n,0)}.gl-curtain small span::after{content:counter(n,decimal-leading-zero)}
-.gl-curtain small{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));font:500 12px/16px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;font-variant-numeric:tabular-nums;color:#B9C2B4}</style><link rel="preload" href="js/ring-line.js?v=f0a511b2" as="script"><link rel="preload" href="js/ring-marks.js?v=57ba0b18" as="script"><link rel="preload" href="js/preview-ring.js?v=0c19a1de" as="script"><link rel="preload" href="fonts/oranienbaum-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><script>
+.gl-curtain small{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));font:500 12px/16px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;font-variant-numeric:tabular-nums;color:#B9C2B4}</style><link rel="preload" href="js/ring-marks.js?v=57ba0b18" as="script"><link rel="preload" href="js/nit-line.js?v=03c7916a" as="script"><link rel="preload" href="js/preview-ring.js?v=b58a7624" as="script"><link rel="preload" href="fonts/oranienbaum-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><script>
 // the intro plays once per browser session; ?intro in the address replays it
 try{const q=location.search.includes('intro'),h=document.documentElement
 // Karyna 14.12: not after a move inside the site either (a link from another page of the site, a new tab included)
@@ -1341,7 +1341,7 @@ html[data-theme][data-btn] .zoom-text.lzt .lb-go:not(.btn-ghost):not(.btn-sm):ac
 @media (max-width:767px){.bigmark-foot{font-size:14.4vw;margin-top:24px;line-height:1}}
 </style>
 <link rel="stylesheet" href="css/polish.css?v=fe234b33"><script src="js/polish.js?v=9c299640" defer></script>
-<link rel="stylesheet" href="css/preview-buttons.css?v=2344878f"><link rel="stylesheet" href="css/preview-ring.css?v=0a601ca8"><style>
+<link rel="stylesheet" href="css/preview-buttons.css?v=2344878f"><link rel="stylesheet" href="css/preview-ring.css?v=6469e547"><style>
 body{isolation:isolate}
 .top{border-radius:0 0 64px 64px;z-index:1}
 /* the page's shadow onto the footer: cast by a strip as tall as the rounded bottom, under the page, so the browser never draws a blurred
@@ -1429,7 +1429,7 @@ html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lan
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .mnav .lnk[aria-current],html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .mnav .lnk[aria-current] *{color:#FFF!important;text-shadow:none!important}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.pill,.mnav) .lnk:focus-visible{outline:2px solid #707D6C!important;outline-offset:2px!important}
 @media(prefers-reduced-motion:reduce){.pill .spy,html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.pill,.mnav) .lnk{transition:none}}
-body>.hdr{z-index:22!important}   /* above the cord's bow (21) */
+body>.hdr{z-index:23!important}   /* above the cord's bow (21) and the top tags' layer (rg-edge, 22): Karyna 14.12 */
 body>.hdr.hdr-burger{position:static!important;height:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 /* intro: a graphite curtain with a greeting that runs through the languages, then lifts off the first screen */
 .gl-curtain{display:none}
@@ -3216,7 +3216,7 @@ const RMQ2=matchMedia('(prefers-reduced-motion: reduce)').matches;document.query
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('cord-on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -15% 0px'});ss.forEach(x=>io.observe(x))})();
 </script>
 <script src="js/gl-content.js?v=c302dff6" defer></script>
-<script src="js/ring-line.js?v=f0a511b2" defer></script><script src="js/ring-marks.js?v=57ba0b18" defer></script><script src="js/preview-ring.js?v=0c19a1de" defer></script><script>
+<script src="js/ring-marks.js?v=57ba0b18" defer></script><script src="js/nit-line.js?v=03c7916a" defer></script><script src="js/preview-ring.js?v=b58a7624" defer></script><script>
 {let y0=scrollY;addEventListener('scroll',()=>{const y=scrollY,d=y-y0;if(Math.abs(d)<6&&y>0)return;document.documentElement.classList.toggle('sc-down',d>0&&y>240);y0=y},{passive:true})}
 {
 const f=document.querySelector('.fr'),page=document.querySelector('main'),dim=f.querySelector('.fr-dim'),still=matchMedia('(prefers-reduced-motion: reduce)')
@@ -3332,13 +3332,13 @@ html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lan
  const hit=(e,R)=>{if(e.closest(CTRL))return true;R0=R;const g=document.createRange();
   const w=document.createTreeWalker(e,5,{acceptNode:n=>n.nodeType===1?(X(n.getBoundingClientRect())?3:2):1});
   for(let n=w.nextNode();n;n=w.nextNode()){if(n.nodeType!==3||!n.nodeValue.trim())continue;g.selectNodeContents(n);for(const q of g.getClientRects())if(X(q))return true}return false};
- let raf=0,settled=false;const check=()=>{raf=0;if(!b.classList.contains('on')){b.classList.remove('gl-cover');return}
+ let raf=0,settled=false;const check=()=>{raf=0;if(!b.classList.contains('on')){if(b.classList.contains('gl-cover'))b.classList.remove('gl-cover');return}   /* WebKit reports a class write even when nothing changes: the observer below would call this again every frame */
   const r=b.getBoundingClientRect(),m=6,R={l:r.left-m,r:r.right+m,t:r.top-m,b:r.bottom+m};let cover=false;
   // 5×5 grid: small words between 6 corner points were missed (08.12: 5 places at 390)
   const seen=new Set();for(let i=0;i<25&&!cover;i++){const x=R.l+1+(R.r-R.l-2)*(i%5)/4,y=R.t+1+(R.b-R.t-2)*((i/5|0))/4;
    const e=document.elementsFromPoint(x,y).find(e=>e!==b&&!b.contains(e));if(!e||seen.has(e)||e===document.body||e===document.documentElement)continue;seen.add(e);if(hit(e,R))cover=true}
   // hide at once, show again only after scrolling settles: no blinking in the gaps between paragraphs
-  if(cover||settled)b.classList.toggle('gl-cover',cover);settled=false};
+  if((cover||settled)&&b.classList.contains('gl-cover')!==cover)b.classList.toggle('gl-cover',cover);settled=false};
  // and once more after scrolling settles: blocks that fade or slide in change what is under the button
  let late=0;const go=()=>{if(!raf)raf=requestAnimationFrame(check);clearTimeout(late);late=setTimeout(()=>{settled=true;if(!raf)raf=requestAnimationFrame(check)},300)};
  addEventListener('scroll',go,{passive:true});addEventListener('resize',go);new MutationObserver(go).observe(b,{attributes:true,attributeFilter:['class']});

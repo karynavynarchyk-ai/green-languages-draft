@@ -12,7 +12,10 @@
    the reader leaves it, so the cord never lags behind the content. */
 (() => {
   const H = document.documentElement; H.classList.add('ring');
-  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches || H.dataset.still === '1';
+  /* data-anim=lab (thread lab, Karyna 14.12): her approved line unrolls with the scroll both ways, no wave (her arcs keep their shape),
+     the bow ties itself with the scroll after the cord, the ring rides with Dayana's card */
+  const LAB = H.dataset.anim === 'lab';   /* data-still: the thread lab (nit-lab.html) shows the cord standing still */
   /* tools/cut_bow_thread.py → img/nit/meta.json (px of the 2000 px reference) */
   const JIN = [104, 148], JOIN = [394, 187];   /* in bow-live.webp (no cord of its own inside): the line goes in under the left loop at JIN and runs on right into the knot, its end hidden under it at JOIN (Karyna 03.12: «до узелка довести») */
   const M = { enter: [0, 158.7], knot: [402, 185], bow: [722, 515], thick: 11.86, stripH: 32 };
@@ -29,7 +32,7 @@
   /* ---- Karyna's own line (03.12): she draws it herself in the editor (preview-ring.html?nit); one smooth cord through her
      points, each stretch under the blocks or over them, any thickness; per layout (phone / tablet / computer), each point tied to
      the section it lies in, so the line moves with its block. Kept in this browser; «Скачать» gives the file to bake in for all. ---- */
-  const LKEY = 'gl-ring-line-v1', EDIT = /[?&]nit\b/.test(location.search)   /* not ?edit: that is the site's own old editor */;
+  const LKEY = window.GL_RING_LKEY || 'gl-ring-line-v1', EDIT = false   /* not ?edit: that is the site's own old editor */;
   const bpKey = vw => vw < 600 ? 'm' : vw < 1024 ? 't' : 'd';
   /* Karyna 03.12: each phone width gets her own line if she draws one (m360 … m430, the nearest is used); otherwise the 390 line 'm'
      follows the blocks. In the editor a phone always edits its own width, starting from what 'm' looks like there. */
@@ -41,7 +44,7 @@
   const lineKey = vw => vw >= 600 ? (EDIT || (LINE && LINE[wbKey(vw)]) ? wbKey(vw) : webBase(vw)) : EDIT || (LINE && LINE[phKey(vw)]) ? phKey(vw) : 'm';
   /* her unsaved draft only in the editor and its previews (iframes of nit-phones / nit-web); a plain visit always shows the baked line
      (Karyna 10.12: an old draft left in her phone's browser hid the line she had just sent) */
-  let LINE = null; if (EDIT || window.top !== window) try { LINE = JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch (e) { LINE = null; }
+  let LINE = null; if (false) try { LINE = JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch (e) { LINE = null; }
   if (!LINE && window.GL_RING_LINE) LINE = JSON.parse(JSON.stringify(window.GL_RING_LINE));
   /* Karyna 09.12 «и на 2 языках чтобы я могла редактировать»: the Ukrainian page may have its own line and tags. ALL keeps the Russian
      widths plus ALL.uk with only the widths she changed in Ukrainian; a width she has not touched there shows the Russian one */
@@ -304,7 +307,8 @@
        img/nit/bow-live.webp has no cord of its own on the left (tools/cut_bow_live.py): the line runs on under the left loop to JOIN,
        where the picture's cord comes out of the loop towards the knot, so there is no seam; turning the bow turns that point too */
     const bw0 = mine && mine.bow, bR = ((bw0 && bw0.r) || 0) * Math.PI / 180, rot = v => [v[0] * Math.cos(bR) - v[1] * Math.sin(bR), v[0] * Math.sin(bR) + v[1] * Math.cos(bR)];
-    const K = bw0 ? toDoc(bw0, vw) : [Math.max(f.l, M.knot[0] * sc * .55), b.t + b.h / 2 + 4], eo = rot([(JOIN[0] - M.knot[0]) * sc, (JOIN[1] - M.knot[1]) * sc]), Eb = [K[0] + eo[0], K[1] + eo[1]];
+    const XD = k => { const e = document.getElementById(k.s); return [k.x * vw, (e ? R(e).t : 0) + k.y]; }, EX = !!(mine && mine.exact);   /* exact (lab, variant L): the line is the artist's Béziers as given — no block map, no handle clamp, no nudging off the text */
+    const K = bw0 ? (EX ? XD(bw0) : toDoc(bw0, vw)) : [Math.max(f.l, M.knot[0] * sc * .55), b.t + b.h / 2 + 4], eo = rot([(JOIN[0] - M.knot[0]) * sc, (JOIN[1] - M.knot[1]) * sc]), Eb = [K[0] + eo[0], K[1] + eo[1]];
     const ei = rot([(JIN[0] - M.knot[0]) * sc, (JIN[1] - M.knot[1]) * sc]), Ej = [K[0] + ei[0], K[1] + ei[1]], Dj = rot(nz([1, .1])), D = rot(nz([48, 9.5]));
     const Z = stacked ? [ML, Eb[1] - 110] : [f.l - 30, Eb[1] - 120];
     const tail = stacked ? [[Math.max(ML + 4, Ej[0] - Dj[0] * 50), Ej[1] - Dj[1] * 50 + 6], Ej, Eb] : [[Ej[0] - Dj[0] * 60, Ej[1] - Dj[1] * 60], Ej, Eb];
@@ -320,7 +324,7 @@
          the ring; until she has drawn it, it is the 28.11 start, the cord coming out exactly at the card's edge */
       if (!ln.pre || !ln.pre.length) { const B = rdp(back, 14).slice(0, -1), F = rdp(front.slice(0, -1), 14).slice(1, -1), f = q => fromDoc(q[0], q[1], vw);
         ln.pre = [...B.map(q => Object.assign(f(q), { o: 0 })), Object.assign(f(A), { o: 1 }), ...F.map(q => Object.assign(f(q), { o: 1 }))]; }
-      const Pre = ln.pre.map(k => toDoc(k, vw)), Kd = ln.pts.map(k => toDoc(k, vw)), nP = Pre.length, KS = [...ln.pre, ...ln.pts];
+      const TD = k => EX ? XD(k) : toDoc(k, vw), Pre = ln.pre.map(TD), Kd = ln.pts.map(TD), nP = Pre.length, KS = [...ln.pre, ...ln.pts];
       /* each point's two handles lie on one straight line, so the cord never turns a corner: hers if she set them (h = the forward
          handle, l = the length of the back one, in parts of the screen width), otherwise a smooth bend of its own; the bow keeps the
          cord's direction, the eyelet lets it run straight through */
@@ -331,14 +335,14 @@
         if (k && k.h) { const hv = [k.h[0] * vw, k.h[1] * vw]; lo = Math.hypot(hv[0], hv[1]) || 1; t = [hv[0] / lo, hv[1] / lo]; if (k.l != null) li = k.l * vw; }
         /* no sharp bends (Karyna 03.12): a handle much shorter than its stretch makes a corner, one much longer makes a hook;
            her direction stays, the length is kept within 0.2 to 0.6 of the stretch (a sharp turn becomes a small soft loop, like a real thread) */
-        if (k) { if (i < N - 1) lo = clamp(lo, ds(i) * .2, ds(i) * .6); if (i > 0) li = clamp(li, ds(i - 1) * .2, ds(i - 1) * .6); }
+        if (k && !EX) { if (i < N - 1) lo = clamp(lo, ds(i) * .2, ds(i) * .6); if (i > 0) li = clamp(li, ds(i - 1) * .2, ds(i - 1) * .6); }
         HO.push([P[i][0] + t[0] * lo, P[i][1] + t[1] * lo]); HI.push([P[i][0] - t[0] * li, P[i][1] - t[1] * li]); }
       const main = [], at = [];
       for (let i = 0; i < N - 1; i++) { const raw = [], m = Math.max(8, Math.ceil((ds(i) + Math.hypot(HO[i][0] - P[i][0], HO[i][1] - P[i][1]) + Math.hypot(HI[i + 1][0] - P[i + 1][0], HI[i + 1][1] - P[i + 1][1])) / 3));
         for (let k = 0; k <= m; k++) raw.push(bez(P[i], HO[i], HI[i + 1], P[i + 1], k / m));
         const sg = resample(raw); at.push(i ? main.length - 1 : 0); main.push(...(i ? sg.slice(1) : sg)); }
       at.push(main.length - 1);
-      avoid(main, at[nP] + 40, at[N - 2] - 30, vw, key);
+      if (!EX && !ln.na) avoid(main, at[nP] + 40, at[N - 2] - 30, vw, key);   /* na (lab O5, Karyna 14.12): her hand-built Béziers as drawn, no automatic nudging off the text */
       /* the layer of each stretch: b under the blocks, o over them, h into the ring (over the card and the near rim, under the far rim);
          after the ring it goes under the card; into the bow over the form */
       const seg = []; for (let i = 0; i < N - 1; i++) { const k = kOf(i); seg.push(i === nP - 1 ? 'h' : i === nP ? 'b' : i === N - 2 ? seg[i - 1] : k && k.o ? 'o' : 'b'); }   /* inside the bow: as the stretch before it */
@@ -488,7 +492,10 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
        is settled; everything else (appearances, trimLangs) runs as usual. The editor (?nit) always draws it */
     const L = H.dataset.nit === 'off' && !EDIT ? null : layers(); if (!L) { H.classList.add('ring-nogl'); return; }
     const vw = document.documentElement.clientWidth, vh = innerHeight;
-    const rt = route(vw); if (!rt) return;
+    /* the eyelet is measured on the card where it will stand, not where its intro flight has it this frame: the flight is lifted off the
+       card for the measuring (detached, not stopped, so its timing goes on) and put back before anything is drawn */
+    const fly = LAB && $('.hero .dcard') ? $('.hero .dcard').getAnimations().filter(x => x.effect && x.effect.target) : [], tg = fly.map(x => x.effect.target);
+    fly.forEach(x => { x.effect.target = null; }); let rt; try { rt = route(vw); } finally { fly.forEach((x, i) => { x.effect.target = tg[i]; }); } if (!rt) return;
     const pts = [...rt.back, ...rt.front, ...rt.main], n = pts.length, nB = rt.back.length, nF = rt.front.length, iEye = rt.user ? rt.user.iE : nB + nF;
     const cum = new Float64Array(n); for (let i = 1; i < n; i++) cum[i] = cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
     const sc = rt.bow.sc;
@@ -533,7 +540,7 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     const ex1 = Math.min(vw, Math.max(...seg.map(p => p[0])) + ep), ey1 = Math.max(...seg.map(p => p[1]), rt.bow.E[1] + (M.bow[1] - M.enter[1]) * sc) + ep;
     fill(L.end, C, endR); size(L.end, Math.ceil(ex1 - ex), Math.ceil(ey1 - ey0)); L.end.o = place(L.end.cv, ex, ey0); }
     /* the eyelet: the ring turns with the card; the far half is the half the cord is heading into */
-    const { E, d: ed, a, T } = rt.eye, aT = Math.atan2(T[1], T[0]);
+    const { E, d: ed, a, T } = rt.eye, aT = Math.atan2(T[1], T[0]); C.eyeAt = E;
     for (const el of [L.ey, L.et]) { Object.assign(el.style, { width: ed + 'px', height: ed + 'px' }); place(el, E[0] - ed / 2, E[1] - ed / 2); }
     L.ey.style.transform = `rotate(${a}rad)`;
     /* a real hole in the card inside the eyelet (Karyna 03.12: «вырезать прям внутри кружочка этот фон»): the eyelet picture's hole is
@@ -545,7 +552,7 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     const bw = M.bow[0] * sc, bh = M.bow[1] * sc, kx = M.knot[0] * sc, ky = M.knot[1] * sc; Object.assign(L.bow.style, { width: bw + 'px', height: bh + 'px' });
     place(L.bow, rt.bow.K[0] - kx, rt.bow.K[1] - ky); L.bow.style.transformOrigin = `${kx}px ${ky}px`; L.bow.style.setProperty('--kx', kx + 'px'); L.bow.style.setProperty('--ky', ky + 'px'); L.bow.style.transform = rt.bow.r ? `rotate(${rt.bow.r}rad)` : '';
     tags();
-    if (!T0) { T0 = performance.now(); enter(); } H.classList.add('ring-on'); frame(); if (ED) ED.paint();
+    if (!T0) { T0 = performance.now(); enter(); } H.classList.add('ring-on'); labFollow(); frame(); if (ED) ED.paint();
   }
 
   /* ---- level tags 0 → C2 hanging on the cord (as on the live site, Karyna 04.12): the school leads you by the thread from zero to C2.
@@ -556,6 +563,11 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
      above the front layer (z 22); the rest stay in LVB between the two, as before. lvz: 'u' / 'o' per tag */
   const lvBox = (host, z) => { const b = document.createElement('div'); b.className = 'rg-lvls'; b.setAttribute('aria-hidden', 'true'); b.style.zIndex = z; host.appendChild(b); return b; };
   /* a free tag shows when the drawing cord reaches the point of the line nearest to it (dataset.at, as for a hung tag) */
+  /* a tag stays where Karyna put it; if the page under it moved apart from the cord (longer Ukrainian lines reflow a section), its knot is
+     put back on the cord at the nearest spot, 3 px above it, as all tags hang (Karyna 14.12). Within 6 px it is left exactly as placed */
+  const onCord = q => { let bd = 1e18, bp = q; for (let k = Math.max(1, C.iEye); k < C.n; k++) { const a = C.pts[k - 1], b = C.pts[k], vx = b[0] - a[0], vy = b[1] - a[1],
+      u = Math.max(0, Math.min(1, ((q[0] - a[0]) * vx + (q[1] - a[1]) * vy) / (vx * vx + vy * vy || 1))), px = a[0] + u * vx, py = a[1] + u * vy, dd = (px - q[0]) ** 2 + (py - q[1]) ** 2;
+      if (dd < bd) { bd = dd; bp = [px, py]; } } return bd > 36 ? [bp[0], bp[1] - 3] : q; };
   const nearAt = q => { let bi = C.iEye, bd = 1e18; for (let k = C.iEye; k < C.n; k++) { const dd = (C.pts[k][0] - q[0]) ** 2 + (C.pts[k][1] - q[1]) ** 2; if (dd < bd) { bd = dd; bi = k; } } return C.cum[bi]; };
   function lvLayer() { const vw = document.documentElement.clientWidth, L = LINE && LINE[lineKey(vw)], z = (L && L.lvz) || [], h = Math.min(document.documentElement.scrollHeight, C.topB) + 'px';
     if (!LVU) { LVU = lvBox($('#top') || document.body, 0); LVT = lvBox(edge(22), 22); }
@@ -563,7 +575,7 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     LV.forEach((d, i) => { const t = z[i] === 'u' ? LVU : z[i] === 'o' ? LVT : LVB; if (d.parentNode !== t) t.appendChild(d); d.dataset.z = z[i] || ''; }); }
   function tags() {
     if (FAST && LV.length && LV.every(d => d.dataset.seg != null) && C.knots) {
-      const K = C.knots, FL = LINE && LINE[lineKey(document.documentElement.clientWidth)]; LV.forEach((d, i) => { const fp = FL && FL.lvp && FL.lvp[i]; if (fp) { const q = toDoc(fp, document.documentElement.clientWidth); d.dataset.at = nearAt(q); d.style.left = q[0] + 'px'; d.style.top = q[1] + 'px'; return; } const j = +d.dataset.seg; if (!K[j + 1]) return; const L = C.cum[K[j]] + +d.dataset.t * (C.cum[K[j + 1]] - C.cum[K[j]]); let k = K[j]; while (k < K[j + 1] && C.cum[k] < L) k++;
+      const K = C.knots, FL = LINE && LINE[lineKey(document.documentElement.clientWidth)]; LV.forEach((d, i) => { const fp = FL && FL.lvp && FL.lvp[i]; if (fp) { const q = onCord(toDoc(fp, document.documentElement.clientWidth)); d.dataset.at = nearAt(q); d.style.left = q[0] + 'px'; d.style.top = q[1] + 'px'; return; } const j = +d.dataset.seg; if (!K[j + 1]) return; const L = C.cum[K[j]] + +d.dataset.t * (C.cum[K[j + 1]] - C.cum[K[j]]); let k = K[j]; while (k < K[j + 1] && C.cum[k] < L) k++;
         const p = C.pts[k]; d.dataset.at = C.cum[k]; d.style.left = p[0] + 'px'; d.style.top = p[1] + 'px'; }); lvLayer(); return; }
     if (!LVB) { LVB = document.createElement('div'); LVB.className = 'rg-lvls'; LVB.setAttribute('aria-hidden', 'true'); ($('#top') || document.body).appendChild(LVB);   /* with the cord, under the fixed header */
       LV = LEVELS.map((t, i) => { const d = document.createElement('div'); d.className = 'lvl'; d.style.setProperty('--a', [-6, 5, -4, 6, -5, 4, -5][i] + 'deg');
@@ -606,7 +618,7 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
       for (const q of placed) { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < 220) c += (220 - d) * 100; } return c; };
     const placed = []; let prev = -1;
     const ownL = LINE && LINE[lineKey(document.documentElement.clientWidth)], free = ownL && ownL.lvp;
-    LV.forEach((d, i) => { if (free && free[i]) { const q = toDoc(free[i], document.documentElement.clientWidth); placed.push(q); d.dataset.at = nearAt(q); d.style.left = q[0] + 'px'; d.style.top = q[1] + 'px'; return; }
+    LV.forEach((d, i) => { if (free && free[i]) { const q = onCord(toDoc(free[i], document.documentElement.clientWidth)); placed.push(q); d.dataset.at = nearAt(q); d.style.left = q[0] + 'px'; d.style.top = q[1] + 'px'; return; }
       let f = own && own[i] != null ? own[i] : .07 + i * .14;
       const saved = own && own[i] != null;
       if (!saved) {   /* where she hung a tag, it stays (Karyna 04.12) */ let best = Math.max(f, prev + .02), bc = 1e18; const st = [0]; for (let k = 1; k <= 75; k++) st.push(k * .004, -k * .004);
@@ -650,6 +662,65 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     if (RM || EDIT || C.pts[C.n - 1][1] < sy + innerHeight * .8 || (bt && bt.getBoundingClientRect().top < innerHeight - 40)) return tot;
     const thr = sy + innerHeight * .72, P = C.pts; for (let i = 1; i < C.n; i++) if (P[i][1] > thr) { const a = P[i - 1][1], f = a < thr ? (thr - a) / (P[i][1] - a) : 0; return C.cum[i - 1] + f * (C.cum[i] - C.cum[i - 1]); }
     return tot; }
+  /* lab: where the tip of the cord is for this scroll. Each point of the cord gets a key that never falls and grows at least KF px per px of
+     cord, so stretches that run sideways or back up unroll gradually instead of appearing at once; past the end the keys run on for C.bx
+     px more — that is the bow being tied. Near the page bottom the line the tip follows moves down a little faster, so at the very bottom
+     the bow is always finished. Keys are made once per layout. */
+  function tipAt(L) { const c = C.cum; let lo = 0, hi = C.n - 1; if (L >= c[hi]) return C.pts[hi][1]; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (c[m] > L) hi = m; else lo = m; } return C.pts[lo][1]; }
+  function labKeys() {
+    if (C.key) return; const P = C.pts, n = C.n, k = new Float32Array(n), KF = innerWidth < 768 ? .4 : .5; k[0] = P[0][1];
+    if (innerWidth < 768) for (let i = 1; i < n; i++) k[i] = Math.max(P[i][1], k[i - 1] + KF * (C.cum[i] - C.cum[i - 1]));   /* phones: approved on iPhone, unchanged */
+    else {   /* wide: the cord sweeps across the page many times, so a lag per sweep added up to 1-2 screens behind (Karyna 14.12). A blend of
+               the highest point reached so far and an even share of the length: still rising everywhere (sideways and upward stretches draw
+               on, never appear at once), but the gap to the scroll stays bounded instead of growing down the page */
+      const A = .3, y0 = P[0][1], y1 = P[n - 1][1], tot = C.cum[n - 1]; let hi = y0;
+      for (let i = 1; i < n; i++) { hi = Math.max(hi, P[i][1]); k[i] = (1 - A) * hi + A * (y0 + (y1 - y0) * C.cum[i] / tot); } }
+    C.key = k; C.bx = Math.round(Math.max(220, innerHeight * .3)); }
+  /* the send button decides the end (Karyna 14.12): the cord has reached the bow the moment the button's top comes onto the screen, and
+     the bow is tied by the time the whole button is in view; before that the line the tip follows speeds up smoothly so it arrives in time.
+     Measured each frame (one read, before any write), so a taller form, a phone toolbar or another screen height are followed at once. */
+  function labTip() {
+    const k = C.key, n = C.n, tot = C.cum[n - 1], vh = innerHeight, sy = scrollY, maxS = Math.max(1, document.documentElement.scrollHeight - vh);
+    const bt = document.querySelector('#aform .btn-lg') || document.querySelector('#book .btn-lg'), r = bt && bt.getBoundingClientRect();
+    let sB = r ? Math.min(maxS, Math.max(sy + r.bottom - vh, sy + r.top - vh + vh * .3)) : maxS,   /* the bow ties over at least 0.3 of a screen (Karyna 14.12: «чуть меньше скорость»), still done by the page bottom */ sA = r ? Math.min(sB - 1, sy + r.top - vh) : maxS - vh * .3;
+    if (sy >= sA) return tot + C.bx * sm(clamp((sy - sA) / Math.max(1, sB - sA)));
+    const RW = vh * .8, need = Math.max(0, k[n - 1] - (sA + vh * .72)), thr = sy + vh * .72 + need * sm(clamp((sy - (sA - RW)) / RW));
+    if (thr >= k[n - 1]) return tot;
+    let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (k[m] > thr) hi = m; else lo = m; }
+    const a = k[lo], b = k[hi]; return C.cum[lo] + (b > a ? clamp((thr - a) / (b - a)) : 0) * (C.cum[hi] - C.cum[lo]); }
+  /* lab: the bow ties with the scroll — its cord draws the left loop, then the right one, then the tails one after another (the same
+     strokes as the timed version), then the whole picture takes over; scrolling back unties it the same way */
+  let BWP = null, BWL = -1;
+  function labBow(bp) {
+    if (bp === BWL) return; BWL = bp; const bw = LY.bow; if (!BWP) { BWP = [...bw.querySelectorAll('.bs path'), bw.querySelector('img.b0')]; bw.classList.remove('rg-wait', 'rg-tied'); bw.classList.add('rg-lab'); }
+    const WN = [[0, .3], [.27, .57], [.55, .73], [.69, .84], [.8, .95], [.93, 1]];
+    BWP.forEach((e, i) => { if (!e) return; const q = clamp((bp - WN[i][0]) / (WN[i][1] - WN[i][0])), v = sm(q);
+      if (e.tagName === 'IMG') e.style.opacity = v; else { e.style.strokeDashoffset = 1 - v; e.style.strokeOpacity = q > 0 ? 1 : 0; } }); }
+  /* lab: the ring is part of Dayana's card — whatever moves the card (the opening curtain, its first showing) moves the ring the same
+     way, about the card's own centre, at the same moment */
+  function labFollow() {
+    const card = $('.hero .dcard'); if (!LAB || !card || !card.getAnimations || !LY) return;
+    const off = e => { let x = 0, y = 0; for (let q = e; q; q = q.offsetParent) { x += q.offsetLeft; y += q.offsetTop; } return [x, y]; };
+    const c0 = off(card), cc = [c0[0] + card.offsetWidth / 2, c0[1] + card.offsetHeight / 2];
+    const len = (v, ax) => { v = String(v).trim(); const n = parseFloat(v) || 0; return v.endsWith('vh') ? n * innerHeight / 100 : v.endsWith('vw') ? n * innerWidth / 100 : v.endsWith('%') ? n * (ax ? card.offsetHeight : card.offsetWidth) / 100 : n; };
+    for (const a of card.getAnimations()) { if (a.playState === 'finished' || FOLLOWED.has(a)) continue; FOLLOWED.add(a);
+      const kf = a.effect.getKeyframes(), tm = a.effect.getTiming();
+      for (const el of [LY.ey, LY.et]) { const o = off(el), d = [o[0] + el.offsetWidth / 2 - cc[0], o[1] + el.offsetHeight / 2 - cc[1]];   /* the ring's centre from the card's */
+        /* the card turns about its centre: the ring is carried round it (a shift) and turns by the same angle about its own centre, so its two
+           halves stay one ring (its own turn and transform-origin are left as they are) */
+        const out = kf.map(f => { const q = { offset: f.offset, easing: f.easing }; if (f.opacity != null) q.opacity = f.opacity;
+          if (f.translate == null && f.rotate == null) return q;
+          const tr = String(f.translate || '0 0').split(/\s+/), th = (parseFloat(f.rotate) || 0) * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
+          q.translate = (len(tr[0], 0) + c * d[0] - s * d[1] - d[0]).toFixed(2) + 'px ' + (len(tr[1] || '0', 1) + s * d[0] + c * d[1] - d[1]).toFixed(2) + 'px'; q.rotate = (th * 180 / Math.PI) + 'deg'; return q; });
+        el.style.transformOrigin = ''; const b = el.animate(out, tm); b.currentTime = a.currentTime;
+        a.ready.then(() => { if (a.startTime != null) b.startTime = a.startTime; }, () => {}); }   /* Chromium starts a new animation a frame later: one clock for both */ } }
+  const FOLLOWED = new WeakSet();
+  if (LAB) { const poll = () => { labFollow(); if (H.classList.contains('intro-lock') || H.classList.contains('intro-fly') || !LY) requestAnimationFrame(poll); else landed(); }; requestAnimationFrame(poll); }
+  /* the eyelet and the cord's way into it are measured from the card where it stands: if that was measured while the card was still in
+     flight (Chromium builds earlier than Safari), it is measured again once the card has landed */
+  function landed() { const card = $('.hero .dcard'), a = card ? card.getAnimations() : []; Promise.all(a.map(x => x.finished)).then(() => {
+    if (!C || !LY) return; const e = $('.hero .deye'), r = e && e.getBoundingClientRect(), E = C.eyeAt;
+    if (!r || !E || Math.hypot(r.left + r.width / 2 + scrollX - E[0], r.top + r.height / 2 + scrollY - E[1]) > .5) redo(); }, () => {}); }   /* while the curtain is up the card's flight may start at any frame: the ring joins it the same frame */
   function frame() {
     raf = 0; if (!C || !LY) return;
     /* a card, the gallery, a video or the menu is open: the page pins the body (scrollY reads 0 meanwhile), so the cord stays exactly as it is;
@@ -660,13 +731,23 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     /* when the page opens the cord draws itself from the top into the ring and waits there; from the first scroll on it goes with the page
        (Karyna 03.12: «как только страница открывалась, линия дошла до кольца, и когда начинается скролл, линия ведёт по сайту») */
     const ring = Math.min(tot, C.cum[Math.min(C.n - 1, C.iEye)] + C.eyeExt);
+    if (LAB) {   /* pure function of the scroll: the same place gives the same frame, scrolling up plays it back */
+      labKeys(); const T = RM || EDIT ? tot + C.bx : wait ? 0 : scrollY < 8 ? ring : Math.max(ring, labTip()); revT = T; if (wait) kick();
+      const dv = revT - REV; REV = RM || EDIT || Math.abs(dv) < .5 ? revT : REV + dv * .2; if (REV !== revT) kick();
+      if (window.GL_RING_DBG) window.GL_RING_DBG = { rev: REV, revT, tipY: tipAt(REV), tot, live: LEN };
+      const bp = clamp((REV - tot) / C.bx); LV.forEach(d => d.classList.toggle('shown', +d.dataset.at <= REV + 1));
+      TIP = 1 - clamp(bp * 3); labBow(bp);
+    } else {
     const t = RM || EDIT ? tot : wait ? 0 : scrollY < 8 ? ring : Math.max(ring, tipTarget()); if (!wait) HI = Math.max(HI, t / tot); revT = RM || EDIT || wait ? t : Math.max(t, HI * tot); if (wait) kick();   /* HI: the farthest it was drawn (share of the cord); scrolling back up never unties it (Karyna 04.12) */   /* RM/editor: the whole cord at once; the target must say so too, or at the top REV ≠ revT re-kicks every frame forever (04.12) */
     const dv = revT - REV; REV = RM || EDIT ? tot : Math.abs(dv) < .5 ? revT : REV + Math.sign(dv) * Math.min(Math.abs(dv), Math.max(9, Math.abs(dv) * .035)); if (REV !== revT) kick();
     const at = REV >= tot - 2, bw = LY.bow; if (at && !tAt) tAt = performance.now(); if (!at) tAt = 0;
     LV.forEach(d => d.classList.toggle('shown', +d.dataset.at <= REV + 1));
     TIP = at ? Math.max(0, 1 - (performance.now() - tAt) / 350) : 1; if (at && TIP > 0) kick();
      if (at !== bw.classList.contains('rg-tied')) { bw.classList.toggle('rg-tied', at); bw.classList.toggle('rg-wait', !at); }
-    const still = RM || EDIT, sy = scrollY, ph = still ? 0 : sy * (C.k < 1 ? .003 : .006), pull = still ? 0 : sy * .45, amp = still ? 0 : C.amp;   /* still while she edits */
+    }
+    const still = RM || EDIT, sy = scrollY, on = LAB && !still && H.dataset.live !== '0', live = on ? liveStep() : 0, ph0 = innerWidth < 768;
+    const ph = still ? 0 : LAB ? LPH : sy * (C.k < 1 ? .003 : .006), pull = still ? 0 : sy * .45, amp = still ? 0 : LAB ? (on ? (ph0 ? 1.2 : 1.7) + (ph0 ? .6 : .9) * sm(live) : 0) : C.amp;   /* still while she edits */
+    if (LAB) liveTags(on ? .5 + .5 * live : 0, ph, amp);
     const W = C.win, ny = Math.max(0, Math.min(Math.round(sy - W.m), Math.floor(C.topB - W.h))); if ((sy < W.y + W.m * .25 || sy + innerHeight > W.y + W.h - W.m * .25 || LY.back.o[1] !== W.y) && (ny !== W.y || LY.back.o[1] !== W.y)) { W.y = ny; for (const Ly of [LY.back, LY.over]) { Ly.o = [0, W.y];   /* moved by transform after the first placing: no layout per move and no layout shift (04.12: CLS 0.25–1 per move) */
       if (Ly.base == null) { place(Ly.cv, 0, W.y); Ly.base = W.y; } else Ly.cv.style.transform = 'translate3d(0,' + (W.y - Ly.base) + 'px,0)'; } }
     draw(LY.back, ph, pull, amp); if (LY.over.on) draw(LY.over, ph, pull, amp);
@@ -674,6 +755,24 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
     if (LY.end.on && inView(LY.end.cv)) draw(LY.end, ph, pull, amp);
   }
   let raf = 0; const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  /* the living cord (Karyna 14.12, «subtle organic motion»; ?live=0 turns it off to compare): scrolling the cord breathes all the time, very slowly
+     (~1.7 px on a computer, 1.2 on a phone — «чуть больше», one breath in ~6 s: «мини покачивание», Karyna 14.12); scrolling adds up to 0.9 / 0.6 px more, across the cord, along long soft waves), and after the scroll it calms back to
+     the breathing in about a second. Only two numbers go to the GPU each frame; nothing is measured or rebuilt. The eyelet, the bow and the card edges keep their weight 0 (C.w), so they do not move */
+  let LEN = 0, LPH = 0, LSY = scrollY, LT = 0;
+  function liveStep() { const now = performance.now(), dt = LT && now - LT < 200 ? now - LT : 16; LT = now;
+    const v = Math.abs(scrollY - LSY) / dt; LSY = scrollY; const tg = clamp(v / 2.2);
+    LEN = tg > LEN ? LEN + (tg - LEN) * (1 - Math.exp(-dt / 160)) : LEN * Math.exp(-dt / 600); if (LEN < .02 && tg < .02) LEN = 0;
+    kick();   /* the breathing goes on while the page is open (the browser stops it in a hidden tab) */
+    LPH += dt * .00105 * (1 + LEN * .8);   /* one slow breath every ~6 s, a little quicker while scrolling */ if (window.GL_RING_DBG) window.GL_RING_DBG.live = LEN; return LEN; }
+  /* the tags ride on the cord: each knot moves exactly as the cord under it (the shader's own wave, at its spot), the paper swings about half
+     a degree about the knot, a little out of step from tag to tag */
+  const TSW = new WeakMap();
+  function liveTags(e, ph, amp) { LV.forEach((d, i) => { const o = TSW.get(d) || '', t = d.querySelector('.lvl-t'); if (!e) { if (o) { d.style.translate = ''; if (t) t.style.rotate = ''; TSW.set(d, ''); } return; }
+    const s0 = +d.dataset.at, c = C.cum; let lo = 0, hi = C.n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (c[m] > s0) hi = m; else lo = m; }
+    const P = C.pts, q = P[Math.min(C.n - 1, lo + 1)], r = P[Math.max(0, lo - 1)], L = Math.hypot(q[0] - r[0], q[1] - r[1]) || 1, k = s0 * C.k;
+    const dd = amp * C.w[lo] * (Math.sin(k * .01496 - ph) * .62 + Math.sin(k * .0242 + ph * 1.37 + 1.3) * .38);
+    const tr = (-(q[1] - r[1]) / L * dd).toFixed(2) + 'px ' + ((q[0] - r[0]) / L * dd).toFixed(2) + 'px', ro = (e * 1.5 * Math.sin(ph * 1.9 + i * 1.7)).toFixed(2) + 'deg';
+    if (o !== tr + ro) { d.style.translate = tr; if (t) t.style.rotate = ro; TSW.set(d, tr + ro); } }); }
   let PIN = false;   /* tags held on their stretches until the width or the language changes */
   /* while a card, a video or the menu is open the body is pinned and scrollY reads 0: anything measured then is off by the whole
      scroll, so nothing is rebuilt until the page is let go (04.12: after closing a card the cord stood a screen or more away) */
@@ -705,7 +804,7 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
 <label class="rg-th">Толщина <input type="range" min="1.5" max="6" step="0.25"> <output></output> px</label>
 <div class="rg-row"><button type="button" data-a="undo">Отменить</button><button type="button" data-a="reset">Начать заново</button></div>
 <div class="rg-row"><button type="button" data-a="bow">Бант: на место</button></div>
-<div class="rg-row"><button type="button" data-a="clear">Убрать все точки</button><button type="button" data-a="file">Скачать файл</button></div>
+<div class="rg-row"><button type="button" data-a="clear">Убрать все точки</button><button type="button" data-a="file">${window.GL_RING_SAVE_URL ? 'Отправить Claude' : 'Скачать файл'}</button></div>
 <div class="rg-row"><button type="button" data-a="view" class="rg-main">Посмотреть</button></div></div>`;
     document.body.appendChild(pan);
     if (innerWidth < 600) { pan.querySelector('.rg-pan-b').hidden = true; const f = pan.querySelector('[data-a=fold]'); f.setAttribute('aria-expanded', 'false'); f.textContent = '+'; }   /* on a phone it starts folded, out of the way */
@@ -818,8 +917,9 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
       else if ((a === 'smooth' || a === 'smooth1') && L && C && C.user) { snap(); smooth(a === 'smooth' ? C.user.K.map((k, j) => j) : [sel - 1, sel, sel + 1]); }
       else if (a === 'bow' && L) { snap(); delete L.bow; }
       else if (a === 'undo') { if (!undo.length) return; LINE = JSON.parse(undo.pop()); sel = -1; }
-      else if (a === 'reset') { if (!confirm('Начать заново? Линия для этого размера экрана вернётся к исходной.')) return; snap(); delete LINE[lineKey(vw())]; sel = -1; }
+      else if (a === 'reset') { if (!confirm('Начать заново? Линия для этого размера экрана вернётся к исходной.')) return; snap(); const rk = lineKey(vw()); if (window.GL_RING_LINE && GL_RING_LINE[rk]) LINE[rk] = JSON.parse(JSON.stringify(GL_RING_LINE[rk])); else delete LINE[rk]; sel = -1; }
       else if (a === 'clear') { if (!confirm('Убрать все точки после кольца? Останется нить от кольца прямо к банту.')) return; snap(); L.pts = []; sel = -1; }
+      else if (a === 'file' && window.GL_RING_SAVE_URL) { save(); fetch(GL_RING_SAVE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(SAVE()) }).then(r => alert(r.ok ? 'Отправлено на компьютер' : 'Не отправилось: ' + r.status), () => alert('Не отправилось: нет связи с компьютером')); return; }
       else if (a === 'file') { const bl = new Blob([JSON.stringify(SAVE(), null, 1)], { type: 'application/json' }), u = URL.createObjectURL(bl), el = document.createElement('a');
         el.href = u; el.download = 'nit-liniya.json'; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); return; }
       else if (a === 'view') { save(); location.href = location.pathname; return; }
@@ -852,7 +952,8 @@ void main(){float r=uRev-vS;if(r<0.)discard;float e=abs(vV-.5)*2.,t=clamp(r/uTip
        painted, so the cord never lags behind. Redrawing resizes neither, so no loop */
     const box = [$('#aform'), $('#faq')].filter(Boolean); if ('ResizeObserver' in window) { let was = ''; const size = () => box.map(e => e.offsetHeight).join() + (bookNow() || '');
       const ro = new ResizeObserver(() => { const k = size(); if (was && k !== was && C) { PIN = acted; FAST = true; try { redo(); } finally { FAST = false; } } if (!locked()) was = k; }); box.forEach(e => { ro.observe(e); for (const t of ['pointerdown', 'keydown']) e.addEventListener(t, () => { acted = true; }, true); }); }
-    window.GL_ring = { redo: f => { FAST = !!f; try { redo(); } finally { FAST = false; } }, line: () => C && { pts: C.pts, rng: C.rng, eye: C.iEye, lv: LV.map(d => [+d.dataset.f, parseFloat(d.style.left), parseFloat(d.style.top)]) }, marks: () => Object.assign(Object.fromEntries(SECS().map(s => [s.id, marks(s)])), { _t: Object.fromEntries(SECS().map(s => [s.id, texts(s)])), _w: innerWidth }), c: () => C && { n: C.n, L: Math.round(C.cum[C.n - 1]), iEye: C.iEye, win: C.win, rev: REV, tip: C.pts[Math.max(0, C.cum.findIndex(v => v >= REV))] }, at: L => C && C.pts[Math.max(0, C.cum.findIndex(v => v >= L))], frame };
+    window.GL_ring = { redo: f => { FAST = !!f; try { redo(); } finally { FAST = false; } },
+      /* the thread lab (nit-lab.html) hands over a line it rebuilt from today's blocks */ setLine: o => { ALL = JSON.parse(JSON.stringify(o)); LINE = pickLang(); mapKey = ''; maps = {}; redo(); }, line: () => C && { pts: C.pts, rng: C.rng, eye: C.iEye, lv: LV.map(d => [+d.dataset.f, parseFloat(d.style.left), parseFloat(d.style.top)]) }, marks: () => Object.assign(Object.fromEntries(SECS().map(s => [s.id, marks(s)])), { _t: Object.fromEntries(SECS().map(s => [s.id, texts(s)])), _w: innerWidth }), c: () => C && { n: C.n, L: Math.round(C.cum[C.n - 1]), iEye: C.iEye, win: C.win, rev: REV, tip: C.pts[Math.max(0, C.cum.findIndex(v => v >= REV))] }, at: L => C && C.pts[Math.max(0, C.cum.findIndex(v => v >= L))], frame };
   }
   /* «Направления» is pulled up while the page is still hidden, not after Dayana's card has landed and the cord's picture arrived
      (06.12, L1: on a computer everything under it jumped 125 px some 0.2-0.6 s after the page was shown); the margin changes
