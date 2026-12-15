@@ -661,8 +661,17 @@
     art.lang = lang; art.replaceChildren(...parts);
     /* a link to a section by its own id (the test form: datenschutz.html#test → section «test» = #datenschutz-test); the text is drawn
        after the browser looked for the anchor, so the jump is made here, once */
-    if (!grid.__jumped && location.hash.length > 1) { const h = decodeURIComponent(location.hash.slice(1)), t = document.getElementById(h) || document.getElementById(ids[0] + '-' + h);
-      if (t) { grid.__jumped = true; requestAnimationFrame(() => t.scrollIntoView({ block: 'start' })); } }
+    if (!grid.__jumped && location.hash.length > 1) { const h = decodeURIComponent(location.hash.slice(1)), find = () => document.getElementById(h) || document.getElementById(ids[0] + '-' + h);
+      if (find()) { grid.__jumped = true;
+        /* the heading goes just below whatever is pinned at the top (the header on a computer, the menu button on a phone); fonts, the text
+           from the base and the contents can still move it after the jump, so it is aligned again on every layout change until the visitor
+           scrolls or taps, at most 4 s */
+        const pinned = () => [...document.querySelectorAll('body *')].reduce((b, e) => { const r = e.getBoundingClientRect(), p = r.height && r.top < 120 && r.bottom > 0 && r.height < innerHeight / 2 && getComputedStyle(e).position;
+            return p === 'fixed' || p === 'sticky' ? Math.max(b, r.bottom) : b; }, 0),
+          align = () => { const t = find(), a = t && (t.querySelector('h2,h3') || t); if (a) scrollTo({ top: Math.max(0, a.getBoundingClientRect().top + scrollY - pinned() - 16), behavior: 'instant' }); },
+          ro = new ResizeObserver(() => requestAnimationFrame(align)), stop = () => { ro.disconnect(); ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(k => removeEventListener(k, stop, true)); };
+        ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(k => addEventListener(k, stop, true));
+        ro.observe(document.body); requestAnimationFrame(align); document.fonts && document.fonts.ready.then(() => requestAnimationFrame(align)); setTimeout(stop, 4000); } }
     let box = $('.lg-toc', grid);
     if (toc.length > 1) {
       if (!box) { box = el('details'); box.className = 'lg-toc'; box.open = matchMedia('(min-width:1024px)').matches; box.innerHTML = '<summary>' + L({ ru: 'Содержание', uk: 'Зміст' }) + '</summary><ol></ol>'; grid.insertBefore(box, body); }
