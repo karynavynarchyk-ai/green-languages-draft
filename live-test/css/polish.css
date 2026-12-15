@@ -1,15 +1,31 @@
 /* final polish (Karyna 04.12): a soft answer of the buttons, the sliding plate of the switchers, a very light appearing of the cards.
    Only translate / scale / opacity, so the pages' own transforms and layout are never touched. */
 
-/* ---- buttons: lift 1 px under the mouse, settle a hair under a finger or a click ---- */
+/* ---- buttons: lift 1 px under the mouse, settle a hair under a finger or a click ----
+   the one motion of every ordinary button (Karyna 15.12): these values are the reference, the rules below only use them */
+:root{--gl-b-ease:cubic-bezier(.22,1,.36,1);--gl-b-out:.45s;--gl-b-in:.14s;--gl-b-lift:-1px;--gl-b-press:.975}
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.pgo,.contacts a,.rq-nav button,.zoom-x){transform:none!important;
-  transition:translate .45s cubic-bezier(.22,1,.36,1),scale .45s cubic-bezier(.22,1,.36,1),box-shadow .55s cubic-bezier(.22,1,.36,1),background-color .35s,color .35s,opacity .35s!important}
+  transition:translate var(--gl-b-out) var(--gl-b-ease),scale var(--gl-b-out) var(--gl-b-ease),box-shadow .55s var(--gl-b-ease),background-color .35s,color .35s,opacity .35s!important}
 @media (hover:hover) and (pointer:fine){
-  html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.pgo,.contacts a,.rq-nav button,.zoom-x):hover:not(:disabled){translate:0 -1px}
+  html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.pgo,.contacts a,.rq-nav button,.zoom-x):hover:not(:disabled){translate:0 var(--gl-b-lift)}
 }
-html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.pgo,.contacts a,.rq-nav button,.zoom-x):active:not(:disabled){translate:0 0;scale:.975;transition-duration:.14s!important}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.pgo,.contacts a,.rq-nav button,.zoom-x):active:not(:disabled){translate:0 0;scale:var(--gl-b-press);transition-duration:var(--gl-b-in)!important}
 /* the button the thread's bow is tied on stays where the bow is */
 html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(#aform .btn-lg,.knot .btn):is(:hover,:active){translate:0 0;scale:1}
+/* …but it still answers (Karyna 15.12): a shade deeper under the mouse, pressed in under a finger — colour and an inner shadow only, so the bow keeps its place */
+@media (hover:hover) and (pointer:fine){
+  html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(#aform .btn-lg,.knot .btn):hover:not(:disabled){background-color:#617060!important;background-color:color-mix(in srgb,var(--gl-olive-fill,#687564) 50%,var(--gl-olive-press,#5A6656))!important}
+}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(#aform .btn-lg,.knot .btn):active:not(:disabled):not(#_#_#_){background-color:var(--gl-olive-press,#5A6656)!important;box-shadow:inset 0 2px 6px rgba(40,48,38,.32),0 1px 2px rgba(40,35,30,.12)!important}
+/* buttons that had no motion of their own (Karyna 15.12): «Записаться →» of the home prices, the questions of the home FAQ — the same lift and press */
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(#prices .pk-btn,#faq .cv-q button){transition:translate var(--gl-b-out) var(--gl-b-ease),scale var(--gl-b-out) var(--gl-b-ease),box-shadow .55s var(--gl-b-ease),background-color .35s,border-color .35s,color .35s!important}
+@media (hover:hover) and (pointer:fine){
+  html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(#prices .pk-btn,#faq .cv-q button):hover{translate:0 var(--gl-b-lift)}
+}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(#prices .pk-btn,#faq .cv-q button):active{translate:0 0;scale:var(--gl-b-press);transition-duration:var(--gl-b-in)!important}
+/* «Наверх»: only the press — its appearing keeps its own fade, so no lift */
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .totop{transition:opacity .25s,visibility 0s,scale var(--gl-b-out) var(--gl-b-ease)}
+html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .totop:active{scale:var(--gl-b-press);transition-duration:.25s,0s,var(--gl-b-in)}
 
 /* ---- switchers: one plate that rolls to the chosen side ---- */
 :is(.lang,.ltoggle,.seg,.pc-c .fm,.flt).gl-seg{position:relative;isolation:isolate}
@@ -51,7 +67,9 @@ html.ring .gl-rv{translate:none}   /* the main page's thread measures the cards 
 @media (prefers-reduced-motion:reduce){
   .gl-rv{opacity:1;translate:none;transition:none}
   .gl-seg.gl-go::before{transition:none}
-  html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.pgo,.contacts a,.rq-nav button,.zoom-x):is(:hover,:active){translate:0 0;scale:1}
+  /* !important: the press rule above is one :not() stronger, so without it a click still squeezed the button (found 15.12) */
+  html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(.btn,.pgo,.contacts a,.rq-nav button,.zoom-x):is(:hover,:active){translate:0 0!important;scale:1!important}
+  html[lang][lang][lang][lang][lang][lang][lang][lang][lang] :is(#prices .pk-btn,#faq .cv-q button):is(:hover,:active),html[lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang][lang] .totop:active{translate:0 0;scale:1}
 }
 
 /* ---- a word longer than its line (a German compound in a review, a pasted link) breaks instead of running out of its card (audit 06.12).
@@ -148,3 +166,7 @@ html[data-x] .gl-sd.gl-in{opacity:1;translate:0 0}
 .pc.nm2 img.pc-ph{top:7.03cqw;height:90.47cqw}
 .pc.nm2 .pc-nm{top:calc(108.4cqw + var(--nmx,0cqw) / 2);width:86%;white-space:normal;text-align:center;line-height:1.05;text-wrap:balance;overflow-wrap:break-word}
 .pc.nm2 .pc-nm>[data-l]{white-space:normal}
+
+/* ---- «Все 76 отзывов» (Karyna 15.12): the reviews strip keeps 16–32 px of room under its cards for their shadows (margin-bottom below zero);
+   in Safari that empty room took the taps of the button's upper half. The button is lifted over it — nothing visible changes, the strip is not touched ---- */
+#allrev{position:relative;z-index:1}

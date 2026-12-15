@@ -703,6 +703,48 @@ header.top{position:fixed;left:0;right:0;top:0}body{padding-top:var(--hdr)}
 /* 12.12 профиль: кнопка «Сохранить пароль» не прилипает ко второму полю — 24 px (поля между собой 16, действие отделено шагом сетки 8) */
 #cp>.btn[type=submit],#nmf>.btn[type=submit],#emf>.btn[type=submit],#invf>.btn[type=submit]{margin-top:24px}   /* поле → кнопка формы: как в утверждённой «Сменить пароль» (12.12) */
 #stb,#dgb{margin-top:16px}#dgl>p{margin:16px 0 0}   /* список или текст → кнопка: 16, как в остальных карточках профиля */
+
+.ttl.today{text-wrap:balance}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* «Результаты тестов» (14.12): the app's own parts — capsule statuses, round selects, cream rows, a graphite level */
+.tr .per .chip .cn,.grp .cn{margin-left:6px;font-variant-numeric:tabular-nums;opacity:.72;letter-spacing:0}
+.trfs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.trf{display:block;min-width:0}
+.trf select{min-height:44px;border-radius:999px;padding:0 40px 0 16px;text-overflow:ellipsis}
+@media (max-width:479px){.trfs{grid-template-columns:1fr 1fr}.trfs .trf:last-child{grid-column:1/-1}}
+main .list.l-tr>.row{grid-template-columns:48px minmax(0,1fr) 20px;align-items:center;width:100%;border:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.lv{width:48px;height:48px;border-radius:var(--r1);display:grid;place-items:center;background:var(--milk);color:var(--green);font:400 calc(20px*var(--tk))/1 var(--serif);letter-spacing:-.01em}
+.l-tr .row .t{padding-top:0}
+.l-tr .row .t small.ct{color:var(--mute);overflow-wrap:anywhere}
+.l-tr .row .chev{width:20px;height:20px;color:var(--icon2)}
+.badge.nw{background:var(--green);color:var(--on-g)}
+.trsum{display:flex;gap:16px;align-items:center;margin-top:16px}
+.lv.big{flex:none;width:72px;height:72px;border-radius:var(--r2);background:var(--g);color:var(--on-g);font-size:calc(32px*var(--tk))}
+.trsum b{display:block;font-weight:600;font-size:calc(17px*var(--tk));line-height:calc(24px*var(--tk))}
+.trsum .nw{white-space:nowrap}
+.trlv{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:8px;margin-top:8px}
+.trlv span{display:grid;justify-items:center;gap:2px;min-width:0;padding:12px 4px;border-radius:var(--r2);background:var(--cream)}
+.trlv b{font:400 calc(20px*var(--tk))/calc(24px*var(--tk)) var(--serif);color:var(--green)}
+.trlv small{font-size:calc(13px*var(--tk));line-height:calc(16px*var(--tk));color:var(--mute);white-space:nowrap}
+.trsum small{display:block;color:var(--mute);font-size:calc(14px*var(--tk));line-height:calc(20px*var(--tk))}
+.lines.trc>.row{grid-template-columns:40px minmax(0,1fr);text-decoration:none;color:inherit}
+.lines.trc>.row small{margin:0 0 2px}
+.lines.trc>.row b{overflow-wrap:anywhere}
+.tri>.per{margin-bottom:0}
+.tri .msg:empty{display:none}
+.trtg{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:16px}
+.trtg span{font-size:calc(14px*var(--tk));line-height:calc(20px*var(--tk));min-width:0;flex:1 1 220px}
+.tra{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tra li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:12px 16px;border-radius:var(--r2);background:var(--cream)}
+.tra .n{font:400 calc(20px*var(--tk))/calc(24px*var(--tk)) var(--serif);color:var(--green2)}
+.tra p{margin:0;overflow-wrap:anywhere}
+.tra .q{font-size:calc(15px*var(--tk));line-height:calc(22px*var(--tk))}
+.tra .a{display:flex;gap:8px;align-items:flex-start;margin-top:6px;font-weight:500;font-size:calc(15px*var(--tk));line-height:calc(22px*var(--tk))}
+.tra .mk{flex:none;width:20px;height:20px;margin-top:1px;border-radius:50%;display:grid;place-items:center;font-size:12px;line-height:1;background:#E3EBDD;color:var(--green)}
+.tra li.no .mk{background:#F3DED6;color:var(--bad)}
+.tra .c{margin-top:4px;color:var(--mute);font-size:calc(14px*var(--tk));line-height:calc(20px*var(--tk))}
+.trdel{display:grid;justify-items:start;gap:8px;margin-top:32px}
+.trdel .btn{background:transparent;color:var(--bad);box-shadow:inset 0 0 0 1px rgba(154,75,56,.35)}
 </style>
 </head>
 <body>
@@ -822,6 +864,7 @@ const SECTIONS={
   tests:{title:'Тесты',custom:true},
   testdraft:{title:'Тесты (черновик)',custom:true,hide:true},
   scoring:{title:'Настройки оценивания',custom:true,local:true},
+  testresults:{title:'Результаты тестов',custom:true,local:true},
   analytics:{title:'Аналитика',custom:true,local:true},
   contacts:{title:'Контакты',custom:true},
   contactshist:{title:'Контакты (прежние)',custom:true,hide:true},
@@ -1102,6 +1145,11 @@ async function setPasswordScreen(){navOff();let fa=null;try{const {data:fs}=awai
     history.replaceState(null,'',location.pathname);home()});
 }
 let mfaOk=false;   /* the code was entered in this visit */
+/* главный экран: вместо приветствия — сегодняшняя дата крупным заголовком (Karyna 14.12); язык — язык приложения (<html lang>);
+   в полночь и при возврате в приложение дата обновляется сама, без перезагрузки */
+function todayText(){const s=new Date().toLocaleDateString(document.documentElement.lang||'ru',{weekday:'long',day:'numeric',month:'long'});return s[0].toUpperCase()+s.slice(1)}
+let TODAY_T=0;function todayTick(){const e=document.getElementById('today');if(e&&e.textContent!==todayText())e.textContent=todayText();clearTimeout(TODAY_T);const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,2);TODAY_T=setTimeout(todayTick,m-n)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)todayTick()});
 async function home(soft){   /* soft: redraw with the data refresh() just read — no loading screen, no second download */
   enter('home',()=>home(true));SCREEN=['home'];clean();if(!soft){app.innerHTML='<main aria-busy="true"><p class="msg">Загружаю данные…</p><div class="sks" aria-hidden="true"><div class="sk s"></div><div class="sk r"><i></i><i></i><i></i></div><div class="sk r"><i></i><i></i><i></i></div></div></main>';
   if(!mfaOk){try{const a=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(a.data&&a.data.nextLevel==='aal2'&&a.data.currentLevel!=='aal2')return mfaLoginScreen()}catch(e){if(isNet(why(e)))return netScreen(e,home)}}
@@ -1118,9 +1166,9 @@ async function home(soft){   /* soft: redraw with the data refresh() just read �
   const n=k=>Array.isArray(C[k])?C[k].filter(x=>!x.hidden&&!x.off).length:'';const tq=l=>Array.isArray((C.tests||{})[l])?C.tests[l].filter(q=>q&&!q.hidden).length:0,tn=()=>tq('en')+' + '+tq('de');
   const empty=!Object.keys(DB).length,missing=Object.keys(SECTIONS).filter(k=>!SECTIONS[k].local&&k!=='trash'&&BASE[k]!==undefined&&DB[k]===undefined);
   const recent=Object.keys(STAMP).filter(k=>SECTIONS[k]&&!SECTIONS[k].hide&&STAMP[k]).sort((a,b)=>STAMP[a]<STAMP[b]?1:-1).slice(0,3),when=t=>new Date(t).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
-  const today=new Date().toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'}),pet=([k,hub,on])=>{const g=GROUPS.find(x=>x.id===k);return '<button type="button" class="petal'+(on?' on':'')+'" '+(hub?'data-g="'+k+'"':'data-o="'+k+'"')+'>'+ico(k)+'<span><b>'+esc(hub?g.title:(NAMES[k]||SECTIONS[k].title))+'</b><small>'+esc(hub?plu(g.items.length,'раздел','раздела','разделов'):status(k))+'</small></span></button>'};
+  todayTick();const pet=([k,hub,on])=>{const g=GROUPS.find(x=>x.id===k);return '<button type="button" class="petal'+(on?' on':'')+'" '+(hub?'data-g="'+k+'"':'data-o="'+k+'"')+'>'+ico(k)+'<span><b>'+esc(hub?g.title:(NAMES[k]||SECTIONS[k].title))+'</b><small>'+esc(hub?plu(g.items.length,'раздел','раздела','разделов'):status(k))+'</small></span></button>'};
   /* «Графитовый остров», этап 2: плита «Сейчас на сайте» с кнопкой «Открыть сайт» в вырезе, быстрые действия, лепестки разделов, последние сохранения; ниже — все разделы строками (прежний путь к каждому разделу с главной) */
-  app.innerHTML='<main class="dash hub"><h1 class="ttl">Здравствуйте!</h1><p class="lead">'+esc(today[0].toUpperCase()+today.slice(1))+'</p>'
+  app.innerHTML='<main class="dash hub"><h1 class="ttl today" id="today">'+esc(todayText())+'</h1>'
    +(isDev()?'<div class="banner"><b>'+(devWrite()?'Правки разрешены до '+esc(hm(ME.dev_write_until))+'.':'Режим просмотра.')+'</b> '+(devWrite()?'Право правок выдала владелица; после срока снова только просмотр.':'Сохранять правки нельзя: право правок на время выдаёт владелица.')+'</div>':'')
    +(empty?'<div class="banner"><b>База пока пустая.</b> Сайт показывает свои исходные данные. Нажмите, чтобы перенести их сюда и начать редактировать.<p style="margin:12px 0 0"><button class="btn" id="seed">Перенести данные сайта</button></p><p class="msg" id="sm"></p></div>':'')
    +'<div class="slab cut"><span class="slab-bg" data-cut="corner"></span><div class="slab-in"><p class="k">Сейчас на сайте</p><div class="cnum stats"><button type="button" class="stat" data-o="teachers"><b>'+n('teachers')+'</b><small>преподавателей</small></button><button type="button" class="stat" data-o="reviews"><b>'+n('reviews')+'</b><small>отзывов</small></button><button type="button" class="stat" data-o="tests"><b>'+['en','de'].reduce((a,l)=>a+(Array.isArray((C.tests||{})[l])?C.tests[l].filter(q=>q&&!q.hidden).length:0),0)+'</b><small>вопросов в тестах</small></button></div>'
@@ -1142,7 +1190,7 @@ function head(k,extra,n){const g=cameFrom!=='home'&&GROUPS.find(x=>x.id===cameFr
 function bindFind(){const f=app.querySelector('.find');if(!f)return;const none=document.createElement('p');none.className='msg';none.textContent='Ничего не найдено. Измените слова поиска.';none.hidden=true;f.after(none);   /* a search with no rows says so (UX D) */
   f.addEventListener('input',()=>{const q=f.value.trim().toLowerCase();let n=0;app.querySelectorAll('.list .row').forEach(r=>{const on=!q||r.textContent.toLowerCase().includes(q);r.style.display=on?'':'none';n+=on});none.hidden=!!n})}
 function bindBack(){$('#back').addEventListener('click',async()=>{if(DEPTH>0&&NAV[DEPTH-1].key===(cameFrom!=='home'&&GROUPS.some(g=>g.id===cameFrom)?'hub:'+cameFrom:'home'))return history.back();if(!await leaveSection())return;if(cameFrom!=='home'&&GROUPS.some(g=>g.id===cameFrom))hubScreen(cameFrom);else home()})}
-function open(k){enter('open:'+k,()=>open(k));SCREEN=['open',k];const gg=groupOf(k);navOn(cameFrom!=='home'?cameFrom:(gg||'home'));const s=SECTIONS[k]||{};if(s.list)return listScreen(k);return({profile:()=>settingsScreen(true),analytics:analyticsScreen,scoring:scoringScreen,texts:pagesScreen,prices:pricesScreen,legal:legalScreen,contacts:contactsScreen,about:aboutScreen,courses:coursesScreen,tests:testsScreen,settings:settingsScreen,trash:trashScreen,notes:notesScreen,help:helpScreen})[k]()}
+function open(k){enter('open:'+k,()=>open(k));SCREEN=['open',k];const gg=groupOf(k);navOn(cameFrom!=='home'?cameFrom:(gg||'home'));const s=SECTIONS[k]||{};if(s.list)return listScreen(k);return({profile:()=>settingsScreen(true),analytics:analyticsScreen,scoring:scoringScreen,texts:pagesScreen,prices:pricesScreen,testresults:trScreen,legal:legalScreen,contacts:contactsScreen,about:aboutScreen,courses:coursesScreen,tests:testsScreen,settings:settingsScreen,trash:trashScreen,notes:notesScreen,help:helpScreen})[k]()}
 
 /* ---------------- история экранов: «Назад» браузера, Android, PWA, кнопки «←» и свайп от края (UX-полировка, группа A, 11.12) ----------------
    Каждый экран в начале вызывает enter(key,fn): новый key = переход вперёд (запись в историю браузера), тот же key = перерисовка.
@@ -1449,7 +1497,7 @@ function say(msg){if(navigator.webdriver&&!window.GL_UI_DIALOGS){alert(msg);retu
 
 /* ---------------- навигация: главная, «Сайт», «Обучение», «Тесты», «Ещё» (вариант А) ----------------
    Разделы и их функции не меняются: здесь только то, где они лежат. Новые кабинеты (преподаватели, ученики) потом добавятся группой сюда же. */
-const ICO={legal:'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7',home:'M3 11l9-7 9 7M5 10v10h14V10',site:'M4 4h16v16H4zM4 9h16M9 9v11',learn:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',
+const ICO={testresults:'M9 4h6v3H9zM7 5.5H5V21h14V5.5h-2M8.5 13.5l2.5 2.5 4.5-5',telegram:'M21 4 3 11l6 2 2 6 3-4 5 4zM9 13l9-7',mail:'M3 6h18v12H3zM3 7l9 6 9-6',phone:'M6 3h4l1.5 5-2.5 1.5a11 11 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z',legal:'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7',home:'M3 11l9-7 9 7M5 10v10h14V10',site:'M4 4h16v16H4zM4 9h16M9 9v11',learn:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',
   tests:'M9 4h6v3H9zM7 5H5v16h14V5h-2M9 13l2 2 4-4',more:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',bell:'M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0',
   globe:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',chev:'M9 6l6 6-6 6',pencil:'M4 20h4L20 8l-4-4L4 16z',plus:'M12 5v14M5 12h14',
   teachers:'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 010 6M21 20c0-2.5-1.5-4-3.5-4.7',reviews:'M4 5h16v11H9l-5 4z',
@@ -1462,7 +1510,7 @@ ICO.exams='M7 3h10v18H7zM10 8h4M10 12h4M10 16h2';ICO.alert='M12 8v5M12 16.5h.01M
 const ico=n=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICO[n]||ICO.site)+'"/></svg>';
 const GROUPS=[{id:'site',title:'Сайт',items:['texts','about','contacts','faq','reviews','results','legal']},
   {id:'learn',title:'Обучение',items:['teachers','exams','intensives','groups','prices']},   /* «Курсы» removed (Karyna 10.12): the start of the language pages is in «Страницы сайта», the formats in «Цены» */
-  {id:'tests',title:'Тесты',items:['tests','scoring']},
+  {id:'tests',title:'Тесты',items:['testresults','tests','scoring']},
   {id:'more',title:'Ещё',items:['analytics','notes','history','trash','settings','help']}];
 const NAMES={exams:'Подготовка к экзаменам',about:'Первый экран и «О школе»',faq:'Вопросы на главной',results:'Истории учеников',tests:'Вопросы тестов',scoring:'Оценивание',notes:'Уведомления',history:'История изменений',settings:'Настройки приложения',profile:'Профиль и безопасность',help:'Помощь'};
 const groupOf=k=>(GROUPS.find(g=>g.items.includes(k))||{}).id;
@@ -1472,6 +1520,7 @@ function status(k){const v=a=>Array.isArray(a)?a.filter(x=>x&&!x.hidden).length:
     texts:'тексты, фото, вопросы страниц',about:'заголовок, фото, видео',contacts:((C.contacts||{}).telegram?'Telegram '+C.contacts.telegram:'Telegram, WhatsApp, Instagram'),
     courses:'английский и немецкий',intensives:v(C.intensives)+' на сайте',groups:v(C.groups)+' открыто',prices:'форматы, клубы, экзамены',legal:'Impressum, Datenschutz, AGB, реквизиты',
     tests:v(T.en)+' + '+plu(v(T.de),'вопрос','вопроса','вопросов'),scoring:(T.scoring&&(T.scoring.en||T.scoring.de))?'ваши настройки':'первоначальная шкала',
+    testresults:TR?(TR.filter(r=>r.status==='new').length?plu(TR.filter(r=>r.status==='new').length,'новая заявка','новые заявки','новых заявок'):plu(TR.length,'ученик','ученика','учеников')):'контакты и ответы учеников',
     analytics:'посещения, тесты, заявки, покупки',notes:unread()?plu(unread(),'новое','новых','новых'):'история и настройки',history:'прежние версии текстов',trash:(C.trash||[]).length?(C.trash||[]).length+' в корзине':'пусто',settings:'копия, хранилище, версия',help:'как всё устроено'})[k]||''}
 const count=k=>k==='notes'?(unread()||''):'';
 const row=k=>'<button class="tile" data-k="'+k+'"><span class="ti">'+ico(k)+'</span><span class="tx"><b>'+esc(NAMES[k]||(SECTIONS[k]||{}).title||k)+'</b><small>'+esc(status(k))+'</small></span><span class="n">'+count(k)+'</span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO.chev+'"/></svg></button>';
@@ -1517,8 +1566,8 @@ function hubHTML(id){const v=a=>Array.isArray(a)?a.filter(x=>x&&!x.hidden&&!x.of
     +T('exams','<span class="bigv">'+v(C.exams)+'</span>','','экзаменов, англ. и нем.')
     +T('groups',G?'<span class="sq-lv" aria-hidden="true">'+esc(String(G.level).slice(0,3))+'</span>':tic('groups'),'wide row')+'</div>'}
   if(id==='tests'){const tq=l=>Array.isArray((C.tests||{})[l])?C.tests[l].filter(q=>q&&!q.hidden).length:0;
-    return hero('Тесты','Тесты уровня на сайте: вопросы и то, как считается результат.')
-    +'<div class="hubt t-tests">'+T('tests','<span class="pair-n"><span><b>'+tq('en')+'</b>английский</span><span><b>'+tq('de')+'</b>немецкий</span></span>','ink wide','вопросов в тестах уровня')
+    return hero('Тесты',OWNER===false?'Тесты уровня на сайте: вопросы и то, как считается результат.':'Тесты уровня на сайте: кто их прошёл, вопросы и то, как считается результат.')
+    +'<div class="hubt t-tests">'+(OWNER===false?'':T('testresults',tic('testresults'),'wide'))+T('tests','<span class="pair-n"><span><b>'+tq('en')+'</b>английский</span><span><b>'+tq('de')+'</b>немецкий</span></span>','ink wide','вопросов в тестах уровня')
     +T('scoring','<span class="scale" aria-hidden="true">'+['A1','A2','B1','B2','C1','C2'].map((L,i)=>'<i style="--h:'+(40+i*12)+'%"><b>'+L+'</b></i>').join('')+'</span>','beige wide')+'</div>'}
   const g=GROUPS.find(x=>x.id==='more');
   return hero('Ещё','Статистика, история и настройки.','',1)
@@ -1571,6 +1620,72 @@ async function analyticsScreen(){
       :'<p class="hint" style="margin:8px 0 0">Доход и данные покупателей видит только владелец (со вторым фактором входа).</p>')+'</div>'
    +services}
 
+/* ---------------- «Результаты тестов» (Karyna 14.12, ветка tests-tg): ученики, прошедшие тест уровня, — контакты, уровень, ответы, статус заявки.
+   Только владелица с входом по коду (RLS таблицы test_results; разработчик и помощница персональные данные не видят). Записи кладёт
+   серверная функция submit-test; здесь — поиск, фильтры, статус, повтор уведомления в Telegram, удаление. ---------------- */
+let TR=null,TRF={q:'',st:'new',lang:'',lv:'',per:'all',from:'',to:''};
+const TR_ST=[['new','Новые'],['contacted','Связались'],['booked','Записались'],['closed','Закрыты'],['all','Все']],TR_ONE={new:'новая',contacted:'связались',booked:'записался',closed:'закрыта'};
+const trLang=l=>l==='de'?'Немецкий':'Английский',trWhen=t=>new Date(t).toLocaleString(document.documentElement.lang||'ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+async function trLoad(){const {data,error,status}=await sb.from('test_results').select('id,created_at,lang,level,correct,total,name,telegram,email,phone,status,tg_sent_at,tg_error').order('created_at',{ascending:false}).limit(1000);if(error)throw err(error,status);TR=data||[];return TR}
+function trGate(){if(OWNER===false){app.innerHTML='<main>'+head('testresults')+'<div class="card"><p>Этот раздел доступен только владелице школы: в нём контакты учеников.</p></div></main>';bindBack();return true}return false}
+function trPass(r){const F=TRF,q=F.q.trim().toLowerCase(),d=new Date(r.created_at),now=Date.now();
+  if(F.st!=='all'&&r.status!==F.st)return false;if(F.lang&&r.lang!==F.lang)return false;if(F.lv&&r.level!==F.lv)return false;
+  if(F.per==='7'&&now-d>7*864e5)return false;if(F.per==='30'&&now-d>30*864e5)return false;
+  if(F.per==='custom'){if(F.from&&d<new Date(F.from+'T00:00'))return false;if(F.to&&d>new Date(F.to+'T23:59:59'))return false}
+  if(q){const dig=q.replace(/[^\d]/g,''),hay=[r.name,r.telegram,r.email].join(' ').toLowerCase();if(!hay.includes(q.replace(/^@/,''))&&!(dig.length>=3&&String(r.phone||'').replace(/\D/g,'').includes(dig)))return false}
+  return true}
+async function trScreen(){enter('open:testresults',trScreen);SCREEN=['open','testresults'];REF=trScreen;if(trGate())return;
+  app.innerHTML='<main aria-busy="true">'+head('testresults')+'<p class="msg">Загружаю результаты…</p></main>';bindBack();
+  /* контакты учеников база отдаёт только после входа с кодом: без него раздел говорит, что делать, а не «пока никто не прошёл тест» */
+  let aal=null;try{aal=(await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data}catch(e){}
+  if(aal&&aal.currentLevel!=='aal2'){app.innerHTML='<main>'+head('testresults')+'<div class="card"><h3>Нужен вход с кодом</h3><p class="hint" style="margin:12px 0 0">Контакты учеников открываются только после входа с кодом из приложения-аутентификатора. Подключите его в профиле и войдите снова.</p></div></main>';return bindBack()}
+  try{await trLoad()}catch(e){if(isNet(why(e)))return netScreen(e,trScreen);const missing=/test_results|PGRST205|42P01|404/i.test(String(e.message||e));
+    app.innerHTML='<main>'+head('testresults')+'<div class="card"><h3>'+(missing?'Раздел ещё не подключён':'Не удалось загрузить')+'</h3><p class="hint" style="margin:12px 0 0">'+(missing?'В базе пока нет таблицы результатов. Она появится вместе с формой на сайте после согласования.':esc(fail(e)))+'</p></div></main>';return bindBack()}
+  trDraw()}
+function trDraw(){const cnt=s=>s==='all'?TR.length:TR.filter(r=>r.status===s).length,lvls=[...new Set(['A1','A2','B1','B2','C1','C2'].concat(TR.map(r=>r.level)))].filter(l=>l&&(l!=='C2'||TR.some(r=>r.level==='C2')));
+  const L=TR.filter(trPass),sel=(id,lab,opts,v)=>'<label class="trf"><span class="sr">'+lab+'</span><select id="'+id+'" aria-label="'+lab+'">'+opts.map(([k,t])=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>';
+  app.innerHTML='<main class="tr">'+head('testresults','<p class="lead">Ученики, прошедшие тест уровня на сайте. Видите только вы.</p>',TR.length)
+   +'<input type="search" class="find" id="trq" placeholder="Имя, телефон, Telegram или почта" aria-label="Поиск по имени, телефону, Telegram или почте" value="'+esc(TRF.q)+'">'
+   +'<div class="per" role="group" aria-label="Статус">'+TR_ST.map(([k,t])=>'<button type="button" class="chip'+(TRF.st===k?' on':'')+'" data-st="'+k+'" aria-pressed="'+(TRF.st===k)+'">'+t+'<span class="cn">'+cnt(k)+'</span></button>').join('')+'</div>'
+   +'<div class="trfs">'+sel('trl','Язык',[['','Все языки'],['en','Английский'],['de','Немецкий']],TRF.lang)+sel('trv','Уровень',[['','Все уровни']].concat(lvls.map(l=>[l,l])),TRF.lv)
+   +sel('trp','Период',[['all','Всё время'],['7','7 дней'],['30','30 дней'],['custom','Период…']],TRF.per)+'</div>'
+   +(TRF.per==='custom'?'<div class="per-c"><label>с <input type="date" id="trf" value="'+esc(TRF.from)+'"></label><label>по <input type="date" id="trt" value="'+esc(TRF.to)+'"></label></div>':'')
+   +(L.length?'<div class="list l-tr">'+L.map(r=>'<button type="button" class="row" data-id="'+esc(r.id)+'"><span class="lv" aria-label="Уровень '+esc(r.level)+'">'+esc(r.level)+'</span>'
+     +'<span class="t"><b><span class="tt">'+esc(r.name)+'</span>'+(r.status==='new'?'<span class="badge nw">новая</span>':'')+'</b>'
+     +'<small>'+trLang(r.lang)+' · '+r.correct+' из '+r.total+' · '+esc(trWhen(r.created_at))+'</small>'
+     +'<small class="ct">'+esc([r.telegram?'@'+r.telegram:'',r.email,r.phone].filter(Boolean).join(' · '))+'</small></span>'
+     +'<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO.chev+'"/></svg></button>').join('')+'</div>'
+     :'<div class="empty ghosts"><span class="ei">'+ico('testresults')+'</span><b>'+(TR.length?'Ничего не найдено':'Пока никто не прошёл тест')+'</b><p>'+(TR.length?'Измените поиск или фильтры.':'Когда ученик пройдёт тест и оставит контакты, он появится здесь, а вам придёт уведомление в Telegram.')+'</p></div>')
+   +'</main>';
+  bindBack();const q=$('#trq');q.addEventListener('input',()=>{TRF.q=q.value;const p=q.selectionStart;trDraw();const n=$('#trq');n.focus();n.setSelectionRange(p,p)});
+  app.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',()=>{TRF.st=b.dataset.st;trDraw()}));
+  [['#trl','lang'],['#trv','lv'],['#trp','per']].forEach(([s,k])=>$(s).addEventListener('change',e=>{TRF[k]=e.target.value;trDraw()}));
+  [['#trf','from'],['#trt','to']].forEach(([s,k])=>{const e=$(s);if(e)e.addEventListener('change',()=>{TRF[k]=e.value;trDraw()})});
+  app.querySelectorAll('.l-tr .row').forEach(b=>b.addEventListener('click',()=>trItem(b.dataset.id)))}
+async function trItem(id){enter('tr:'+id,()=>trItem(id));REF=()=>trItem(id);if(trGate())return;
+  const back='<div class="bar"><button class="back" id="back">'+ico('chev')+'Результаты тестов</button>';
+  app.innerHTML='<main aria-busy="true">'+back+'</div><p class="msg">Загружаю…</p></main>';$('#back').addEventListener('click',()=>history.back());
+  const {data:r,error,status}=await sb.from('test_results').select('*').eq('id',id).maybeSingle();
+  if(error||!r){if(error&&isNet(why(err(error,status))))return netScreen(err(error,status),()=>trItem(id));app.innerHTML='<main>'+back+'</div><div class="card"><p>'+(error?esc(fail(err(error,status))):'Запись не найдена: возможно, её уже удалили.')+'</p></div></main>';return $('#back').addEventListener('click',()=>history.back())}
+  const BL=r.by_level&&typeof r.by_level==='object'?Object.entries(r.by_level).filter(([L,v])=>Array.isArray(v)&&v[1]>0):[];   /* верно по уровням вопросов — то же, что в уведомлении Telegram */
+  const A=Array.isArray(r.answers)?r.answers:[],wrong=r.total-r.correct,tgUrl=r.telegram?'https://t.me/'+encodeURIComponent(r.telegram):'';
+  const line=(ic,lab,val,href)=>'<a class="row" '+(href?'href="'+esc(href)+'"'+(/^https/.test(href)?' target="_blank" rel="noopener"':''):'')+'><span class="ri">'+ico(ic)+'</span><span><small>'+lab+'</small><b>'+esc(val)+'</b></span></a>';
+  app.innerHTML='<main class="tr tri">'+back+'<h2>'+esc(r.name)+'</h2></div>'
+   +'<div class="card trsum"><span class="lv big">'+esc(r.level)+'</span><div><b>'+trLang(r.lang)+'</b><small><span class="nw">'+r.correct+' верно</span> · <span class="nw">'+wrong+' неверно</span> · <span class="nw">'+r.total+' вопросов</span></small><small>'+esc(new Date(r.created_at).toLocaleString(document.documentElement.lang||'ru',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'</small></div></div>'
+   +(BL.length?'<div class="trlv" style="--n:'+BL.length+'" aria-label="Результат по уровням">'+BL.map(([L,v])=>'<span><b>'+esc(L)+'</b><small>'+(+v[0])+' из '+(+v[1])+'</small></span>').join('')+'</div>':'')
+   +'<h3 class="grp">Контакты</h3><div class="lines trc">'+(r.telegram?line('telegram','Telegram','@'+r.telegram,tgUrl):'')+(r.email?line('mail','Почта',r.email,'mailto:'+r.email):'')+(r.phone?line('phone','Телефон',r.phone,'tel:'+r.phone):'')+'</div>'
+   +'<h3 class="grp">Статус заявки</h3><div class="per" role="group" aria-label="Статус заявки">'+TR_ST.filter(s=>s[0]!=='all').map(([k])=>'<button type="button" class="chip'+(r.status===k?' on':'')+'" data-st="'+k+'" aria-pressed="'+(r.status===k)+'">'+TR_ONE[k][0].toUpperCase()+TR_ONE[k].slice(1)+'</button>').join('')+'</div><p class="msg" id="trm" role="status"></p>'
+   +'<div class="card trtg"><span>'+(r.tg_sent_at?'Уведомление в Telegram отправлено '+esc(trWhen(r.tg_sent_at))+'.':'Уведомление в Telegram не отправлено'+(r.tg_error?': '+esc(r.tg_error):'')+'.')+'<br>'+(r.tg_consent?'Ученик согласился на передачу данных через Telegram '+esc(trWhen(r.tg_consent_at))+' (текст '+esc(r.tg_consent_version)+'), поэтому уведомление полное.':'Согласия на передачу через Telegram нет: в уведомлении только «новый результат», без имени, контактов и результата.')+'</span>'+(r.tg_sent_at?'':'<button class="btn sm" id="trre" type="button">Отправить ещё раз</button>')+'</div>'
+   +'<h3 class="grp">Ответы <span class="cn">'+r.correct+' из '+r.total+'</span></h3><ol class="tra">'+A.map((a,i)=>'<li class="'+(a.ok?'ok':'no')+'"><span class="n">'+(i+1)+'</span><div><p class="q" lang="'+(r.lang==='de'?'de':'en')+'">'+esc(a.q)+'</p>'
+     +'<p class="a"><span class="mk" aria-label="'+(a.ok?'верно':'неверно')+'">'+(a.ok?'✓':'✕')+'</span>'+esc(a.a==null?'— без ответа':a.a)+'</p>'+(a.ok?'':'<p class="c">Верно: '+esc(a.c)+'</p>')+'</div></li>').join('')+'</ol>'
+   +'<div class="trdel"><button class="btn ghost danger" id="trdel" type="button">Удалить запись</button><p class="hint">Записи удаляются автоматически через 12 месяцев.</p></div></main>';
+  $('#back').addEventListener('click',()=>history.back());
+  app.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',async()=>{const m=$('#trm'),prev=r.status;r.status=b.dataset.st;app.querySelectorAll('[data-st]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});m.className='msg';m.textContent='Сохраняю…';
+    const {error:e,status:s}=await sb.from('test_results').update({status:r.status}).eq('id',id);if(e){r.status=prev;m.className='msg err';m.textContent=fail(err(e,s));return trItem(id)}m.textContent='Сохранено';const t=(TR||[]).find(x=>x.id===id);if(t)t.status=r.status}));
+  const re=$('#trre');if(re)re.addEventListener('click',async()=>{re.disabled=true;const m=$('#trm');m.className='msg';m.textContent='Отправляю…';
+    const {data:d,error:e}=await sb.functions.invoke('submit-test',{body:{resend:id}});if(e||!d||!d.ok){re.disabled=false;m.className='msg err';m.textContent='Не отправилось. '+(d&&d.error?esc(d.error):'Попробуйте позже.');return}trItem(id)});
+  $('#trdel').addEventListener('click',async()=>{if(!await ask('Удалить запись «'+r.name+'»? Контакты и ответы удалятся без возможности восстановления.','Удалить'))return;
+    const {error:e,status:s}=await sb.from('test_results').delete().eq('id',id);const m=$('#trm');if(e){m.className='msg err';m.textContent=fail(err(e,s));return}TR=(TR||[]).filter(x=>x.id!==id);history.back()})}
 /* list: add, edit, hide, delete (with confirmation), move */
 function listScreen(k){
   const s=SECTIONS[k],L=k==='intensives'?intDraft().list:C[k],dk=k==='intensives'?'intensivedraft':k;
@@ -2680,7 +2795,7 @@ window.GL_state=()=>({screen:SCREEN?SCREEN.join(':'):'',dirty:dirty||'',signedIn
 
 /* ---------------- version, updates, offline shell ---------------- */
 const plu=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c);   /* 1 текст, 2 текста, 5 текстов */
-const APP_VERSION='2026.12.16-26';
+const APP_VERSION='2026.12.16-31';
 const SMTP_READY=false;   // ДА-4 без SMTP: приглашение помощницы и смена почты скрыты; true — после подключения SendPulse и проверки писем
 async function newVersion(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VERSION='([^']+)'/);return m&&m[1]!==APP_VERSION?m[1]:null}catch(e){return null}}
 let offered=null;
