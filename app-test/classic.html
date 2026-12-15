@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru" data-lang="ru" data-btn="d">
-<head>
+<head><script>(()=>{const m=location.hash.match(/^#demo=([A-Za-z0-9-]{6,64})$/);if(!m)return;try{localStorage.setItem("gl-demo",m[1])}catch(e){}history.replaceState(null,"",location.pathname+location.search)})()</script>
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,7 +13,7 @@ window.GL_EARLY={rows:fetch(U,{cache:'no-store',priority:'high'}).then(function(
 var go=function(){window.GL_PARSED=performance.now();setTimeout(function(){H.classList.remove('gl-wait')},1500)};
 if(document.readyState!=='loading')go();else document.addEventListener('readystatechange',function f(){if(document.readyState!=='loading'){document.removeEventListener('readystatechange',f);go()}})})();
 </script>
-<link rel="preload" href="js/gl-content.js?v=4" as="script" fetchpriority="high">
+<link rel="preload" href="js/gl-content.js?v=c302dff6" as="script" fetchpriority="high">
 <style>html.gl-wait body{visibility:hidden}</style>
 <title>Английский и немецкий онлайн | Green Languages</title>
 <meta name="description" content="Онлайн-школа Даяны: английский и немецкий в Zoom/Teams с нуля до C2. Для учёбы, работы и жизни в Европе. Первое занятие бесплатно.">
@@ -122,7 +122,7 @@ html[data-lang=ru] [data-l=ru],html[data-lang=uk] [data-l=uk]{display:revert}
   .lang{margin-left:0}
   .burger{display:none}
 }
-.mnav{position:fixed;inset:0;z-index:50;background:rgba(232,219,210,.97);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);padding:96px var(--pad) var(--s6);display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility 0s .3s}
+.mnav{position:fixed;inset:0;z-index:50;background:rgb(232,219,210);padding:96px var(--pad) var(--s6);display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility 0s .3s}
 .menu-open .mnav{opacity:1;visibility:visible;transition:opacity .3s var(--ease)}
 .mnav a.lnk{font-family:var(--serif);font-size:30px;line-height:36px;padding:var(--s4) 0;border-bottom:1px solid var(--line);opacity:0;transform:translateY(24px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .menu-open .mnav a.lnk{opacity:1;transform:none}
@@ -1011,8 +1011,24 @@ html #hero .sub{color:#A07A3A;text-shadow:0 1px 0 rgba(255,255,255,.75),0 -1px 0
 .fbow{position:absolute;z-index:3;width:150px;max-width:none;height:auto;right:-62px;top:-128px;clip-path:inset(33% 0 0 0);transform-origin:49.2% 54.4%;transform:rotate(-32deg);pointer-events:none;filter:drop-shadow(0 4px 6px rgba(59,40,40,.18))}
 .af-via .seg label>span{display:flex;align-items:center;gap:8px}
 .af-via svg,.contacts a svg{width:18px;height:18px;flex:0 0 18px}
-.via-note{display:block;margin-top:8px;font-size:13px;line-height:18px;color:var(--ink-2)}
-.via-note[hidden],.knot .btn [hidden]{display:none}
+/* one slot under the messenger switch holds both notes, both languages and the status message, stacked in one grid cell:
+   its height is that of the longest note at this width, so switching never moves the button (and the cord and the bow with it) */
+.via-slot{display:grid;margin-top:8px}
+.via-slot>*{grid-area:1/1;margin:0;min-width:0}
+.via-note{font-size:13px;line-height:18px;color:var(--ink-2)}
+.via-slot .via-note,.via-slot .via-note[hidden]{display:grid}
+.via-slot .via-note[hidden]{visibility:hidden}
+.via-slot .af-msg{font-size:13px;line-height:18px}   /* the note's own type, so a message takes its place line for line */
+.via-slot:has(.af-msg:not(:empty)) .via-note{visibility:hidden}
+#aform .btn[type=submit]{display:inline-grid;grid-template-columns:minmax(0,auto);justify-content:center;align-content:center;justify-items:center;text-align:center}
+#aform .btn[type=submit]>[data-for]{grid-area:1/1;display:grid}
+#aform .btn[type=submit]>[data-for][hidden]{display:grid;visibility:hidden}
+#aform .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+#aform .seg label>span{height:100%;justify-content:center;text-align:center}
+#aform .seg label>span:not(:has(svg)){display:grid;justify-items:center;align-content:center}
+html[data-lang] #aform :is(.via-note,.btn>[data-for],.seg label>span)>[data-l]{grid-area:1/1;display:block;visibility:hidden}
+html[data-lang=ru] #aform :is(.via-note,.btn>[data-for],.seg label>span)>[data-l=ru],html[data-lang=uk] #aform :is(.via-note,.btn>[data-for],.seg label>span)>[data-l=uk]{visibility:inherit}
+@media (max-width:374px){#aform .btn[type=submit]{padding-left:12px!important;padding-right:12px!important;white-space:normal!important}}
 .contacts a{padding:12px 18px 12px 16px;font-weight:600}
 .contacts a .go{width:14px;height:14px;flex:0 0 14px;opacity:.55;transition:transform .25s var(--ease),opacity .25s}
 .contacts a:hover .go,.contacts a:focus-visible .go{transform:translate(2px,-2px);opacity:1}
@@ -1041,7 +1057,7 @@ html:not(.fx-motion) :is(.shade,.hang,.tcard,.rcard,.ptag){animation:none!import
 .row-foot,.rq-more{justify-content:center!important;flex-wrap:wrap;column-gap:24px}
 @media (min-width:1024px){.rq-grid{--cw:320px}}
 #tline .tcard,#rline .rcard,.rq-grid>.rq{scroll-snap-align:center!important}
-#tline .tcard,#rline .rcard,.rq-grid>.rq{transition:scale .35s var(--ease),opacity .35s var(--ease)}
+#tline .tcard,#rline .rcard,.rq-grid>.rq{transition:scale .35s var(--ease),opacity .35s var(--ease);will-change:scale,opacity}   /* own layers: the photos' shadows are not repainted while the strip moves */
 #tline .tcard:not(.is-c),#rline .rcard:not(.is-c),.rq-grid>.rq:not(.is-c){scale:.92;opacity:.86}
 #tscroll:not(.fits),#rline:not(.fits),.rq-grid:not(.fits){cursor:grab}
 .dragging{cursor:grabbing!important;user-select:none}
@@ -1124,6 +1140,8 @@ html.zoomed .totop,.menu-open .totop{visibility:hidden;opacity:0}
   .foot .wrap>img{order:1}.foot .foot-soc{order:2;justify-content:center;flex-wrap:wrap}.foot .wrap>nav:not(.foot-soc){order:3;justify-content:center;flex-wrap:wrap}.foot .wrap>span{order:4}
 }
 @media (min-width:1024px){.foot .wrap{display:grid;grid-template-columns:auto auto 1fr auto;column-gap:var(--s6);align-items:center}.foot .foot-soc{justify-self:center}}
+/* 1024–1279: the footer does not fit one line (links ran into each other), so two even rows: logo over ©, social links over the legal ones */
+@media (min-width:1024px) and (max-width:1279px){.foot .wrap{grid-template-columns:auto 1fr auto;row-gap:12px}.foot .wrap>img{grid-column:1;grid-row:1}.foot .foot-soc{grid-column:3;grid-row:1;justify-self:end}.foot .wrap>span{grid-column:1;grid-row:2}.foot .wrap>nav:not(.foot-soc){grid-column:3;grid-row:2;justify-self:end}}
 /* desktop first screen (29.11, variant 1): text and Dayana in two equal halves of one centred grid, both on the vertical centre of the screen below the header */
 @media (min-width:1024px){
   html:not([data-edit="1"]) .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;min-height:100svh;padding-top:104px;padding-bottom:96px;column-gap:clamp(40px,5vw,96px)}
@@ -1217,7 +1235,8 @@ html[data-theme][data-btn] .zoom-text.lzt .lb-go:not(.btn-ghost):not(.btn-sm):ac
   .mdd-p a{min-height:44px;padding:10px 0;white-space:normal}
   .mdd-p .dd-foot{flex-direction:column;gap:0;padding-top:8px;border-top:1px solid var(--line)}
   /* scrolled menu items fade out under the header instead of running into the logo and the language switch */
-  .mnav{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 76px,#000 100px);mask-image:linear-gradient(to bottom,transparent 0,transparent 76px,#000 100px)}
+  /* (a solid cover in the menu's own colour, not a mask on the panel: a mask let the page show through under the logo, Karyna 04.12) */
+  .mnav::before{content:"";position:fixed;z-index:2;top:0;left:0;right:0;height:100px;background:inherit;-webkit-mask-image:linear-gradient(to bottom,#000 76px,transparent 100px);mask-image:linear-gradient(to bottom,#000 76px,transparent 100px);pointer-events:none}
   .foot-soc{row-gap:8px}
 }
 /* elements the app switches off must really disappear (the page's own display rules — .btn, menu rows — would otherwise win over [hidden]) */
@@ -1251,10 +1270,15 @@ html[data-theme][data-btn] .zoom-text.lzt .lb-go:not(.btn-ghost):not(.btn-sm):ac
 /* carousels of teachers and stories (02.12): the first card rests at the block's left text edge and the last at the right one —
    no half-screen padding that let the end cards travel to the middle and left an empty field; --edge is measured in JS */
 #tscroll,#rline,.rq-grid:not(.fits){padding-inline:var(--edge,var(--pad))!important;scroll-padding-inline:var(--edge,var(--pad))!important}
+/* the tape on the last polaroid's corner sticks out ~11 px once that card grows to the centre size: room for it, so the strip's length never changes mid-swipe (Karyna 04.12: рывки справа) */
+#tscroll:not(.fits){padding-right:calc(var(--edge,var(--pad)) + 16px)!important}
 /* no floating «Записаться» button following the scroll on phones and tablets */
 .sticky{display:none!important}
+/* …so its 96 px of room under the page go too: the page ends after the footer's own padding (that keeps the Safari bar off the ©) (Karyna 04.12) */
+@media (max-width:1023px){body{padding-bottom:0}}
 @media (max-width:767px){.bigmark-foot{font-size:14.4vw;margin-top:24px;line-height:1}.final{padding-bottom:24px!important}}
 </style>
+<link rel="stylesheet" href="css/polish.css?v=194006f7"><script src="js/polish.js?v=9c299640" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;left:8px;bottom:8px;z-index:2147483647;pointer-events:none;background:#b00020;color:#fff;padding:3px 8px;border-radius:8px;font:600 11px/1.4 sans-serif;opacity:.9">ТЕСТОВАЯ БАЗА</div>
 <a class="skip" href="#main"><span data-l="ru">К содержанию</span><span data-l="uk">До змісту</span></a>
@@ -1425,7 +1449,7 @@ html[data-theme][data-btn] .zoom-text.lzt .lb-go:not(.btn-ghost):not(.btn-sm):ac
       </div>
     </div>
     <div class="pbox-wrap"><div class="pbox" id="pline"><img class="tape tl" src="img/kit/tape-1.png" alt="" aria-hidden="true"><img class="tape tr" src="img/kit/tape-2.png" alt="" aria-hidden="true"><div class="pitem"><b><span data-l="ru">Группа</span><span data-l="uk">Група</span></b><small><span data-l="ru">3–4 человека · 90 минут</span><span data-l="uk">3–4 людини · 90 хвилин</span></small><span class="sum"><span data-p="en"><span data-l="ru">от 12 €</span><span data-l="uk">від 12 €</span></span><span data-p="de"><span data-l="ru">от 15 €</span><span data-l="uk">від 15 €</span></span></span><span class="per"><span data-l="ru">за урок</span><span data-l="uk">за урок</span></span><a class="pgo" href="#book" data-fmt="0"><span data-l="ru">Записаться →</span><span data-l="uk">Записатися →</span></a><span class="pmore"><a data-p="en" href="angliyskiy.html"><span data-l="ru">Подробнее о курсе →</span><span data-l="uk">Детальніше про курс →</span></a><a data-p="de" href="nemetskiy.html"><span data-l="ru">Подробнее о курсе →</span><span data-l="uk">Детальніше про курс →</span></a></span></div><div class="pitem"><b><span data-l="ru">В паре</span><span data-l="uk">У парі</span></b><small><span data-l="ru">2 человека · 60 минут</span><span data-l="uk">2 людини · 60 хвилин</span></small><span class="sum"><span data-p="en"><span data-l="ru">от 15 €</span><span data-l="uk">від 15 €</span></span><span data-p="de"><span data-l="ru">от 20 €</span><span data-l="uk">від 20 €</span></span></span><span class="per"><span data-l="ru">за урок</span><span data-l="uk">за урок</span></span><a class="pgo" href="#book" data-fmt="1"><span data-l="ru">Записаться →</span><span data-l="uk">Записатися →</span></a><span class="pmore"><a data-p="en" href="angliyskiy.html"><span data-l="ru">Подробнее о курсе →</span><span data-l="uk">Детальніше про курс →</span></a><a data-p="de" href="nemetskiy.html"><span data-l="ru">Подробнее о курсе →</span><span data-l="uk">Детальніше про курс →</span></a></span></div><div class="pitem"><b><span data-l="ru">Индивидуально</span><span data-l="uk">Індивідуально</span></b><small><span data-l="ru">60 или 90 минут</span><span data-l="uk">60 або 90 хвилин</span></small><span class="sum"><span data-p="en"><span data-l="ru">от 18 €</span><span data-l="uk">від 18 €</span></span><span data-p="de"><span data-l="ru">от 25 €</span><span data-l="uk">від 25 €</span></span></span><span class="per"><span data-l="ru">за урок</span><span data-l="uk">за урок</span></span><a class="pgo" href="#book" data-fmt="2"><span data-l="ru">Записаться →</span><span data-l="uk">Записатися →</span></a><span class="pmore"><a data-p="en" href="angliyskiy.html"><span data-l="ru">Подробнее о курсе →</span><span data-l="uk">Детальніше про курс →</span></a><a data-p="de" href="nemetskiy.html"><span data-l="ru">Подробнее о курсе →</span><span data-l="uk">Детальніше про курс →</span></a></span></div><div class="pitem"><b><span data-l="ru">Разговорный клуб</span><span data-l="uk">Розмовний клуб</span></b><small><span data-l="ru">живая практика, A1–C1</span><span data-l="uk">жива практика, A1–C1</span></small><span class="sum"><span data-p="en"><span data-l="ru">от 15 €</span><span data-l="uk">від 15 €</span></span><span data-p="de"><span data-l="ru">от 15 €</span><span data-l="uk">від 15 €</span></span></span><span class="per"><span data-l="ru">за занятие</span><span data-l="uk">за заняття</span></span><a class="pgo" href="#book" data-fmt="3"><span data-l="ru">Записаться →</span><span data-l="uk">Записатися →</span></a><span class="pmore"><a data-p="en" href="speaking-club.html#how"><span data-l="ru">Как проходит клуб →</span><span data-l="uk">Як проходить клуб →</span></a><a data-p="de" href="sprachclub.html#how"><span data-l="ru">Как проходит клуб →</span><span data-l="uk">Як проходить клуб →</span></a></span></div><div class="pitem"><b><span data-l="ru">Экзамены</span><span data-l="uk">Іспити</span></b><small><span data-p="en">IELTS</span><span data-p="de">Goethe, TestDaF, DTZ</span></small><span class="sum"><span data-p="en"><span data-l="ru">от <span data-price="en.exam">30</span> €</span><span data-l="uk">від <span data-price="en.exam">30</span> €</span></span><span data-p="de"><span data-l="ru">от <span data-price="de.exam">30</span> €</span><span data-l="uk">від <span data-price="de.exam">30</span> €</span></span></span><span class="per"><span data-l="ru">за урок</span><span data-l="uk">за урок</span></span><a class="pgo" href="#book" data-fmt="4"><span data-l="ru">Записаться →</span><span data-l="uk">Записатися →</span></a><span class="pmore"><a data-p="en" href="angliyskiy-ekzameny.html"><span data-l="ru">О подготовке к экзаменам →</span><span data-l="uk">Про підготовку до іспитів →</span></a><a data-p="de" href="nemetskiy-ekzameny.html"><span data-l="ru">О подготовке к экзаменам →</span><span data-l="uk">Про підготовку до іспитів →</span></a></span></div><div class="pitem" data-only="none"><b><span data-l="ru">Интенсивы</span><span data-l="uk">Інтенсиви</span></b><small data-int-name></small><span class="sum" data-int-sum></span><span class="per" data-int-per hidden><span data-l="ru">за интенсив</span><span data-l="uk">за інтенсив</span></span><a class="pgo" href="intensivy.html"><span data-l="ru">Подробнее об интенсивах →</span><span data-l="uk">Детальніше про інтенсиви →</span></a></div></div></div>
-    <div class="wrap"><p class="pnote"><span data-l="ru"><b>Первое занятие бесплатно (кроме клубов).</b> Оплата за месяц, обычно 8 занятий. Все уроки в Zoom/Teams. <a class="pgo" href="tseny.html">Все цены →</a></span><span data-l="uk"><b>Перше заняття безкоштовне (крім клубів).</b> Оплата за місяць, зазвичай 8 занять. Усі уроки в Zoom/Teams. <a class="pgo" href="tseny.html">Усі ціни →</a></span></p></div>
+    <div class="wrap"><p class="pnote"><span data-l="ru"><b>Первое занятие бесплатно (кроме клубов).</b> Оплата за месяц, обычно 8 занятий. Все уроки в Zoom/Teams. <a class="pgo" href="index.html#prices">Все цены →</a></span><span data-l="uk"><b>Перше заняття безкоштовне (крім клубів).</b> Оплата за місяць, зазвичай 8 занять. Усі уроки в Zoom/Teams. <a class="pgo" href="index.html#prices">Усі ціни →</a></span></p></div>
   </section>
 
   <section class="faq" id="faq" aria-labelledby="faq-h">
@@ -1460,8 +1484,7 @@ html[data-theme][data-btn] .zoom-text.lzt .lb-go:not(.btn-ghost):not(.btn-sm):ac
         <label class="af"><span class="af-l"><span data-l="ru">Уровень</span><span data-l="uk">Рівень</span></span><select name="level" data-opts="lvl"></select></label>
         <label class="af af-wide"><span class="af-l"><span data-l="ru">Комментарий или вопрос</span><span data-l="uk">Коментар або питання</span></span><textarea name="note" rows="4"></textarea></label>
         <label class="af-ok af-wide"><input type="checkbox" name="consent" required><span><span data-l="ru">Согласен(на) на обработку данных (<a href="datenschutz.html">Datenschutz</a>)</span><span data-l="uk">Погоджуюся на обробку даних (<a href="datenschutz.html">Datenschutz</a>)</span></span></label>
-        <p class="af-msg" id="afmsg" role="status" aria-live="polite"></p>
-        <div class="af af-wide af-via"><span class="af-l"><span data-l="ru">Куда отправить заявку</span><span data-l="uk">Куди надіслати заявку</span></span><div class="seg" role="radiogroup"><label><input type="radio" name="via" value="tg" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z M9 13l9-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Telegram</span></label><label><input type="radio" name="via" value="wa"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>WhatsApp</span></label></div><small class="via-note" data-for="tg"><span data-l="ru">Откроется чат с Даяной. Текст заявки подставится сам, а если нет — он уже скопирован: останется вставить и отправить.</span><span data-l="uk">Відкриється чат із Даяною. Текст заявки підставиться сам, а якщо ні — він уже скопійований: залишиться вставити й надіслати.</span></small><small class="via-note" data-for="wa" hidden><span data-l="ru">Откроется WhatsApp с готовым текстом заявки: останется нажать «Отправить».</span><span data-l="uk">Відкриється WhatsApp із готовим текстом заявки: залишиться натиснути «Надіслати».</span></small></div>
+        <div class="af af-wide af-via"><span class="af-l"><span data-l="ru">Куда отправить заявку</span><span data-l="uk">Куди надіслати заявку</span></span><div class="seg" role="radiogroup"><label><input type="radio" name="via" value="tg" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z M9 13l9-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Telegram</span></label><label><input type="radio" name="via" value="wa"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>WhatsApp</span></label></div><div class="via-slot"><small class="via-note" data-for="tg"><span data-l="ru">Откроется чат с Даяной. Текст заявки подставится сам, а если нет — он уже скопирован: останется вставить и отправить.</span><span data-l="uk">Відкриється чат із Даяною. Текст заявки підставиться сам, а якщо ні — він уже скопійований: залишиться вставити й надіслати.</span></small><small class="via-note" data-for="wa" hidden><span data-l="ru">Откроется WhatsApp с готовым текстом заявки: останется нажать «Отправить».</span><span data-l="uk">Відкриється WhatsApp із готовим текстом заявки: залишиться натиснути «Надіслати».</span></small><p class="af-msg" id="afmsg" role="status" aria-live="polite"></p></div></div>
         <div class="knot af-wide" id="knot"><button class="btn btn-lg" type="submit" data-via="tg"><span data-for="tg"><span data-l="ru">Отправить заявку в Telegram</span><span data-l="uk">Надіслати заявку в Telegram</span></span><span data-for="wa" hidden><span data-l="ru">Отправить заявку в WhatsApp</span><span data-l="uk">Надіслати заявку у WhatsApp</span></span></button></div>
       </form>
       <p class="ltests"><span data-l="ru"><span>Не знаете уровень?</span> Пройдите тест: </span><span data-l="uk"><span>Не знаєте рівень?</span> Пройдіть тест: </span><span class="nw"><a href="test-en.html">English</a> · <a href="test-de.html">Deutsch</a></span></p>
@@ -1518,7 +1541,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
     +'<div><button type="button" class="btn btn-ghost" data-ck="no"><span data-l="ru">Отказать</span><span data-l="uk">Відмовити</span></button><button type="button" class="btn" data-ck="yes"><span data-l="ru">Принять</span><span data-l="uk">Прийняти</span></button></div>';
   b.addEventListener('click',e=>{const k=e.target.closest('[data-ck]');if(!k)return;try{localStorage.setItem('gl-cookie',k.dataset.ck)}catch(_){}b.remove()});document.body.appendChild(b)})();
 /* photos further down start loading once the page itself is in (iPhone Safari waits too long with loading=lazy, so frames showed up empty while scrolling); cards laid in later from the app are caught by the second pass */
-addEventListener('load',()=>{const go=()=>document.querySelectorAll('img[loading="lazy"]:not(#gallery img)').forEach(i=>{i.loading='eager'});/* the 76 screenshots in «Все отзывы» (6 MB) load when that window opens, not for every visitor */setTimeout(go,800);setTimeout(go,4000)});
+addEventListener('load',()=>{/* 04.12: not all at once (7 MB for a visitor who never scrolls): a photo starts loading two screens before it comes into view, and a card strip loads whole when the strip comes near (its own scroll box clips the cards to the side, so they are watched through it), so a fast swipe finds them ready; pictures this layout hides (old cords, eucalyptus on other widths) are not fetched; the 76 screenshots in «Все отзывы» (6 MB) load when that window opens */const strip=i=>i.closest('#tscroll,#rline,.rq-grid')||i,load=t=>(t.tagName==='IMG'?[t]:t.querySelectorAll('img[loading="lazy"]')).forEach(i=>{if(i.getClientRects().length){i.loading='eager';/* decoded ahead, not on the frame a swipe first shows it */if(i.decode)i.decode().catch(()=>{})}});const seen=new WeakSet(),done=new WeakSet(),io='IntersectionObserver' in window&&new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){done.add(e.target);load(e.target);io.unobserve(e.target)}}),{rootMargin:'200% 0px'});/* the second pass catches cards the app laid in later: in a strip already near, they load at once */const go=()=>document.querySelectorAll('img[loading="lazy"]:not(#gallery img)').forEach(i=>{if(!i.getClientRects().length)return;const t=strip(i);if(!io||done.has(t))return load(i);if(!seen.has(t)){seen.add(t);io.observe(t)}});setTimeout(go,800);setTimeout(go,4000)});
 addEventListener('scroll',()=>{if(document.body.style.position!=='fixed')root.classList.toggle('scrolled',scrollY>8)},{passive:true});
 /* back to top: shows after the first screen; steps aside while the request form or the footer is on screen, so it never covers a field or a link */
 (()=>{const b=document.createElement('button');b.type='button';b.className='totop';b.setAttribute('aria-label','Наверх');b.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 14V4M4.5 8.5 9 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';document.body.appendChild(b);b.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));const near=new Set(),tick=()=>{if(document.body.style.position==='fixed')return;b.classList.toggle('on',scrollY>innerHeight*.9&&!near.size)};addEventListener('scroll',tick,{passive:true});if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?near.add(e.target):near.delete(e.target));tick()});document.querySelectorAll('#aform,footer').forEach(el=>io.observe(el))}tick()})();
@@ -1745,7 +1768,7 @@ addEventListener('scroll',revKick,{passive:true});
 /* ---- level tags hanging on the thread ---- */
 const LVBOX=document.createElement('div');LVBOX.className='lvls';LVBOX.id='lvls';LVBOX.setAttribute('aria-hidden','true');document.body.appendChild(LVBOX);
 const LV=LEVELS.map((t,i)=>{const d=document.createElement('div');d.className='lvl';d.style.setProperty('--a',[-6,5,-4,6,-5,4,-5][i]+'deg');
-  d.innerHTML='<span class="lvl-p"><span class="lvl-t"><img src="img/kit/tag.webp" alt=""><b>'+t+'</b></span><img class="lvl-bow" src="img/bow.webp" alt=""></span>';LVBOX.appendChild(d);return d});
+  d.innerHTML='<span class="lvl-p"><span class="lvl-t"><img src="img/kit/tag-s.webp" alt=""><b>'+t+'</b></span><img class="lvl-bow" src="img/bow.webp" alt=""></span>';LVBOX.appendChild(d);return d});
 function atLen(f){const L=CUM[CUM.length-1]*f;let i=1;while(i<CUM.length-1&&CUM[i]<L)i++;return PATH[i]}
 const LVBLOCK='.pc,.rq,.pbox,.pick,h1,h2,.sub,.hint,.btn,.eyebrow,.qa,.more,.pnote,.contacts,.ltoggle,.knot,.dcard,.rnote,.sig,.vseal';
 function placeLevels(){LVBOX.style.height=document.documentElement.scrollHeight+'px';const tot=CUM[CUM.length-1]||0;if(!PATH.length){LV.forEach(d=>d.style.display='none');return}
@@ -1797,8 +1820,9 @@ function initCarousels(){
       sc.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
 /* the scroll range ends where the cards end: the slightly turned paper notes under the polaroids must not add an empty strip at the end */
       const limit=()=>{if(sc.id!=='tscroll'&&sc.id!=='rline'&&!sc.matches('.rq-grid')||sc.classList.contains('fits'))return;const its=items(),l=its[its.length-1];if(!l)return;
-        const e=parseFloat(getComputedStyle(sc).paddingRight)||0,mx=Math.max(0,Math.round(l.offsetLeft+l.offsetWidth+e-sc.clientWidth));if(sc.scrollLeft>mx+1)sc.scrollLeft=mx};
-      sc.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;limit();mark()})},{passive:true});
+        const e=parseFloat(getComputedStyle(sc).paddingRight)||0,mx=Math.max(0,Math.round(l.offsetLeft+l.offsetWidth+e-sc.clientWidth));if(sc.scrollLeft>mx+1)sc.scrollTo({left:mx,behavior:'smooth'})};
+      /* the range is trimmed once the strip stops, never mid-swipe: pulling it back during a fling fought the finger and the snapping (Karyna 04.12: рывки справа) */
+      let te=0;sc.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;mark()});clearTimeout(te);te=setTimeout(limit,160)},{passive:true});
       /* resize: new inset; the card in the middle stays in the middle; when the cards start or stop fitting, rebuild */
       let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{GL_edge(sc);const was=sc.classList.contains('fits'),c=sc.querySelector('.is-c');if(fit()!==was){initCarousels();return}if(!was&&c)center(c);mark()})})}})}
 const __gd=window.GL_decorate;window.GL_decorate=()=>{__gd();requestAnimationFrame(initCarousels)};
@@ -1849,8 +1873,9 @@ function openZoom(card,flip){if(EDITING())return;zFrom=card;zBack=document.activ
   if(card.classList.contains('tcard')||card.classList.contains('rcard'))flip=true;
   setNote(card);
   if(flip)setTimeout(()=>{if(zFrom===card)zc.classList.add('flipped')},RMQ?0:620)}
-function closeZoom(){if(zoom.hidden||!zFrom)return;const card=zFrom;zoom.classList.remove('on');zn.classList.remove('open');zc.classList.remove('flipped');zc.style.transform=fromTo(card);
-  setTimeout(()=>{zoom.hidden=true;card.style.visibility='';if(!document.getElementById('gallery')||document.getElementById('gallery').hidden)document.documentElement.classList.remove('zoomed');zFrom=null;zBack&&zBack.focus&&zBack.focus({preventScroll:true})},RMQ?0:520)}
+function closeZoom(now){if(zoom.hidden||!zFrom)return;const card=zFrom;zoom.classList.remove('on');zn.classList.remove('open');zc.classList.remove('flipped');zc.style.transform=fromTo(card);
+  const done=()=>{zoom.hidden=true;card.style.visibility='';if(!document.getElementById('gallery')||document.getElementById('gallery').hidden)document.documentElement.classList.remove('zoomed');zFrom=null;zBack&&zBack.focus&&zBack.focus({preventScroll:true})};
+  if(now===true){done();window.__lockSync&&__lockSync()}else setTimeout(done,RMQ?0:520)}   /* now: before leaving the page, so «Назад» returns to the same place with no card open */
 const RMQ=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* the note: its text comes from the site content (Dayana edits it in the app) */
 const zn=zoom.querySelector('.zoom-note');
@@ -2075,7 +2100,8 @@ addEventListener('resize',rejoin);addEventListener('load',rejoin);heroImg.addEve
     lvl:[['С нуля','З нуля'],['A1','A1'],['A2','A2'],['B1','B1'],['B2','B2'],['C1','C1'],['C2','C2'],['Не знаю','Не знаю']]};
   const uk=()=>document.documentElement.dataset.lang==='uk',fill=()=>f.querySelectorAll('select[data-opts]').forEach(sel=>{const i=sel.selectedIndex;sel.innerHTML=T[sel.dataset.opts].map(o=>'<option>'+o[uk()?1:0]+'</option>').join('');sel.selectedIndex=Math.max(0,i)});
   fill();new MutationObserver(fill).observe(document.documentElement,{attributes:true,attributeFilter:['data-lang']});
-  const msg=document.getElementById('afmsg'),say=(ru,ukr)=>{msg.textContent=uk()?ukr:ru};
+  /* one status message, in both languages (it follows the switch); each new one replaces the last */
+  const msg=document.getElementById('afmsg'),say=(ru,ukr)=>msg.replaceChildren(...[['ru',ru],['uk',ukr]].map(([l,t])=>{const s=document.createElement('span');s.dataset.l=l;s.textContent=t;return s}));
   let via='tg';document.querySelectorAll('[data-via]').forEach(b=>b.addEventListener('click',()=>{via=b.dataset.via}));
   f.addEventListener('submit',async e=>{e.preventDefault();const d=new FormData(f),name=(d.get('name')||'').trim(),U=uk();
     f.name.classList.toggle('bad',!name);if(!name){say('Напишите, пожалуйста, имя.','Напишіть, будь ласка, ім’я.');f.name.focus();return}
@@ -2091,12 +2117,12 @@ addEventListener('resize',rejoin);addEventListener('load',rejoin);heroImg.addEve
     /* copy first (the page must still be in front), open the chat in the same click so the browser allows it */
     const cp=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(text).then(()=>true,()=>false):Promise.resolve(false);
     window.open('https://t.me/'+tgU+'?text='+encodeURIComponent(text),'_blank','noopener');
-    const ok=await cp;
+    const ok=await cp;if(via!=='tg')return;
     if(ok)say('Открываем Telegram. Если текста заявки нет в поле сообщения, вставьте его: он скопирован.','Відкриваємо Telegram. Якщо тексту заявки немає в полі повідомлення, вставте його: він скопійований.');
     else{say('Открываем Telegram. Если текст не подставился, скопируйте заявку отсюда и вставьте в чат:\n\n'+text,'Відкриваємо Telegram. Якщо текст не підставився, скопіюйте заявку звідси й вставте в чат:\n\n'+text);msg.style.whiteSpace='pre-wrap'}})})();
 
 /* where the request goes: the choice above the button sets its text and what happens */
-(()=>{const f=document.getElementById('aform'),b=f&&f.querySelector('.btn[type=submit]');if(!b)return;f.addEventListener('change',e=>{if(e.target.name!=='via')return;const w=e.target.value;b.dataset.via=w;f.querySelectorAll('[data-for]').forEach(x=>x.hidden=x.dataset.for!==w)})})();
+(()=>{const f=document.getElementById('aform'),b=f&&f.querySelector('.btn[type=submit]');if(!b)return;f.addEventListener('change',e=>{if(e.target.name!=='via')return;const w=e.target.value,m=document.getElementById('afmsg');m.textContent='';m.style.whiteSpace='';b.dataset.via=w;f.querySelectorAll('[data-for]').forEach(x=>x.hidden=x.dataset.for!==w)})})();
 /* prices, variant C: the five plans become a list of formats and one large card; the card is rebuilt from the plan (prices from the app land in the plan first) */
 (()=>{const sec=document.getElementById('prices'),wrap=sec&&sec.querySelector('.pbox-wrap');if(!wrap)return;const items=()=>[...sec.querySelectorAll('#pline .pitem')];
   const box=document.createElement('div');box.className='pc-c';box.innerHTML='<div class="fm" role="tablist"></div><div class="big pitem" role="tabpanel" aria-live="polite"></div>';wrap.appendChild(box);
@@ -2121,8 +2147,7 @@ const RMQ2=matchMedia('(prefers-reduced-motion: reduce)').matches;document.query
   const toForm=(lang,fmt)=>{if(EDITING())return;const f=document.getElementById('aform');if(!f)return;const r=f.querySelector('input[name=lang][value='+lang+']');if(r)r.checked=true;
     if(fmt!=null&&f.format)f.format.selectedIndex=fmt;f.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})};
   document.querySelectorAll('.pgo[data-fmt]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();toForm(document.getElementById('prices').dataset.plang||'en',+a.dataset.fmt)}));
-  document.querySelector('.zoom').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-price-lang]');if(!b)return;e.stopPropagation();const lg=b.dataset.priceLang;closeZoom();
-    const t=document.querySelector('.ltoggle [data-pl='+lg+']');if(t)t.click();setTimeout(()=>document.getElementById('prices').scrollIntoView({behavior:'smooth',block:'start'}),400)},true);
+  document.querySelector('.zoom').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-price-lang]');if(!b)return;e.stopPropagation();const lg=b.dataset.priceLang;closeZoom(true);(document.querySelector('[data-pl='+lg+']')||{click(){}}).click();location.hash='prices'},true);   /* the page of all prices, opened on this language (04.12) */
   const figs0=[...document.querySelectorAll('#gallery .gallery-grid figure')];document.querySelectorAll('.rv-n').forEach(n=>n.textContent=figs0.length);
   figs0.forEach(f=>{if(f.dataset.lg!=null)return;const a=(f.querySelector('img')||{}).alt||'';f.dataset.lg=/англ/i.test(a)?'en':/немец/i.test(a)?'de':''});
   document.querySelectorAll('.gfilter button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.gf;document.querySelectorAll('.gfilter button').forEach(x=>x.setAttribute('aria-pressed',x===b));
@@ -2132,6 +2157,6 @@ const RMQ2=matchMedia('(prefers-reduced-motion: reduce)').matches;document.query
 (()=>{const ss=document.querySelectorAll('main section');if(!('IntersectionObserver' in window)){ss.forEach(x=>x.classList.add('cord-on'));return}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('cord-on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -15% 0px'});ss.forEach(x=>io.observe(x))})();
 </script>
-<script src="js/gl-content.js?v=4" defer></script>
+<script src="js/gl-content.js?v=c302dff6" defer></script>
 </body>
 </html>
