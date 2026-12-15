@@ -1173,7 +1173,7 @@ async function home(soft){   /* soft: redraw with the data refresh() just read �
    +(empty?'<div class="banner"><b>База пока пустая.</b> Сайт показывает свои исходные данные. Нажмите, чтобы перенести их сюда и начать редактировать.<p style="margin:12px 0 0"><button class="btn" id="seed">Перенести данные сайта</button></p><p class="msg" id="sm"></p></div>':'')
    +'<div class="slab cut"><span class="slab-bg" data-cut="corner"></span><div class="slab-in"><p class="k">Сейчас на сайте</p><div class="cnum stats"><button type="button" class="stat" data-o="teachers"><b>'+n('teachers')+'</b><small>преподавателей</small></button><button type="button" class="stat" data-o="reviews"><b>'+n('reviews')+'</b><small>отзывов</small></button><button type="button" class="stat" data-o="tests"><b>'+['en','de'].reduce((a,l)=>a+(Array.isArray((C.tests||{})[l])?C.tests[l].filter(q=>q&&!q.hidden).length:0),0)+'</b><small>вопросов в тестах</small></button></div>'
    +(recent.length?'<button type="button" class="last" data-o="'+recent[0]+'">'+ico('history')+'<span>Последнее сохранение: <b>'+esc(NAMES[recent[0]]||SECTIONS[recent[0]].title)+'</b>, '+esc(when(STAMP[recent[0]]))+'</span></button>':'')
-   +'</div><a class="knob" href="'+SITE+'index.html" target="_blank" rel="noopener" aria-label="Открыть сайт" title="Открыть сайт">'+ico('eye')+'</a></div>'
+   +'</div><a class="knob" data-site href="'+siteHref()+'" target="_blank" rel="noopener" aria-label="Открыть сайт" title="Открыть сайт">'+ico('eye')+'</a></div>'
    +'<div class="quick pills"><button type="button" data-o="texts">'+ico('pencil')+'Изменить текст</button><button type="button" id="qrev">'+ico('plus')+'Добавить отзыв</button><button type="button" data-o="analytics">'+ico('analytics')+'Аналитика</button></div>'
    +'<h2 class="h">Разделы</h2><div class="petals">'+[['intensives',0,1],['site',1],['tests',1],['more',1]].map(pet).join('')+'</div>'
    +(recent.length?'<h2 class="h">Последние сохранения</h2><div class="lines">'+recent.slice(0,3).map(k=>'<button type="button" class="row" data-o="'+k+'"><span class="ri">'+ico(k)+'</span><span><b>'+esc(NAMES[k]||SECTIONS[k].title)+'</b><small>'+esc(when(STAMP[k]))+'</small></span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO.chev+'"/></svg></button>').join('')+'</div>':'')
@@ -1529,7 +1529,7 @@ async function go(k){if(k==='history'){if(!PG){try{PG=await (await fetch('data/p
 function navOn(at){navAt=at;document.body.classList.add('nav');const t=document.getElementById('tabs');t.hidden=false;
   t.innerHTML=[['home','Главная']].concat(GROUPS.map(g=>[g.id,g.title])).map(([id,ti])=>'<button type="button" data-g="'+id+'"'+(at===id?' class="on" aria-current="page"':'')+'>'+ico(id==='site'?'site':id)+'<span>'+ti+'</span></button>').join('');
   t.querySelectorAll('button').forEach(b=>b.addEventListener('click',async()=>{if(!await leaveSection())return;b.dataset.g==='home'?home():hubScreen(b.dataset.g)}));
-  const hs=document.getElementById('hsite'),hb=document.getElementById('hbell');hs.innerHTML=ico('globe');hs.href=SITE+'index.html';hb.hidden=false;hb.innerHTML=ico('bell')+(unread()?'<span class="dot"></span>':'');hb.onclick=()=>{cameFrom=navAt;go('notes')}}
+  const hs=document.getElementById('hsite'),hb=document.getElementById('hbell');hs.innerHTML=ico('globe');hs.href=siteHref();if(!CHK)sb.functions.invoke('submit-test',{body:{check:true}}).then(({data})=>{if(data&&data.code){CHK=data.code;hs.href=siteHref();document.querySelectorAll('a[data-site]').forEach(x=>x.href=siteHref())}},()=>{});hb.hidden=false;hb.innerHTML=ico('bell')+(unread()?'<span class="dot"></span>':'');hb.onclick=()=>{cameFrom=navAt;go('notes')}}
 /* the field being typed in never hides under the save bar or the bottom bar (phone keyboard makes the screen shorter) */
 /* the phone keyboard: iPhone keeps the page height and only makes the visible part shorter, so the app measures it itself (UX C, 11.12) */
 if(window.visualViewport){let kb0=null,vh0=null;const H=document.documentElement,vv=visualViewport,kb=()=>{const k=vv.scale>1.01?0:Math.max(0,Math.round(innerHeight-vv.height-Math.max(0,vv.offsetTop))),h=Math.round(vv.height);
@@ -1566,8 +1566,8 @@ function hubHTML(id){const v=a=>Array.isArray(a)?a.filter(x=>x&&!x.hidden&&!x.of
     +T('exams','<span class="bigv">'+v(C.exams)+'</span>','','экзаменов, англ. и нем.')
     +T('groups',G?'<span class="sq-lv" aria-hidden="true">'+esc(String(G.level).slice(0,3))+'</span>':tic('groups'),'wide row')+'</div>'}
   if(id==='tests'){const tq=l=>Array.isArray((C.tests||{})[l])?C.tests[l].filter(q=>q&&!q.hidden).length:0;
-    return hero('Тесты',OWNER===false?'Тесты уровня на сайте: вопросы и то, как считается результат.':'Тесты уровня на сайте: кто их прошёл, вопросы и то, как считается результат.')
-    +'<div class="hubt t-tests">'+(OWNER===false?'':T('testresults',tic('testresults'),'wide'))+T('tests','<span class="pair-n"><span><b>'+tq('en')+'</b>английский</span><span><b>'+tq('de')+'</b>немецкий</span></span>','ink wide','вопросов в тестах уровня')
+    return hero('Тесты',!trOk()?'Тесты уровня на сайте: вопросы и то, как считается результат.':'Тесты уровня на сайте: кто их прошёл, вопросы и то, как считается результат.')
+    +'<div class="hubt t-tests">'+(!trOk()?'':T('testresults',tic('testresults'),'wide'))+T('tests','<span class="pair-n"><span><b>'+tq('en')+'</b>английский</span><span><b>'+tq('de')+'</b>немецкий</span></span>','ink wide','вопросов в тестах уровня')
     +T('scoring','<span class="scale" aria-hidden="true">'+['A1','A2','B1','B2','C1','C2'].map((L,i)=>'<i style="--h:'+(40+i*12)+'%"><b>'+L+'</b></i>').join('')+'</span>','beige wide')+'</div>'}
   const g=GROUPS.find(x=>x.id==='more');
   return hero('Ещё','Статистика, история и настройки.','',1)
@@ -1627,7 +1627,9 @@ let TR=null,TRF={q:'',st:'new',lang:'',lv:'',per:'all',from:'',to:''};
 const TR_ST=[['new','Новые'],['contacted','Связались'],['booked','Записались'],['closed','Закрыты'],['all','Все']],TR_ONE={new:'новая',contacted:'связались',booked:'записался',closed:'закрыта'};
 const trLang=l=>l==='de'?'Немецкий':'Английский',trWhen=t=>new Date(t).toLocaleString(document.documentElement.lang||'ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 async function trLoad(){const {data,error,status}=await sb.from('test_results').select('id,created_at,lang,level,correct,total,name,telegram,email,phone,status,tg_sent_at,tg_error').order('created_at',{ascending:false}).limit(1000);if(error)throw err(error,status);TR=data||[];return TR}
-function trGate(){if(OWNER===false){app.innerHTML='<main>'+head('testresults')+'<div class="card"><p>Этот раздел доступен только владелице школы: в нём контакты учеников.</p></div></main>';bindBack();return true}return false}
+/* «Результаты тестов»: владелица; разработчик со входом по коду — только просмотр, временно (решение Karyna 15.12; права — supabase/prod/60) */
+const trOk=()=>OWNER!==false||isDev();
+function trGate(){if(!trOk()){app.innerHTML='<main>'+head('testresults')+'<div class="card"><p>Этот раздел доступен только владелице школы: в нём контакты учеников.</p></div></main>';bindBack();return true}return false}
 function trPass(r){const F=TRF,q=F.q.trim().toLowerCase(),d=new Date(r.created_at),now=Date.now();
   if(F.st!=='all'&&r.status!==F.st)return false;if(F.lang&&r.lang!==F.lang)return false;if(F.lv&&r.level!==F.lv)return false;
   if(F.per==='7'&&now-d>7*864e5)return false;if(F.per==='30'&&now-d>30*864e5)return false;
@@ -1682,6 +1684,7 @@ async function trItem(id){enter('tr:'+id,()=>trItem(id));REF=()=>trItem(id);if(t
   $('#back').addEventListener('click',()=>history.back());
   app.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',async()=>{const m=$('#trm'),prev=r.status;r.status=b.dataset.st;app.querySelectorAll('[data-st]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});m.className='msg';m.textContent='Сохраняю…';
     const {error:e,status:s}=await sb.from('test_results').update({status:r.status}).eq('id',id);if(e){r.status=prev;m.className='msg err';m.textContent=fail(err(e,s));return trItem(id)}m.textContent='Сохранено';const t=(TR||[]).find(x=>x.id===id);if(t)t.status=r.status}));
+  if(OWNER===false){app.querySelectorAll('[data-st],#trre,#trdel').forEach(x=>{x.disabled=true;x.setAttribute('aria-disabled','true')});const dd=app.querySelector('.trdel');if(dd)dd.hidden=true}   /* разработчик — только просмотр */
   const re=$('#trre');if(re)re.addEventListener('click',async()=>{re.disabled=true;const m=$('#trm');m.className='msg';m.textContent='Отправляю…';
     const {data:d,error:e}=await sb.functions.invoke('submit-test',{body:{resend:id}});if(e||!d||!d.ok){re.disabled=false;m.className='msg err';m.textContent='Не отправилось. '+(d&&d.error?esc(d.error):'Попробуйте позже.');return}trItem(id)});
   $('#trdel').addEventListener('click',async()=>{if(!await ask('Удалить запись «'+r.name+'»? Контакты и ответы удалятся без возможности восстановления.','Удалить'))return;
@@ -2424,7 +2427,7 @@ async function settingsScreen(me){
    +'<div class="card" data-me="1"><h3>Сменить пароль</h3><form id="cp"><label class="f"><span>Новый пароль</span><input type="password" name="pw" autocomplete="new-password" minlength="8"></label>'
    +'<label class="f"><span>Ещё раз</span><input type="password" name="pw2" autocomplete="new-password" minlength="8"></label><p class="msg" id="cm"></p><button class="btn" type="submit">Сохранить пароль</button></form></div>'
    +'<div class="card" data-me="1"><h3>Доступ</h3><p>Вы вошли как <b>'+esc(user&&user.email)+'</b>.</p><p style="color:var(--ink2);font-size:calc(14px*var(--tk))">Редактировать сайт могут только адреса из списка администраторов. Добавить человека — через Карину.</p>'
-   +'<p><a href="'+SITE+'index.html" target="_blank" rel="noopener">Открыть сайт ↗</a></p><button class="btn ghost" id="sout" type="button">Завершить другие сеансы</button><p class="msg" id="som"></p></div>'
+   +'<p><a data-site href="'+siteHref()+'" target="_blank" rel="noopener">Открыть сайт ↗</a></p><button class="btn ghost" id="sout" type="button">Завершить другие сеансы</button><p class="msg" id="som"></p></div>'
    +'<div class="card" data-me="1" id="devs"><h3>Устройства</h3><div id="dvl"><p class="msg">Загружаю…</p></div></div>'
    +'<div class="card" data-me="1" id="diag" data-log="1"><h3>Проверка интеграций</h3><div id="dgl"><p style="color:var(--ink2);font-size:calc(14px*var(--tk))">Настроены ли Telegram, оплата и уведомления, отвечает ли база. Ключи не показываются.</p></div><button class="btn ghost" id="dgb" type="button">Проверить</button></div>'
    +'<div class="card" data-me="1" id="seclog"><h3>История безопасности</h3><div id="sll"><p class="msg">Загружаю…</p></div></div>'
@@ -2795,9 +2798,11 @@ window.GL_state=()=>({screen:SCREEN?SCREEN.join(':'):'',dirty:dirty||'',signedIn
 
 /* ---------------- version, updates, offline shell ---------------- */
 const plu=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c);   /* 1 текст, 2 текста, 5 текстов */
-const APP_VERSION='2026.12.16-32';
+const APP_VERSION='2026.12.16-33';
 /* «Открыть сайт»: приложение Даяны установлено с …/live-test/admin.html, а сайт у школы один — основной …/live/ (15.12, Karyna: «единая актуальная версия»); в других местах — сайт рядом с приложением */
 const SITE=/\/live-test\/[^/]*$/.test(location.pathname)?location.pathname.replace(/^\/+/,'/').replace(/\/live-test\/[^/]*$/,'/live/'):'';   /* один ведущий «/»: «//чужой.сайт/…» не уводит с сайта */
+/* до согласования Datenschutz новая форма теста — только с кодом проверки; вошедшему администратору его выдаёт сервер, и «Открыть сайт» несёт его в адресе */
+let CHK='';const siteHref=()=>SITE+'index.html'+(CHK?'#check='+encodeURIComponent(CHK):'');
 const SMTP_READY=false;   // ДА-4 без SMTP: приглашение помощницы и смена почты скрыты; true — после подключения SendPulse и проверки писем
 async function newVersion(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VERSION='([^']+)'/);return m&&m[1]!==APP_VERSION?m[1]:null}catch(e){return null}}
 let offered=null;

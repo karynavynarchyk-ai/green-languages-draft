@@ -1,3 +1,5 @@
+/* код проверки новой формы теста из «Открыть сайт» приложения (#check=…): запоминается на устройстве и убирается из адреса */
+(()=>{try{const m=location.hash.match(/^#check=([A-Za-z0-9]{12,64})$/);if(m){localStorage.setItem('gl-check',m[1]);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 /* Green Languages: the site content comes from Dayana's app.
    data/content.json is the starting content; rows saved in the app (Supabase, table content) go over it.
    Each block on a page is rebuilt only if that page has it, so every page loads the same file. */
