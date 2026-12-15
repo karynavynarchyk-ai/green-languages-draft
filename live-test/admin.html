@@ -2797,7 +2797,7 @@ window.GL_state=()=>({screen:SCREEN?SCREEN.join(':'):'',dirty:dirty||'',signedIn
 const plu=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c);   /* 1 текст, 2 текста, 5 текстов */
 const APP_VERSION='2026.12.16-32';
 /* «Открыть сайт»: приложение Даяны установлено с …/live-test/admin.html, а сайт у школы один — основной …/live/ (15.12, Karyna: «единая актуальная версия»); в других местах — сайт рядом с приложением */
-const SITE=/\/live-test\/[^/]*$/.test(location.pathname)?location.pathname.replace(/\/live-test\/[^/]*$/,'/live/'):'';
+const SITE=/\/live-test\/[^/]*$/.test(location.pathname)?location.pathname.replace(/^\/+/,'/').replace(/\/live-test\/[^/]*$/,'/live/'):'';   /* один ведущий «/»: «//чужой.сайт/…» не уводит с сайта */
 const SMTP_READY=false;   // ДА-4 без SMTP: приглашение помощницы и смена почты скрыты; true — после подключения SendPulse и проверки писем
 async function newVersion(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VERSION='([^']+)'/);return m&&m[1]!==APP_VERSION?m[1]:null}catch(e){return null}}
 let offered=null;
