@@ -659,6 +659,10 @@
     const at = (legalOk(main[lang]) ? main[lang] : main.de).at;
     if (at && !isNaN(new Date(at))) { const p = el('p'); p.className = 'lg-date'; p.textContent = STAND[lang] + ': ' + new Date(at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }); parts.push(p); }
     art.lang = lang; art.replaceChildren(...parts);
+    /* a link to a section by its own id (the test form: datenschutz.html#test → section «test» = #datenschutz-test); the text is drawn
+       after the browser looked for the anchor, so the jump is made here, once */
+    if (!grid.__jumped && location.hash.length > 1) { const h = decodeURIComponent(location.hash.slice(1)), t = document.getElementById(h) || document.getElementById(ids[0] + '-' + h);
+      if (t) { grid.__jumped = true; requestAnimationFrame(() => t.scrollIntoView({ block: 'start' })); } }
     let box = $('.lg-toc', grid);
     if (toc.length > 1) {
       if (!box) { box = el('details'); box.className = 'lg-toc'; box.open = matchMedia('(min-width:1024px)').matches; box.innerHTML = '<summary>' + L({ ru: 'Содержание', uk: 'Зміст' }) + '</summary><ol></ol>'; grid.insertBefore(box, body); }
