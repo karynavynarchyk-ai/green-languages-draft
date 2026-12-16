@@ -2473,6 +2473,8 @@ fold();document.addEventListener('gl-content',()=>requestAnimationFrame(fold))}
  const CK=(()=>{try{const m=location.hash.match(/^#check=([A-Za-z0-9]{12,64})$/);if(m){localStorage.setItem('gl-check',m[1]);history.replaceState(null,'',location.pathname+location.search)}return localStorage.getItem('gl-check')||''}catch(x){return ''}})();
  if(false&&!CK)return;
  F.querySelector('.qz-more')?.addEventListener('click',e=>{const b=e.currentTarget,o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);b.parentNode.classList.toggle('open',o)});   /* no form here: the page shows its own result, nothing is sent */
+ /* Karyna 16.12: while the contact form is shown, the page's own request block («Возьмитесь за ниточку», #book) is hidden; back unchanged when the form closes */
+ const BK=$('book');if(BK)new MutationObserver(()=>{BK.style.display=F.hidden?'':'none'}).observe(F,{attributes:true,attributeFilter:['hidden']});
  const PL=document.documentElement.dataset.testlang||(/test-de/.test(location.pathname)?'de':'en'),KEY='gl-test-pending-'+PL,CKEY='gl-test-contact',URL='https://oogwxvcbjpyspoiuxkyd.supabase.co/functions/v1/submit-test';
  const uk=()=>document.documentElement.dataset.lang==='uk',t=(ru,u)=>uk()?u:ru;
  const PH={name:['Как к вам обращаться','Як до вас звертатися'],telegram:['@ник или t.me/ник','@нік або t.me/нік'],email:['name@example.com','name@example.com'],phone:['+49 151 23456789','+49 151 23456789']};
