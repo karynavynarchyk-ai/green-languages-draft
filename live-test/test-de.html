@@ -2512,7 +2512,7 @@ fold();document.addEventListener('gl-content',()=>requestAnimationFrame(fold))}
    off=Math.max(sp||72,c&&/fixed|sticky/.test(c.position)?h.getBoundingClientRect().height+(parseFloat(c.top)||0)+24:0);
   const dy=parseFloat((getComputedStyle(el).translate||'').split(' ')[1])||0;   /* the card's own entrance (translate 12px → 0) */
   scrollTo({top:Math.max(0,el.getBoundingClientRect().top-dy+scrollY-off),behavior:'instant'})};
- function open(){$('qz-run').hidden=true;$('qz-res').hidden=true;F.hidden=false;loadC();msg('');GL_qzTop(F);setTimeout(()=>{const f=[...F.querySelectorAll('input:not(.qz-hp)')].find(i=>!i.value);if(f&&matchMedia('(pointer:fine)').matches)f.focus({preventScroll:true})},300)}
+ function open(){$('qz-intro').hidden=true;$('qz-run').hidden=true;$('qz-res').hidden=true;F.hidden=false;loadC();msg('');GL_qzTop(F);setTimeout(()=>{const f=[...F.querySelectorAll('input:not(.qz-hp)')].find(i=>!i.value);if(f&&matchMedia('(pointer:fine)').matches)f.focus({preventScroll:true})},300)}
  /* the page's script hands over its answers and the function that shows the result */
  /* qh: a hash of the questions shown — the server grades with the same set or refuses (no level can be sent from here) */
  // crypto.subtle exists only on https and localhost: on plain http (a phone on the Mac's Wi-Fi address) it is undefined and the form never
@@ -2529,6 +2529,7 @@ fold();document.addEventListener('gl-content',()=>requestAnimationFrame(fold))}
  $('qz-back').addEventListener('click',()=>{F.hidden=true;$('qz-run').hidden=false;GL_qzTop($('qz-run'))});
  F.addEventListener('submit',async e=>{e.preventDefault();tried=true;let ok=true;for(const k of ['name','telegram','email','phone'])ok=check(k)&&ok;
   if(!ok){const b=F.querySelector('[aria-invalid=true]');if(b)b.focus();return}
+  P.tried=1;store.set(P);   /* only a send that was tried brings the form back on the next visit (lost connection), not a form merely seen */
   const btn=$('qz-send');btn.setAttribute('aria-busy','true');const lbl=btn.innerHTML;btn.textContent=t('Отправляем…','Надсилаємо…');msg('');
   const body={client_id:P.cid,lang:PL,ui:uk()?'uk':'ru',answers:P.answers,qh:P.qh||'',name:val('name'),telegram:tgNick(val('telegram'))||'',email:val('email'),phone:val('phone').replace(/[\s()-]/g,''),tg_consent:!!F.elements.tg_consent?.checked,consent_v:TG_CONSENT_VERSION,company:F.elements.company.value,ms:Date.now()-t0,demo:CK};
   let r=null,j={};try{const c=new AbortController(),to=setTimeout(()=>c.abort(),15000);r=await fetch(URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal});clearTimeout(to);j=await r.json().catch(()=>({}))}catch(x){r=null}
@@ -2541,7 +2542,7 @@ fold();document.addEventListener('gl-content',()=>requestAnimationFrame(fold))}
   msg(r&&r.status===429?t('За последний час с этой сети отправили много результатов. Нажмите «Получить результат» через '+mn+' мин — ответы и контакты сохранены.','За останню годину з цієї мережі надіслали багато результатів. Натисніть «Отримати результат» через '+mn+' хв — відповіді й контакти збережено.')
      :t('Не получилось отправить: нет связи с сервером. Ваши ответы сохранены — проверьте интернет и нажмите «Получить результат» ещё раз.','Не вдалося надіслати: немає зв’язку із сервером. Ваші відповіді збережено — перевірте інтернет і натисніть «Отримати результат» ще раз.'))});
  /* back on the page after a lost connection or a closed tab: the saved answers go straight to the form (no retaking the test) */
- const resume=()=>{const p=store.get();if(!p||p.lang!==PL||Date.now()-p.at>7*864e5||!window.GL_testResume||!GL_testResume(p.answers))return;window.GL_testLead(PL,p.answers,window.GL_testFinish)};
+ const resume=()=>{const p=store.get();if(!p||!p.tried||p.lang!==PL||Date.now()-p.at>7*864e5||!window.GL_testResume||!GL_testResume(p.answers))return;window.GL_testLead(PL,p.answers,window.GL_testFinish)};
  if(document.readyState==='complete')setTimeout(resume,0);else addEventListener('load',()=>setTimeout(resume,0),{once:true})})();
 </script><script>
 {let y0=scrollY;addEventListener('scroll',()=>{const y=scrollY,d=y-y0;if(Math.abs(d)<6&&y>0)return;document.documentElement.classList.toggle('sc-down',d>0&&y>240);y0=y},{passive:true})}

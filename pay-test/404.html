@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f2e7"><meta name="robots" content="noindex, nofollow">
+<script>/* Green Languages: the site's root — this page answers any missing address at any depth. Local and test copies live in a
+   folder (live/, live-test/, app-test/); on GitHub Pages under the repository's name; on Cloudflare Pages and the domain at / */
+(()=>{const p=location.pathname,m=p.match(/^(.*?\/(?:live-test|live|app-test)\/)/),g=/\.github\.io$/.test(location.hostname)&&p.match(/^\/[^/]+\//);
+let r='/';try{const u=new URL((m?m[1]:g?g[0]:'/').replace(/^\/+/,'/'),location.origin);if(u.origin===location.origin)r=u.pathname}catch(e){}   // own origin only: //other.host/live/… must not lead away
+const b=document.createElement('base');b.href=r;document.head.append(b)})()</script>
+<title>Потерянная нить · Green Languages</title>
+<style>:root{color-scheme:light;--paper:#f8f2e7;--ink:#353a33;--green:#707d6c;--deep:#53634f;--faint:#d6d1c1;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:var(--ink);background:radial-gradient(ellipse at 50% 40%,#fffaf1 0%,var(--paper) 78%);font-family:var(--serif)}
+button,a{color:inherit;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;background:none;border:0}
+a{text-decoration:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--deep);outline-offset:4px}
+[hidden]{display:none!important}
+.mast{display:flex;align-items:center;justify-content:space-between;padding:15px clamp(18px,5vw,86px);min-height:72px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:clamp(20px,2.1vw,30px);letter-spacing:-.045em;color:var(--deep)}
+.brand img{display:block;width:clamp(98px,10vw,128px);height:auto}
+.languages{display:flex;align-items:center;font:12px var(--sans);letter-spacing:.08em;color:var(--deep)}
+.languages button{min-width:40px;min-height:44px;padding:0 10px}
+.languages button[aria-pressed=true]{text-decoration:underline;text-underline-offset:5px;font-weight:650}
+.languages span{opacity:.5}
+main{text-align:center;width:100%;margin:auto 0}
+.intro{padding:0 12px}
+.folio{position:relative;width:min(380px,78vw);margin:0 auto;color:#47493f;font:clamp(84px,9vw,132px)/.95 var(--serif);letter-spacing:-.082em;padding-right:.08em}
+.folio svg{position:absolute;height:100%;width:100%;left:0;top:3%;fill:none;stroke:#859175;stroke-width:1.55}
+h1{font-size:clamp(32px,3.8vw,61px);letter-spacing:-.055em;font-weight:400;line-height:1.09;margin:10px auto 8px;text-wrap:balance}
+.subtitle{margin:0;font:italic clamp(16px,1.5vw,22px)/1.35 var(--serif);color:#646751;text-wrap:balance}
+.pets{display:flex;justify-content:center;gap:clamp(18px,3vw,48px);margin:clamp(14px,2.8vh,30px) auto 12px}
+.pets button{display:grid;justify-items:center;gap:6px;padding:0 4px 2px}
+.pets img{width:clamp(77px,8.5vw,128px);aspect-ratio:1.12;object-fit:cover;border-radius:49%;mix-blend-mode:multiply}
+.pets span{display:inline-flex;align-items:center;justify-content:center;min-height:29px;min-width:84px;border:1px solid #919980;border-radius:100px;font-size:15px}
+.pets [aria-pressed=true] span{background:var(--deep);border-color:var(--deep);color:#fffaf1}
+.game{width:min(1120px,91vw);margin:0 auto}
+.gamebar,.meters,.controls,footer{display:flex;align-items:center}
+.gamebar{justify-content:space-between;gap:8px;position:relative}
+h2{font:italic 17px var(--serif);font-weight:400;color:var(--deep);margin:0}
+.meters{gap:12px;font:12px var(--sans);color:#5f6357}
+.meters b{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600;margin-left:4px}
+.meters i{height:14px;border-left:1px solid var(--faint)}
+.stage{position:relative;height:clamp(154px,20vh,204px);--lift:40px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#field{display:block;width:100%;height:100%;padding:0;touch-action:manipulation;border-radius:8px}
+canvas{position:absolute;left:0;bottom:0;display:block;width:100%;height:calc(100% + var(--lift));pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 93%,transparent)}
+.thread{position:absolute;bottom:1px;left:0;width:100%;height:27px;pointer-events:none;fill:none;stroke:var(--green);stroke-width:1.8}
+#pause{position:absolute;top:2px;right:0;width:44px;height:44px;color:var(--deep);font:bold 20px var(--sans)}
+.controls{justify-content:center;gap:12px;min-height:47px;font:13px var(--sans);color:#5b6052}
+#action{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.play-icon{font-size:17px}
+.home{display:inline-flex;align-items:center;justify-content:center;gap:13px;background:var(--deep);color:#fffcf4;min-height:44px;padding:9px 26px;border-radius:50px;margin:12px auto;font:17px var(--serif)}
+.home:hover{background:#465642}
+footer{justify-content:center;gap:15px;padding:14px 16px max(16px,env(safe-area-inset-bottom));text-align:center}
+footer p{font:italic 15px/1.35 var(--serif);margin:0;color:#666957}
+.rule{width:40px;border-top:1px solid var(--faint)}
+.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:600px){.mast{min-height:58px;padding:8px 14px}.brand img{width:90px}.brand{gap:7px}.folio{font-size:84px}h1{max-width:390px}.subtitle{padding:0 12px}.game{width:94%}.stage{height:158px}.gamebar{padding:0 5px}h2{font-size:15px}.meters{font-size:11px;gap:8px}.controls{gap:0;flex-direction:column;min-height:64px}.controls #hint{font-size:12px}.home{margin:12px auto 2px}.rule{width:18px}footer{gap:8px}footer p{font-size:13px}}
+</style>
+
+</head>
+<body><div aria-hidden="true" style="position:fixed;left:8px;bottom:8px;z-index:2147483647;pointer-events:none;background:#b00020;color:#fff;padding:3px 8px;border-radius:8px;font:600 11px/1.4 sans-serif;opacity:.9">ТЕСТОВАЯ БАЗА</div>
+<header class="mast">
+<a class="brand" href="./"><img src="404-assets/logo.webp" width="128" height="68" alt="Green Languages"></a>
+<div class="languages" role="group" aria-label="RU / UA"><button type="button" lang="ru" data-lang="ru" aria-pressed="true">RU</button><span aria-hidden="true">/</span><button type="button" lang="uk" data-lang="uk" aria-pressed="false">UA</button></div>
+</header>
+<main>
+<section class="intro">
+<div class="folio" aria-label="404"><span aria-hidden="true">404</span>
+<svg viewBox="0 0 400 103" aria-hidden="true"><path d="M1 71 C38 56 41 82 75 71 S120 63 147 67 S176 71 195 59 C210 49 201 37 191 46 C177 59 210 72 240 65 S290 54 320 69 S365 73 399 55"/></svg></div>
+<h1 data-i="title">Кажется, мы потеряли нить…</h1>
+<p class="subtitle" data-i="sub">Но наши маленькие помощники уже её ищут</p>
+</section>
+<div class="pets" role="group" id="pets" aria-label="Выберите персонажа">
+<button type="button" data-pet="cat" aria-pressed="true"><img src="404-assets/pet-cat.webp" alt=""><span data-i="cat">Котик</span></button>
+<button type="button" data-pet="dog" aria-pressed="false"><img src="404-assets/pet-dog.webp" alt=""><span data-i="dog">Собачка</span></button>
+</div>
+<section class="game" aria-labelledby="game-title">
+<div class="gamebar"><h2 id="game-title" data-i="name">Потерянная нить</h2>
+<div class="meters"><span><span data-i="score">Счёт</span> <b id="score">0</b></span><i></i><span><span data-i="record">Рекорд</span> <b id="record">0</b></span></div></div>
+<div class="stage">
+<button type="button" id="field" aria-label="Начать игру" aria-describedby="hint"><canvas aria-hidden="true"></canvas></button>
+<svg class="thread" viewBox="0 0 1000 27" preserveAspectRatio="none" aria-hidden="true"><path d="M-1 14 C9 14 12 23 24 22 C40 20 40 4 30 5 C18 6 22 17 45 16 Q120 13 201 15 T378 15 T560 15 T740 15 T903 15 C930 17 938 12 952 15 C971 20 972 6 963 5 C951 3 954 23 977 17 L1002 14"/></svg>
+<button type="button" id="pause" hidden aria-label="Пауза">Ⅱ</button>
+</div>
+<div class="controls"><button type="button" id="action"><span class="play-icon" aria-hidden="true">▷</span><span id="action-text">Начать игру</span></button>
+<span id="hint" data-i="hint">Нажмите пробел или коснитесь экрана</span></div>
+<div id="announce" class="sr" role="status" aria-live="polite"></div>
+</section>
+<noscript><p>Для игры включите JavaScript. / Щоб грати, увімкніть JavaScript.</p></noscript>
+<a class="home" href="./"><span aria-hidden="true">←</span> <span data-i="home">Вернуться на главную</span></a>
+</main>
+<footer><span class="rule"></span><p data-i="quote">Даже маленькие ошибки — часть большого пути</p><span class="rule"></span></footer>
+<script>(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const field = $('field'), canvas = field.querySelector('canvas'), ctx = canvas.getContext('2d');
+  const words = {
+    ru: {title:'Кажется, мы потеряли нить…',sub:'Но наши маленькие помощники уже её ищут',name:'Потерянная нить',cat:'Котик',dog:'Собачка',choose:'Выберите персонажа',score:'Счёт',record:'Рекорд',hint:'Нажмите пробел или коснитесь экрана',jumpHint:'Пробел, ↑ или касание — прыжок',home:'Вернуться на главную',quote:'Даже маленькие ошибки — часть большого пути',ready:'Начать игру',running:'Прыгнуть',paused:'Продолжить',over:'Попробовать ещё раз',again:'Попробуем найти нить ещё раз?',pause:'Пауза',loading:'Загружаем рисунки…',error:'Не удалось загрузить рисунки. Откройте страницу ещё раз.',touchHint:'Коснитесь поля, чтобы начать',touchJump:'Касание — прыжок',newBest:'Новый рекорд!'},
+    uk: {title:'Здається, ми загубили нитку…',sub:'Але наші маленькі помічники вже її шукають',name:'Загублена нитка',cat:'Котик',dog:'Собачка',choose:'Оберіть персонажа',score:'Рахунок',record:'Рекорд',hint:'Натисніть пробіл або торкніться екрана',jumpHint:'Пробіл, ↑ або дотик — стрибок',home:'Повернутися на головну',quote:'Навіть маленькі помилки — частина великого шляху',ready:'Почати гру',running:'Стрибнути',paused:'Продовжити',over:'Спробувати ще раз',again:'Спробуємо знайти нитку ще раз?',pause:'Пауза',loading:'Завантажуємо малюнки…',error:'Не вдалося завантажити малюнки. Відкрийте сторінку ще раз.',touchHint:'Торкніться поля, щоб почати',touchJump:'Дотик — стрибок',newBest:'Новий рекорд!'}
+  };
+  const assets = {
+    cat:'404-assets/cat-sprites.webp', dog:'404-assets/dog-sprites.webp',
+    yarn:'404-assets/yarn.webp', books:'404-assets/books.webp', cup:'404-assets/cup.webp',
+    pencil:'404-assets/pencil.webp', letter:'404-assets/letter.webp', clip:'404-assets/clip.webp'
+  };
+  const heights = {yarn:31, books:34, cup:33, pencil:37, letter:32, clip:27};
+  const items = Object.keys(heights), art = {}, masks = {};
+  const memory = {
+    read(key){try{return localStorage.getItem('green-languages.404.'+key)}catch{return null}},
+    write(key,value){try{localStorage.setItem('green-languages.404.'+key,String(value))}catch{}}
+  };
+  const site={read(){try{return localStorage.getItem('gl-lang')}catch{return null}},write(v){try{localStorage.setItem('gl-lang',v)}catch{}}};   // the main site's language
+  let lang = new URLSearchParams(location.search).get('lang') || (/^\/ua(\/|$)/.test(location.pathname) ? 'uk' : null) || site.read() || memory.read('lang') || 'ru';
+  if (!words[lang]) lang = 'ru';
+  let pet = memory.read('pet') === 'dog' ? 'dog' : 'cat';
+  let best = Math.max(0,parseInt(memory.read('best'),10)||0), state='loading', score=0;
+  let width=0, height=0, scale=1, ground=0, left=0, pixelRatio=1;
+  let obstacles=[], elapsed=0, distance=0, rise=0, velocity=0, prepare=0, landing=0;
+  let frame=0, accumulator=0, previous=0, idleTimer=0, overAt=0, idlePose=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)'), coarse=matchMedia('(hover: none) and (pointer: coarse)');
+  let tilt=0, phase=0, buffered=0, overLock=0, newBest=false, pointerHandled=false;
+  // Jump: quick take-off, a short hang at the top, a slightly faster fall.
+  const JUMP=500, RISE_G=1550, FALL_G=1950, APEX=90, HANG=.62, BUFFER=.13, TOUCHDOWN=.06, STRIDE=118, TILT=.075;
+  const loading={};
+  const step=1/120, petWidth=125, petHeight=petWidth*192/256;
+  function refresh(){
+    const t=words[lang];
+    document.documentElement.lang=lang;
+    // the home page is one address for both languages: it opens in the language kept in gl-lang
+    document.title=t.name+' · Green Languages';
+    document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t[el.dataset.i]});
+    document.querySelectorAll('[data-lang]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.lang===lang));
+    document.querySelectorAll('[data-pet]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.pet===pet));
+    $('pets').setAttribute('aria-label',t.choose);
+    const label=t[state];
+    $('action-text').textContent=label;
+    $('action').disabled=field.disabled=['loading','error'].includes(state);
+    field.setAttribute('aria-label',label);
+    $('pause').hidden=state!=='running';
+    $('pause').setAttribute('aria-label',t.pause);
+    const touch=coarse.matches;
+    $('hint').textContent=state==='over'?(newBest?t.newBest+' ':'')+t.again:state==='running'?(touch?t.touchJump:t.jumpHint):state==='paused'?t.pause:(touch?t.touchHint:t.hint);
+    $('score').textContent=score; $('record').textContent=best;
+  }
+  function stopClocks(){
+    cancelAnimationFrame(frame); frame=0; clearTimeout(idleTimer); previous=0; accumulator=0;
+  }
+  function makeObject(kind,x){
+    const h=heights[kind];
+    return {kind,x,h,w:h*art[kind].width/art[kind].height};
+  }
+  function idleScene(){
+    obstacles=[makeObject('yarn',width*.48),makeObject('books',width*.78)];
+  }
+  function reset(){
+    stopClocks(); state='ready'; score=distance=elapsed=rise=velocity=prepare=landing=idlePose=tilt=phase=buffered=0; newBest=false;
+    idleScene(); refresh(); draw(); idleAnimation();
+  }
+  function idleAnimation(){
+    clearTimeout(idleTimer);
+    if(state!=='ready'||reduced.matches||document.hidden)return;
+    idleTimer=setTimeout(()=>{
+      idlePose=idlePose===0?1:idlePose===1?2:0; draw(); idleAnimation();
+    },idlePose===0?2350:idlePose===1?125:430);
+  }
+  function fit(){
+    const r=canvas.getBoundingClientRect();
+    const old=width;
+    scale=Math.min(1,Math.max(.70,r.width/675));
+    width=r.width/scale; height=r.height/scale; pixelRatio=Math.min(devicePixelRatio||1,2);
+    canvas.width=Math.max(1,Math.round(r.width*pixelRatio));canvas.height=Math.max(1,Math.round(r.height*pixelRatio));
+    ground=height-13/scale;left=Math.min(width*.12,140);
+    if(state==='ready')idleScene();
+    else if(old&&old!==width)obstacles.forEach(o=>{o.x=left+(o.x-Math.min(old*.12,140))*width/old});
+    draw();
+  }
+  const gait = [4,12,5,13,6,14,7,15];
+  const settleTime = .12;
+  function pose(){
+    if(state==='over')return performance.now()-overAt<550&&!reduced.matches?10:11;
+    if(state==='ready')return idlePose;
+    if(prepare>0)return 3;
+    if(rise>0)return velocity>-60?8:9;
+    if(landing>settleTime-TOUCHDOWN&&!reduced.matches)return 3;
+    return reduced.matches?4:gait[Math.floor(phase)%gait.length];
+  }
+  function spriteHeight(){
+    if(reduced.matches || landing<=0)return petHeight;
+    // The paws stay on the thread while the body gently settles after contact.
+    const progress=1-landing/settleTime;
+    return petHeight*(1-.036*Math.sin(Math.PI*progress)**2);
+  }
+  function box(){
+    const h=spriteHeight(), top=ground-rise-h+2;
+    return {h,top,px:left+petWidth*.56,py:top+h*.78};
+  }
+  function draw(){
+    ctx.setTransform(scale*pixelRatio,0,0,scale*pixelRatio,0,0);
+    ctx.clearRect(0,0,width+2,height+2);
+    if(!art[pet]||state==='loading'||state==='error')return;
+    const n=pose(), b=box();
+    // A soft contact shadow keeps the pet on the thread and shows the height of a jump.
+    const air=Math.min(1,rise/85);
+    ctx.globalAlpha=.15*(1-air*.65);ctx.fillStyle='#53634f';
+    ctx.beginPath();ctx.ellipse(left+petWidth*.55,ground+1,petWidth*(.3-.09*air),3.2-1.2*air,0,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=1;
+    ctx.save();
+    if(tilt){ctx.translate(b.px,b.py);ctx.rotate(tilt);ctx.translate(-b.px,-b.py)}
+    ctx.drawImage(art[pet],(n%4)*256,Math.floor(n/4)*192,256,192,left,b.top,petWidth,b.h);
+    ctx.restore();
+    for(const o of obstacles)ctx.drawImage(art[o.kind],o.x,ground-o.h,o.w,o.h);
+  }
+  function start(){
+    stopClocks();state='running';score=distance=elapsed=rise=velocity=prepare=landing=tilt=phase=buffered=0;newBest=false;
+    obstacles=[makeObject('yarn',width*.90)];refresh();draw();frame=requestAnimationFrame(loop);
+  }
+  function pause(){
+    if(state!=='running')return;
+    stopClocks();state='paused';refresh();$('announce').textContent=words[lang].pause;
+  }
+  function act(){
+    if(state==='over'&&performance.now()<overLock)return;
+    if(state==='ready'||state==='over'){start();return}
+    if(state==='paused'){state='running';refresh();frame=requestAnimationFrame(loop);return}
+    if(state!=='running')return;
+    // A press shortly before touching down is remembered instead of being lost.
+    if(rise===0&&prepare===0){prepare=.033;landing=0}else buffered=BUFFER;
+  }
+  function finish(){
+    stopClocks();state='over';overAt=performance.now();overLock=overAt+450;tilt=0;
+    const stored=Math.max(best,Number(memory.read('best'))||0);
+    newBest=score>stored&&score>0;
+    best=Math.max(score,stored);memory.write('best',best);
+    refresh();$('announce').textContent=(newBest?words[lang].newBest+' ':'')+words[lang].again+' '+words[lang].score+' '+score;
+    draw();idleTimer=setTimeout(draw,575);
+  }
+  // Sample the overlapping opaque silhouettes. Exclude the tail and wispy fur.
+  function hit(o){
+    const b=box(), h=b.h, top=b.top, n=pose(), m=tilt?9:0;
+    const xa=left+petWidth*.22, xb=left+petWidth*.97;
+    const x0=Math.max(xa-m,o.x),x1=Math.min(xb+m,o.x+o.w);
+    const y0=Math.max(top-m,ground-o.h),y1=Math.min(top+h+m,ground);
+    if(x0>=x1||y0>=y1)return false;
+    const pm=masks[pet],om=masks[o.kind],cos=Math.cos(tilt),sin=Math.sin(tilt);
+    for(let y=y0+1;y<y1;y+=3){
+      const oy=Math.floor((y-ground+o.h)*om.h/o.h);
+      for(let x=x0+1;x<x1;x+=3){
+        // Undo the drawn tilt to find the matching pixel of the sprite.
+        let sx=x,sy=y;
+        if(tilt){const dx=x-b.px,dy=y-b.py;sx=b.px+dx*cos+dy*sin;sy=b.py-dx*sin+dy*cos}
+        if(sx<xa||sx>=xb||sy<top||sy>=top+h)continue;
+        const py=Math.floor(n/4)*192+Math.floor((sy-top)*192/h);
+        const px=n%4*256+Math.floor((sx-left)*256/petWidth);
+        const ox=Math.floor((x-o.x)*om.w/o.w);
+        if(pm.a[py*pm.w+px]>205 && om.a[oy*om.w+ox]>205)return true;
+      }
+    }
+    return false;
+  }
+  function tick(){
+    elapsed+=step;
+    const speed=Math.min(width*.82,440,300+elapsed*4);
+    distance+=speed*step;
+    if(buffered>0)buffered=Math.max(0,buffered-step);
+    if(prepare>0){
+      prepare=Math.max(0,prepare-step);
+      if(prepare===0)velocity=JUMP;
+    }
+    if(velocity!==0||rise>0){
+      const g=(velocity>0?RISE_G:FALL_G)*(Math.abs(velocity)<APEX?HANG:1);
+      velocity-=g*step;rise+=velocity*step;
+      if(rise<=0){velocity=rise=0;landing=settleTime;if(buffered>0){buffered=0;prepare=.033}}
+    }else{
+      landing=Math.max(0,landing-step);
+      // Legs follow the ground speed, so the paws do not slide along the thread.
+      phase=(phase+speed*step*gait.length/STRIDE)%gait.length;
+    }
+    const lean=reduced.matches||rise<=0?0:-TILT*Math.max(-1,Math.min(1,velocity/JUMP));
+    tilt+=(lean-tilt)*Math.min(1,step*16);
+    if(Math.abs(tilt)<.001)tilt=0;
+    for(const o of obstacles){o.x-=speed*step;if(hit(o)){finish();return}}
+    obstacles=obstacles.filter(o=>o.x+o.w>0);
+    const last=obstacles[obstacles.length-1];
+    if(!last||last.x+last.w<width){
+      const kind=items[Math.floor(Math.random()*items.length)];
+      const gap=speed*(1.15+Math.random()*.50);
+      obstacles.push(makeObject(kind,Math.max(width+2,last?last.x+last.w+gap:width+2)));
+    }
+    const next=Math.floor(distance/38);
+    if(score!==next){score=next;$('score').textContent=score}
+  }
+  function loop(now){
+    if(state!=='running')return;
+    if(previous)accumulator+=Math.min((now-previous)/1000,.065);
+    previous=now;
+    while(accumulator>=step&&state==='running'){accumulator-=step;tick()}
+    draw();
+    if(state==='running')frame=requestAnimationFrame(loop);
+  }
+  for(const el of document.querySelectorAll('[data-lang]'))el.onclick=()=>{
+    lang=el.dataset.lang;memory.write('lang',lang);site.write(lang);refresh();
+  };
+  for(const el of document.querySelectorAll('[data-pet]'))el.onclick=()=>{
+    if(pet!==el.dataset.pet){
+      pet=el.dataset.pet;memory.write('pet',pet);
+      if(state==='error')refresh();
+      else if(art[pet])reset();
+      else{
+        stopClocks();state='loading';refresh();draw();
+        const wanted=pet;
+        need(wanted).then(()=>{if(pet===wanted&&state==='loading')reset()}).catch(fail);
+      }
+    }
+    if(!field.disabled)field.focus({preventScroll:true});
+  };
+    // Jump on touch-down, not on release; keyboard activation still arrives as a click.
+  field.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button>0||field.disabled)return;
+    pointerHandled=true;act();
+  });
+  field.addEventListener('click',e=>{
+    if(pointerHandled&&e.detail>0){pointerHandled=false;return}
+    pointerHandled=false;act();
+  });
+  $('action').onclick=act;$('pause').onclick=pause;
+  coarse.addEventListener('change',refresh);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){pause();return}
+    if(!['Space','ArrowUp'].includes(e.code)||e.altKey||e.ctrlKey||e.metaKey)return;
+    const control=e.target.closest('button,a,input,textarea,select,[contenteditable=true]');
+    if(control&&control!==field&&control!==$('action')){
+      if(!control.dataset.pet||e.code==='Space')return;
+    }
+    e.preventDefault();if(!e.repeat)act();
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){pause();clearTimeout(idleTimer)}else{draw();idleAnimation()}
+  });
+  window.addEventListener('blur',pause);window.addEventListener('pagehide',pause);
+  reduced.addEventListener('change',()=>{idlePose=0;idleAnimation();draw()});
+  new ResizeObserver(fit).observe(field);
+  refresh();fit();
+  async function load(key,src){
+    const im=new Image();im.decoding='async';
+    await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=reject;im.src=src});
+    art[key]=im;
+    const buffer=document.createElement('canvas');
+    buffer.width=im.width;buffer.height=im.height;
+    const context=buffer.getContext('2d');context.drawImage(im,0,0);
+    const pixels=context.getImageData(0,0,im.width,im.height).data;
+    const a=new Uint8Array(im.width*im.height);
+    for(let i=0;i<a.length;i++)a[i]=pixels[i*4+3];
+    masks[key]={w:im.width,h:im.height,a};
+  }
+  function need(key){return loading[key]||(loading[key]=load(key,assets[key]))}
+  function fail(){stopClocks();state='error';refresh();draw()}
+  // Start with the chosen pet; the other one loads quietly afterwards.
+  Promise.all([pet,...items].map(need)).then(()=>{
+    const other=pet==='cat'?'dog':'cat';
+    reset();
+    // Prepare the second pet while nobody is playing, so a run never stutters.
+    const later=window.requestIdleCallback||(f=>setTimeout(f,300));
+    const prepare2=()=>{
+      if(state==='running'){setTimeout(prepare2,1000);return}
+      need(other).catch(()=>{delete loading[other]});
+    };
+    later(prepare2,{timeout:2000});
+  }).catch(fail);
+})();
+</script></body></html>
